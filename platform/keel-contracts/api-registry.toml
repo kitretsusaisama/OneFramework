@@ -440,3 +440,43 @@ api = "keel::keel_wasm"
 stability = "experimental"
 introduced = "0.1"
 surface = "facade"
+
+# --- DB parity pass (2026-12-10) --------------------------------------------
+# The query-layer surface added for cross-engine parity. These are `workspace`
+# APIs: a workspace member may name them, but they are NOT part of the `keel`
+# facade, which exposes ports rather than builders (ADR 0032 section 3).
+
+[[api]]
+id = "DB-API-0001"
+api = "keel_query::Value::Decimal + Value::decimal"
+stability = "beta"
+introduced = "0.2"
+surface = "workspace"
+
+[[api]]
+id = "DB-API-0002"
+api = "keel_query::JsonPath"
+stability = "beta"
+introduced = "0.2"
+surface = "workspace"
+
+[[api]]
+id = "DB-API-0003"
+api = "keel_query::{JoinKind, JoinSource}"
+stability = "experimental"
+introduced = "0.2"
+surface = "workspace"
+
+[[api]]
+id = "DB-API-0004"
+api = "keel_query::Select::{join_right, join_cross, join_sub, left_join_sub, right_join_sub, where_like_exact, where_json_contains, where_json_length, where_json_has_key, where_full_text, distinct_on, in_random_order, reorder, reorder_by}"
+stability = "experimental"
+introduced = "0.2"
+surface = "workspace"
+
+[[api]]
+id = "DB-API-0005"
+api = "keel_query::Dialect::{render_bind, random_function, supports_distinct_on, render_json_extract, render_json_length, render_json_contains, render_json_has_key, render_full_text}"
+stability = "experimental"
+introduced = "0.2"
+surface = "workspace"

@@ -78,4 +78,14 @@ Directories such as `graphify-out/`, `target/`, report folders and cached output
 
 ## 3.6 Repository archive caveats
 
-The current working tree does not contain Git metadata. Consequently, the KF-00 audit can compute a source fingerprint but cannot bind the result to a commit hash. Preserve the archive digest and the audit report in any handoff, and rerun checks in the canonical repository with Git history available.
+At the time this handbook was written the working tree was an archive with no Git
+metadata, so the KF-00 audit could compute a source fingerprint but could not
+bind the result to a commit hash.
+
+**That is no longer true of the current checkout (re-measured 2026-12-10).** The
+tree is a Git worktree: `git rev-parse` resolves and HEAD is `4f97196`. So the
+commit binding the November audit could not make is now possible — and the
+residual caution is narrower, not gone: binding to a commit does not make a run
+reproducible if the tree is dirty, and this one is. Record `git status` alongside
+the commit when citing evidence, and rerun checks in the canonical repository's
+history rather than trusting an archive digest.

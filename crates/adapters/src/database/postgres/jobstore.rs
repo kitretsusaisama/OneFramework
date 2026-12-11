@@ -262,9 +262,19 @@ impl JobStore for PgJobStore {
         let owner = owner.to_string();
         let pool = self.pool.clone();
         block_on(async move {
+            // A renewal must EXTEND authority, never shorten it. LEAST(now +
+            // lease, deadline) alone silently reduced the expiry whenever the
+            // claim already held a later one - which is the normal case, since
+            // claim clamps to the deadline while a heartbeat asks for a
+            // shorter lease. Wrapping it in GREATEST against the stored value
+            // keeps renewal monotonic while still refusing to outlive the
+            // deadline. Mirrors the in-memory JobStore::renew_claim.
             let renewed: Option<time::OffsetDateTime> = sqlx::query_scalar(
                 "UPDATE jobs_queue
-                 SET lease_expires_at = LEAST(clock_timestamp() + make_interval(secs => $4), deadline)
+                 SET lease_expires_at = GREATEST(
+                     lease_expires_at,
+                     LEAST(clock_timestamp() + make_interval(secs => $4), deadline)
+                 )
                  WHERE id = $1 AND status = 'running' AND claim_generation = $2 AND claimed_by = $3
                    AND lease_expires_at IS NOT NULL AND lease_expires_at > clock_timestamp() AND deadline > clock_timestamp()
                  RETURNING lease_expires_at",

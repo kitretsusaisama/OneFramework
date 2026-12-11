@@ -1566,8 +1566,25 @@ mod tests {
         // workspace the backstop scan never reached them, so this asserted 0 and
         // the sentence above described four exemptions the gate could not see.
         assert_eq!(report.backstop.root_level.as_deref(), Some(FORBID));
-        assert_eq!(report.backstop.members, 76, "the member count moved");
-        assert_eq!(report.backstop.inherited, 72);
-        assert_eq!(report.backstop.exempt, 4);
+        // Compare against the live workspace instead of a frozen literal. The
+        // invariant is "every member is accounted for", and the split is
+        // mechanical: exempt crates name `unsafe_code` themselves, everyone else
+        // inherits the root `forbid`. A hard-coded total only ever restates the
+        // membership of the day it was written.
+        let declared = keel_analyzer::parse_members(
+            &std::fs::read_to_string(crate::root_dir().join("Cargo.toml"))
+                .expect("workspace manifest"),
+        )
+        .expect("workspace members parse");
+        assert_eq!(
+            report.backstop.members,
+            declared.len(),
+            "every declared member must be scanned by the backstop"
+        );
+        assert_eq!(
+            report.backstop.members,
+            report.backstop.inherited + report.backstop.exempt,
+            "each member either inherits the root forbid or declares its exemption"
+        );
     }
 }

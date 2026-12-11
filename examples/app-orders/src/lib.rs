@@ -111,7 +111,9 @@ fn parse_version(input: &Value) -> Result<u64, AppError> {
     input
         .get("expected_version")
         .and_then(Value::as_u64)
-        .ok_or_else(|| AppError::validation("expected_version is required (the caller's base version)"))
+        .ok_or_else(|| {
+            AppError::validation("expected_version is required (the caller's base version)")
+        })
 }
 
 /// The wire projection of an order: the aggregate state plus its computed
@@ -171,7 +173,9 @@ fn parse_line(item: &Value, order_currency: &str, index: usize) -> Result<OrderL
         .trim()
         .to_string();
     if sku.is_empty() {
-        return Err(AppError::validation(format!("lines[{index}].sku is required")));
+        return Err(AppError::validation(format!(
+            "lines[{index}].sku is required"
+        )));
     }
     let quantity = item
         .get("quantity")
@@ -180,7 +184,9 @@ fn parse_line(item: &Value, order_currency: &str, index: usize) -> Result<OrderL
     let amount = item
         .get("unit_price_amount")
         .and_then(Value::as_i64)
-        .ok_or_else(|| AppError::validation(format!("lines[{index}].unit_price_amount is required")))?;
+        .ok_or_else(|| {
+            AppError::validation(format!("lines[{index}].unit_price_amount is required"))
+        })?;
     let currency = item
         .get("unit_price_currency")
         .and_then(Value::as_str)
@@ -251,9 +257,9 @@ impl OperationHandler for PlaceHandler {
             // engine's transactional unit (D-53) is the durable all-or-nothing
             // boundary on the SQL backend through the live host seam.
             let stored = self.store.insert(&order)?;
-            let placed =
-                self.store
-                    .place(kt, *stored.id(), stored.version(), now_ms())?;
+            let placed = self
+                .store
+                .place(kt, *stored.id(), stored.version(), now_ms())?;
             queue_domain_events(&placed, unit)?;
             unit.record_mutation(MutationRecord {
                 resource_type: "order".into(),
@@ -271,7 +277,8 @@ impl OperationHandler for PlaceHandler {
         })();
         Box::pin(async move {
             let (value, event, payload) = outcome?;
-            if !keel_module_sdk::record_notification(&json!({ "event": event, "payload": payload })) {
+            if !keel_module_sdk::record_notification(&json!({ "event": event, "payload": payload }))
+            {
                 return Err(AppError::internal(
                     "the host refused the order.placed notification this placement produced",
                 ));
@@ -339,7 +346,8 @@ impl OperationHandler for PayHandler {
         })();
         Box::pin(async move {
             let (value, event, payload) = outcome?;
-            if !keel_module_sdk::record_notification(&json!({ "event": event, "payload": payload })) {
+            if !keel_module_sdk::record_notification(&json!({ "event": event, "payload": payload }))
+            {
                 return Err(AppError::internal(
                     "the host refused the order.paid notification this payment produced",
                 ));
@@ -412,7 +420,8 @@ impl OperationHandler for InvoiceHandler {
         })();
         Box::pin(async move {
             let (value, event, payload) = outcome?;
-            if !keel_module_sdk::record_notification(&json!({ "event": event, "payload": payload })) {
+            if !keel_module_sdk::record_notification(&json!({ "event": event, "payload": payload }))
+            {
                 return Err(AppError::internal(
                     "the host refused the invoice.issued notification this invoicing produced",
                 ));
@@ -432,11 +441,8 @@ pub struct GetHandler {
 impl GetHandler {
     pub fn new(store: Arc<OrderStore>) -> Self {
         Self {
-            plan: ExecutionPlan::new(
-                OperationId::from_static(OP_GET),
-                ExecutionProfileKind::Read,
-            )
-            .with_capability(OP_GET),
+            plan: ExecutionPlan::new(OperationId::from_static(OP_GET), ExecutionProfileKind::Read)
+                .with_capability(OP_GET),
             store,
         }
     }
@@ -558,7 +564,13 @@ mod tests {
 
     fn fixture(
         capabilities: &[&str],
-    ) -> (Arc<Engine>, Arc<InMemoryBackend>, Arc<OrderStore>, PrincipalId, TenantId) {
+    ) -> (
+        Arc<Engine>,
+        Arc<InMemoryBackend>,
+        Arc<OrderStore>,
+        PrincipalId,
+        TenantId,
+    ) {
         install_accept_sink();
         let principal = PrincipalId::new();
         let tenant = TenantId::new();
@@ -598,7 +610,13 @@ mod tests {
             backend.clone(),
             Arc::new(InMemoryIdempotency::new()),
         ));
-        (engine, backend, Arc::new(OrderStore::in_memory()), principal, tenant)
+        (
+            engine,
+            backend,
+            Arc::new(OrderStore::in_memory()),
+            principal,
+            tenant,
+        )
     }
 
     fn ctx(principal: PrincipalId, tenant: TenantId) -> Arc<ExecutionContext> {
@@ -659,11 +677,18 @@ mod tests {
         order
             .add_line(
                 1,
-                OrderLine::new("l1", "SKU-A", Quantity::new(2).unwrap(), Money::new(500, "USD").unwrap()),
+                OrderLine::new(
+                    "l1",
+                    "SKU-A",
+                    Quantity::new(2).unwrap(),
+                    Money::new(500, "USD").unwrap(),
+                ),
             )
             .unwrap();
         let stored = store.insert(&order).unwrap();
-        store.place(kt, *stored.id(), stored.version(), 1_000).unwrap()
+        store
+            .place(kt, *stored.id(), stored.version(), 1_000)
+            .unwrap()
     }
 
     #[tokio::test]
@@ -674,7 +699,10 @@ mod tests {
         assert_eq!(outcome.result["status"], "placed");
         assert_eq!(outcome.result["total"]["amount"], 1250);
         assert_eq!(outcome.receipt.deltas_written, 1, "one mutation trail");
-        assert_eq!(outcome.receipt.outbox_queued, 1, "OrderPlaced bridged to the outbox");
+        assert_eq!(
+            outcome.receipt.outbox_queued, 1,
+            "OrderPlaced bridged to the outbox"
+        );
 
         let id = OrderId::parse(outcome.result["id"].as_str().unwrap()).unwrap();
         let loaded = store.get(kernel_tenant(tenant), id).unwrap().unwrap();
@@ -720,7 +748,10 @@ mod tests {
 
         // The invoice row exists and is keyed by the domain invoice id.
         let oid = OrderId::parse(&id).unwrap();
-        let invoice = store.invoice_for(kernel_tenant(tenant), oid).unwrap().unwrap();
+        let invoice = store
+            .invoice_for(kernel_tenant(tenant), oid)
+            .unwrap()
+            .unwrap();
         assert_eq!(invoice["invoice_key"], "inv-001");
         assert_eq!(invoice["total_amount"], 1250);
     }
@@ -768,7 +799,9 @@ mod tests {
     async fn stale_base_version_pay_is_a_conflict_without_mutation() {
         let (engine, backend, store, principal, tenant) = fixture(&[OP_PLACE, OP_PAY]);
         let context = ctx(principal, tenant);
-        let placed = place(&engine, &context, &store, "stale-place").await.unwrap();
+        let placed = place(&engine, &context, &store, "stale-place")
+            .await
+            .unwrap();
         let id = placed.result["id"].as_str().unwrap().to_string();
         let stones_before = backend.stones().len();
         let wrong_base = placed.result["version"].as_u64().unwrap() + 7;
@@ -782,13 +815,16 @@ mod tests {
             .await
             .unwrap_err();
         assert_eq!(err.code, codes::STALE_RECORD);
-        assert_eq!(backend.stones().len(), stones_before, "a stale pay writes nothing");
+        assert_eq!(
+            backend.stones().len(),
+            stones_before,
+            "a stale pay writes nothing"
+        );
     }
 
     #[tokio::test]
     async fn cross_tenant_get_and_pay_are_not_found() {
-        let (engine, _backend, store, principal, tenant) =
-            fixture(&[OP_PLACE, OP_GET, OP_PAY]);
+        let (engine, _backend, store, principal, tenant) = fixture(&[OP_PLACE, OP_GET, OP_PAY]);
         let context = ctx(principal, tenant);
         // A neighbour's placed order, in another tenant.
         let neighbour = TenantId::new();
@@ -804,7 +840,11 @@ mod tests {
             )
             .await
             .unwrap_err();
-        assert_eq!(get_err.code, codes::NOT_FOUND, "a neighbour's order is invisible");
+        assert_eq!(
+            get_err.code,
+            codes::NOT_FOUND,
+            "a neighbour's order is invisible"
+        );
 
         let pay_err = engine
             .execute(
@@ -817,7 +857,10 @@ mod tests {
             .unwrap_err();
         assert_eq!(pay_err.code, codes::NOT_FOUND, "no cross-tenant write");
         // The neighbour's order is untouched.
-        let still = store.get(kernel_tenant(neighbour), *theirs.id()).unwrap().unwrap();
+        let still = store
+            .get(kernel_tenant(neighbour), *theirs.id())
+            .unwrap()
+            .unwrap();
         assert_eq!(still.status(), OrderStatus::Placed);
     }
 
@@ -825,12 +868,18 @@ mod tests {
     async fn idempotent_replay_returns_the_same_receipt() {
         let (engine, _backend, store, principal, tenant) = fixture(&[OP_PLACE]);
         let context = ctx(principal, tenant);
-        let first = place(&engine, &context, &store, "replay-key").await.unwrap();
-        let replay = place(&engine, &context, &store, "replay-key").await.unwrap();
+        let first = place(&engine, &context, &store, "replay-key")
+            .await
+            .unwrap();
+        let replay = place(&engine, &context, &store, "replay-key")
+            .await
+            .unwrap();
         assert!(replay.receipt.replayed);
         assert_eq!(replay.result, first.result);
         // One order, not two: the replay did not re-place.
-        let page = store.list(kernel_tenant(tenant), keel_query::PageReq::default()).unwrap();
+        let page = store
+            .list(kernel_tenant(tenant), keel_query::PageReq::default())
+            .unwrap();
         assert_eq!(page.items.len(), 1);
     }
 
@@ -863,14 +912,15 @@ mod tests {
             .await
             .unwrap_err();
         assert_eq!(bad_email.code, codes::VALIDATION);
-        let page = store.list(kernel_tenant(tenant), keel_query::PageReq::default()).unwrap();
+        let page = store
+            .list(kernel_tenant(tenant), keel_query::PageReq::default())
+            .unwrap();
         assert!(page.items.is_empty(), "failed validation writes nothing");
     }
 
     #[tokio::test]
     async fn invoice_requires_paid_status() {
-        let (engine, _backend, store, principal, tenant) =
-            fixture(&[OP_PLACE, OP_ISSUE_INVOICE]);
+        let (engine, _backend, store, principal, tenant) = fixture(&[OP_PLACE, OP_ISSUE_INVOICE]);
         let context = ctx(principal, tenant);
         let placed = place(&engine, &context, &store, "wf-place").await.unwrap();
         let id = placed.result["id"].as_str().unwrap().to_string();
@@ -903,7 +953,10 @@ mod tests {
         let rows = outcome.result["orders"].as_array().unwrap();
         assert_eq!(rows.len(), 1, "tenant isolation holds");
         assert_eq!(rows[0]["customer_email"], "buyer@acme.corp");
-        assert_eq!(outcome.receipt.deltas_written, 0, "a read writes no mutation");
+        assert_eq!(
+            outcome.receipt.deltas_written, 0,
+            "a read writes no mutation"
+        );
         assert_eq!(outcome.receipt.outbox_queued, 0, "a read raises no event");
     }
 
@@ -948,9 +1001,12 @@ mod tests {
     fn manifest_compiles_into_the_platform_graph() {
         let manifest = keel_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
             .expect("manifest parses");
-        let graph =
-            keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
-        assert_eq!(graph.operations.len(), 5, "place + pay + issue_invoice + get + list");
+        let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+        assert_eq!(
+            graph.operations.len(),
+            5,
+            "place + pay + issue_invoice + get + list"
+        );
         assert!(graph.operations.contains_key("orders.place"));
         assert!(graph.operations.contains_key("orders.pay"));
         assert!(graph.operations.contains_key("orders.issue_invoice"));
@@ -987,7 +1043,9 @@ mod tests {
         fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
             r.insert(
                 "model.store",
-                Arc::new(ModelStoreRef(Arc::new(keel_models::InMemoryModelStore::new()))),
+                Arc::new(ModelStoreRef(Arc::new(
+                    keel_models::InMemoryModelStore::new(),
+                ))),
             )?;
             Ok(())
         }
@@ -1001,7 +1059,10 @@ mod tests {
         host.add_provider(Box::new(TestModelStoreProvider));
         host.add_provider(Box::new(ModuleProvider::new()));
         host.boot().await.expect("module boots");
-        let store = host.registry().get::<OrderStore>().expect("store registered");
+        let store = host
+            .registry()
+            .get::<OrderStore>()
+            .expect("store registered");
         assert!(store
             .list(KernelTenantId::new(), keel_query::PageReq::default())
             .unwrap()
@@ -1025,7 +1086,6 @@ mod tests {
             "module must refuse to boot without the ModelStore port"
         );
     }
-
 }
 
 // ------------------------------------------------------------- module entry

@@ -1,51 +1,72 @@
+# OAuth2 authorization-server module (ADR 0020 seam).
+#
+# This crate is EXCLUDED from the platform workspace (root Cargo.toml) on
+# purpose: a module ships as an artifact the host loads, never as a library the
+# root closure links. It follows the same standalone-consumer shape as
+# `examples/app-orders` and `conformance/sdk-fixture` — its own empty
+# `[workspace]` table, explicit package fields, and path dependencies — rather
+# than `.workspace = true` inheritance, which an excluded package cannot resolve
+# ("failed to find a workspace root").
+#
+# Build:
+#   cargo build --release --target wasm32-wasip1 \
+#     --manifest-path examples/app-oauth2/Cargo.toml --target-dir target
+
 [package]
 name = "app-oauth2"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/kitretsusaisama/kelson"
 # Internal-only crate: not published to crates.io.
 publish = false
 description = "OAuth2 authorization server: authorize, token, revoke, client registry"
-version.workspace = true
-edition.workspace = true
-rust-version.workspace = true
-license.workspace = true
-repository.workspace = true
-readme.workspace = true
-keywords.workspace = true
+
+# Makes this package its own workspace root instead of a stray member of the
+# platform workspace that excludes it.
+[workspace]
 
 [dependencies]
 # The host half of this module. The guest is the only consumer.
-keel-oauth2-contract = { workspace = true }
+#
+# Renamed keys: the workspace aliases `keel-oauth2-contract` to
+# `keel-repo-oauth2`, `keel-execution` to `keel-engine`, `keel-module-sdk` to
+# `keel-sdk` and `keel-models` to `keel-entities`. An excluded crate inherits
+# nothing, so each entry names its real package.
+keel-oauth2-contract = { package = "keel-repo-oauth2", path = "../../platform/keel-repo-oauth2" }
 # ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
 # host-backed `HostModelStore`/`HostTokenStore`, which is how the handlers
 # reach rows and tokens without the kernel ever linking this crate.
-keel-module-sdk = { workspace = true }
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
-keel-execution = { workspace = true }
-keel-lifecycle = { workspace = true }
-keel-models = { workspace = true }
-keel-tokens = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-time = { workspace = true }
-uuid = { workspace = true }
+keel-module-sdk = { package = "keel-sdk", path = "../../platform/keel-sdk" }
+keel-foundation = { package = "keel-core", path = "../../platform/keel-core" }
+keel-context = { package = "keel-context", path = "../../platform/keel-context" }
+keel-execution = { package = "keel-engine", path = "../../platform/keel-engine" }
+keel-lifecycle = { package = "keel-lifecycle", path = "../../platform/keel-lifecycle" }
+keel-models = { package = "keel-entities", path = "../../platform/keel-entities" }
+keel-tokens = { package = "keel-tokens", path = "../../platform/keel-tokens" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+time = { version = "0.3", features = ["serde", "macros", "formatting", "parsing"] }
+uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
 
 [lib]
 name = "keel_mod_oauth2"
 # Wave 8 P5 (B-21): every oauth2 test lives in an EXISTING suite (the
 # kelson-demo http_integration suite drives the whole code flow over the real
-# edge), so this crate opts out of its own test target — `cargo test
-# --workspace` keeps its suite count unchanged.
+# edge), so this crate opts out of its own test target.
 test = false
 doctest = false
 # A module ships as an artifact the host loads, not as a library other crates
-# link. The host-target build is what `cargo clippy --workspace` lints; the
-# artifact itself comes from:
-#
-#   cargo build --release --target wasm32-wasip1 -p app-oauth2
+# link.
 crate-type = ["cdylib"]
 
 [package.metadata.docs.rs]
 all-features = true
 
-[lints]
-workspace = true
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+debug = 0

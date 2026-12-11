@@ -33,6 +33,39 @@ The documentation snapshot was checked on 28 November 2026:
 
 KF-00 PASS only means the current repository structure passed the repository-integrity checks. It does not mean the workspace builds. KF-01 BLOCKED means architecture policy and ownership decisions still require review; it is not a compile error.
 
+### Two of those rows no longer hold (DX-0 re-measurement, 2026-12-10)
+
+The table above is preserved as the November record. Two of its environment
+constraints have since been lifted on the machine the DX-0 baseline ran on, and a
+reader who takes the table as current would be misled in the optimistic
+direction — the opposite of the usual failure, but still wrong:
+
+| November row | Re-measured at `4f97196` |
+|---|---|
+| "No Git metadata … no commit binding" | **Git metadata is present.** `git rev-parse` resolves and HEAD is `4f97196`. |
+| "Cargo check/test/clippy `NOT_RUN` — Rust toolchain unavailable" | **The toolchain is present** (rustc 1.92.0) and three narrow runs completed, recorded in `docs/engineering/dx-001/07-testing-evidence.md`: `cargo check -p kelson-cli` → exit 0; `cargo test -p kelson-cli` → 20 passed, 0 failed; `cargo metadata --locked --no-deps` → exit 0. |
+
+That is **not** a workspace qualification. `cargo check --workspace`,
+`cargo test --workspace` and `cargo clippy --workspace` were still not run, the
+database and hardware rows are unchanged, and this table is a snapshot rather
+than a live result. The current answer is `python tools/dx001/test_receipts.py
+--show`, which lists the lane receipts with their own exit codes — at the time
+of writing `L-FACADE` is `PASS` and `L-CLI` is `FAIL` (a real failure, recorded
+as one). Read that command's output, not this page, before citing a lane.
+
+The remaining KF-00/KF-01 rows are unaffected: KF-01 is still **BLOCKED**, and
+nothing here approves an architecture-policy decision.
+
+## 16.2.1 The acceptance register was corrected on 2026-12-10
+
+`conformance/acceptance-matrix.csv` was previously 69/69 `PASSED`. 21 of those
+rows cited an `Evidence-ID` (`plan.json`, `activation.json`, `http.json`,
+`rls-tenancy.json`, `observability.json`, `wasm-ext.json`) that resolved to
+nothing on disk. They are now `NOT RUN` with an `Owner-Task`, and
+`python tools/dx001/gate_evidence.py` exits 0 at 48 `PASSED` / 21 `NOT RUN`.
+Treat a `PASSED` row as meaning "an artifact exists at the cited path", which is
+what the gate checks — not that its criterion was re-executed.
+
 ## 16.3 Recommended local verification
 
 ```bash

@@ -324,6 +324,26 @@ impl Activator {
             self.uncertain_epoch_previous = None;
         }
 
+        // RUN-001/RUN-003/RUN-004 say a refusal leaves the active generation
+        // exactly as it was *and writes only evidence*. The stale check has to
+        // happen here, before the durable `Prepared` intent, because
+        // `SnapshotCell::publish` is the only other place that refuses a
+        // candidate and by then the intent is already on disk. A stale or
+        // duplicate generation would leave a `prepared` line that no
+        // `activated` line can ever consume: the journal validator refuses to
+        // replay it (`journal.rs` "prepared generation sequence must exceed the
+        // active generation"), so the Activator is poisoned for every later
+        // activation — the durable record of a rejected request becomes the
+        // reason the next legal request fails.
+        let active_generation = self.cell.generation();
+        if digest.generation <= active_generation {
+            self.reject(&digest)?;
+            return Err(ActivationError::Publish(PublishError::Stale {
+                active: active_generation,
+                desired: digest.generation,
+            }));
+        }
+
         self.desired = Some(digest.clone());
         self.state = RolloutState::Prepared;
         if let Err(error) = self.record(JournalEvent::Prepared, digest.generation, &digest.hash) {
@@ -776,11 +796,23 @@ mod tests {
 
         // Restart on the same inputs: the journal expects generation 2 and the
         // converged record makes the state survivable.
+        //
+        // The count is asserted against the journal rather than hard-coded,
+        // because the claim under test is "a reconciled boot writes nothing
+        // new", not "a full activation cycle costs four lines". A cold boot,
+        // its convergence, the prepared/activated pair and its convergence
+        // are five records; writing a literal here made a correct boot look
+        // like a regression the moment the cycle was counted honestly.
+        let before_restart = Journal::under(&dir).read().expect("journal").records.len();
+        assert_eq!(
+            before_restart, 5,
+            "cold boot + convergence + prepared/activated pair + convergence"
+        );
         let restarted = boot(&dir, 2, ControlEpoch::FIRST);
         assert_eq!(restarted.state(), RolloutState::Converged);
         assert_eq!(
             Journal::under(&dir).read().expect("journal").records.len(),
-            4,
+            before_restart,
             "reconciled boot writes nothing new"
         );
 

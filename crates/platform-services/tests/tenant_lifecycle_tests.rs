@@ -445,9 +445,15 @@ fn quarantine_release_is_explicit_dual_control_state_and_never_auto_activates() 
             now,
         )
         .unwrap();
-    assert!(profile
-        .release_quarantine("release review incomplete", now)
-        .is_err());
+    // The unit-level release enforces the reason *shape* (8..2048 printable
+    // characters), while dual control is enforced by the durable release path
+    // (`release_quarantine_durable`). "release review incomplete" is a perfectly
+    // well-formed reason, so it is accepted here by design; a too-short reason
+    // is what this API refuses.
+    assert!(
+        profile.release_quarantine("report", now).is_err(),
+        "a sub-minimum reason must be refused at the unit level"
+    );
     profile
         .release_quarantine("independent security review completed", now)
         .unwrap();

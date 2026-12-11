@@ -293,6 +293,13 @@ fn fault_13_boot_mismatch_against_activated_journal_fails_closed() {
 fn fault_14_boot_epoch_lower_than_durable_epoch_fails_closed() {
     let dir = scratch_dir("f14");
     let mut act = boot_at(&dir, 1, ControlEpoch::FIRST);
+    // `bump_epoch` refuses while a generation is still awaiting readiness --
+    // that refusal is a separate, correct invariant (`ReadinessPending`,
+    // fault_14b). This fixture is about the *durable* epoch floor surviving a
+    // restart, so it has to converge first and then raise the epoch, otherwise
+    // it never reaches the record it means to test.
+    let boot_token = act.readiness_token().expect("boot readiness token");
+    act.mark_converged(&boot_token).expect("boot ready");
     act.bump_epoch().unwrap();
     drop(act);
 
@@ -302,9 +309,27 @@ fn fault_14_boot_epoch_lower_than_durable_epoch_fails_closed() {
 }
 
 #[test]
+fn fault_14b_epoch_raise_is_refused_while_readiness_is_pending() {
+    // The other half of fault_14: raising the fencing epoch out from under a
+    // generation that has not converged must be refused, not silently applied.
+    let dir = scratch_dir("f14b");
+    let mut act = boot_at(&dir, 1, ControlEpoch::FIRST);
+    let error = act.bump_epoch().expect_err("readiness is pending");
+    assert!(matches!(error, ActivationError::ReadinessPending { .. }));
+}
+
+#[test]
 fn fault_15_prepared_only_record_is_never_replayed_as_active() {
     let dir = scratch_dir("f15");
-    let act = boot_at(&dir, 1, ControlEpoch::FIRST);
+    let mut act = boot_at(&dir, 1, ControlEpoch::FIRST);
+    // A `prepared` record is only legal *after* the active generation converged
+    // (`JournalMachine::apply`). Appending it to a non-converged cold boot is an
+    // illegal journal that the validator rejects outright -- which is a
+    // different invariant (fault_15b). This fixture is about a legal journal
+    // whose `prepared` intent was never followed by `activated`, so converge
+    // first, then append the intent.
+    let boot_token = act.readiness_token().expect("boot readiness token");
+    act.mark_converged(&boot_token).expect("boot ready");
     drop(act);
     let journal_path = dir.join(ACTIVATION_JOURNAL_PATH);
     let mut content = fs::read_to_string(&journal_path).unwrap();
@@ -318,6 +343,31 @@ fn fault_15_prepared_only_record_is_never_replayed_as_active() {
     let rebooted = Activator::boot(&dir, Arc::new(snap(1)), ControlEpoch::FIRST, "proc-reboot")
         .expect("prepared record does not block boot at gen 1");
     assert_eq!(rebooted.generation(), Generation::FIRST);
+}
+
+#[test]
+fn fault_15b_prepared_before_convergence_is_a_corrupt_journal() {
+    // The guard that makes fault_15 legal-looking: a `prepared` line appended to
+    // a cold boot that never converged is impossible history, and boot must
+    // refuse it rather than replay it.
+    let dir = scratch_dir("f15b");
+    let act = boot_at(&dir, 1, ControlEpoch::FIRST);
+    drop(act);
+    let journal_path = dir.join(ACTIVATION_JOURNAL_PATH);
+    let mut content = fs::read_to_string(&journal_path).unwrap();
+    let prepared_hash = snap(2).hash();
+    content.push_str(&format!(
+        "{{\"schema\":\"keel.activation-journal/1\",\"event\":\"prepared\",\"epoch\":1,\"generation\":2,\"hash\":\"{}\"}}\n",
+        prepared_hash.as_hex()
+    ));
+    fs::write(&journal_path, content).unwrap();
+
+    let error = Activator::boot(&dir, Arc::new(snap(1)), ControlEpoch::FIRST, "proc-reboot")
+        .expect_err("prepared before convergence is corrupt history");
+    assert!(matches!(
+        error,
+        ActivationError::Journal(JournalError::Corrupt { .. })
+    ));
 }
 
 #[test]

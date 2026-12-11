@@ -9,17 +9,21 @@ fn test_composite_cache_key_tenant_isolation() {
     let key2 = CompositeCacheKey::new(104, "tenant-b", "org-finance", "users:all");
     let key3 = CompositeCacheKey::new(105, "tenant-a", "org-finance", "users:all");
 
+    // Every component is length-prefixed (`t<len>:<value>`): raw delimiter
+    // concatenation lets a tenant or scope containing ':' collide with another
+    // key, so the prefix is part of the contract, not decoration.
+    // "tenant-a" is 8 bytes; "org-finance" is 11; "users:all" is 9.
     assert_eq!(
         key1.to_storage_key(),
-        "kdef:e104:ttenant-a:sorg-finance:users:all"
+        "kdef:e104:t8:tenant-a:s11:org-finance:u9:users:all"
     );
     assert_eq!(
         key2.to_storage_key(),
-        "kdef:e104:ttenant-b:sorg-finance:users:all"
+        "kdef:e104:t8:tenant-b:s11:org-finance:u9:users:all"
     );
     assert_eq!(
         key3.to_storage_key(),
-        "kdef:e105:ttenant-a:sorg-finance:users:all"
+        "kdef:e105:t8:tenant-a:s11:org-finance:u9:users:all"
     );
 
     // Guaranteed separation

@@ -221,8 +221,12 @@ impl AdapterManifest {
             return Err(fail("conformance cases must be bounded identifiers".into()));
         }
         if has_true_capability && self.conformance.declared_cases.is_empty() {
+            // Findings are cited by id in reviews, exceptions and the claims
+            // register, so the message has to carry the id the way the sibling
+            // `MNC-P6-2` refusal does. Without it a gate cannot point at the
+            // rule it enforces.
             return Err(fail(format!(
-                "adapter {} declares true capabilities without conformance.declared_cases",
+                "MNC-P5-3: adapter {} declares true capabilities without conformance.declared_cases",
                 self.adapter.id
             )));
         }

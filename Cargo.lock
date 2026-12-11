@@ -2516,6 +2516,7 @@ dependencies = [
 name = "kelson-cli"
 version = "0.1.0"
 dependencies = [
+ "clap",
  "keel-application-host",
  "keel-composition",
  "keel-deployment",

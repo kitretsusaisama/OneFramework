@@ -322,9 +322,12 @@ version = "0.1.0"
 dependencies = [
  "keel-core",
  "keel-runtime-data-plane",
+ "ring",
  "serde",
  "serde_json",
+ "sha2",
  "time",
+ "toml",
  "uuid",
 ]
 
@@ -350,6 +353,7 @@ dependencies = [
  "keel-core",
  "serde",
  "serde_json",
+ "sha2",
  "time",
  "toml",
  "uuid",
@@ -359,6 +363,7 @@ dependencies = [
 name = "keel-core"
 version = "0.1.0"
 dependencies = [
+ "kernel",
  "rand",
  "serde",
  "serde_json",
@@ -375,6 +380,7 @@ dependencies = [
  "keel-core",
  "serde",
  "serde_json",
+ "sha2",
  "time",
  "tokio",
  "uuid",
@@ -402,6 +408,7 @@ dependencies = [
  "keel-core",
  "rand",
  "serde",
+ "serde_json",
  "time",
  "uuid",
 ]
@@ -410,6 +417,7 @@ dependencies = [
 name = "keel-integrity"
 version = "0.1.0"
 dependencies = [
+ "aes-gcm",
  "keel-core",
  "ring",
  "serde",
@@ -418,6 +426,7 @@ dependencies = [
  "time",
  "toml",
  "uuid",
+ "zeroize",
 ]
 
 [[package]]
@@ -449,6 +458,7 @@ dependencies = [
  "keel-context",
  "keel-contracts",
  "keel-core",
+ "keel-identity",
  "serde",
  "serde_json",
  "time",
@@ -1166,6 +1176,12 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "zeroize"
+version = "1.9.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
 
 [[package]]
 name = "zmij"

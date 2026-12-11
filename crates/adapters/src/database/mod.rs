@@ -1,4 +1,6 @@
+pub mod capabilities;
 pub mod connection_pool;
+pub mod events;
 pub mod migration_runner;
 pub mod model;
 pub mod outbox_scope;
@@ -28,7 +30,9 @@ pub use workflow_scope::WorkflowAccessScope;
 // `database::TenantGuardedPool` published, so every generated application copied
 // the non-conformant half. The inferior duplicate is gone rather than reconciled,
 // per the one-implementation-per-port rule ADR 0048 §2 already applies.
+pub use capabilities::{DriverCapabilities, EngineKind, ServerVersion};
 pub use connection_pool::{ConnectionPool, InMemoryConnectionPool, PoolConfig};
+pub use events::{redact_sql, DbEvent, DbEventBus, DbEventKind, DbEventListener, ListenerGuard};
 #[cfg(feature = "postgres")]
 pub use migration_runner::PostgresMigrationRunner;
 pub use migration_runner::{InMemoryMigrationRunner, MigrationRunner, MigrationScript};

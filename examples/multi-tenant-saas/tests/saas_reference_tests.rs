@@ -8,9 +8,7 @@
 //! - Embedded AI scheduling assistant within tenant boundaries (SDK-008).
 
 use keel_framework::TenantId;
-use multi_tenant_saas::{
-    AiSchedulingAssistant, AppointmentState, ClinicRole, ClinicService,
-};
+use multi_tenant_saas::{AiSchedulingAssistant, AppointmentState, ClinicRole, ClinicService};
 use time::OffsetDateTime;
 
 #[tokio::test]
@@ -27,12 +25,8 @@ async fn test_saas_reference_app_full_workflow() {
         "alice@eastside.clinic",
         ClinicRole::Doctor,
     );
-    let patient_a = service.register_user(
-        tenant_a,
-        "John Doe",
-        "john@gmail.com",
-        ClinicRole::Patient,
-    );
+    let patient_a =
+        service.register_user(tenant_a, "John Doe", "john@gmail.com", ClinicRole::Patient);
 
     let _doctor_b = service.register_user(
         tenant_b,
@@ -52,7 +46,10 @@ async fn test_saas_reference_app_full_workflow() {
     // Enable feature flag override for Tenant A
     service.enable_telehealth_for_tenant(tenant_a);
     assert!(service.is_telehealth_enabled(tenant_a));
-    assert!(!service.is_telehealth_enabled(tenant_b), "Tenant B must remain disabled");
+    assert!(
+        !service.is_telehealth_enabled(tenant_b),
+        "Tenant B must remain disabled"
+    );
 
     // 4. Book Appointment for Tenant A
     let scheduled_time = OffsetDateTime::now_utc() + time::Duration::days(2);
@@ -73,7 +70,10 @@ async fn test_saas_reference_app_full_workflow() {
     assert_eq!(service.db.outbox_count(), 1, "Must queue outbox record");
 
     // Realtime broadcast received
-    let event = receiver_a.recv().await.expect("Must receive realtime event");
+    let event = receiver_a
+        .recv()
+        .await
+        .expect("Must receive realtime event");
     assert_eq!(event.event, "appointment.created");
     assert_eq!(event.payload["state"], "Scheduled");
 
@@ -92,12 +92,18 @@ async fn test_saas_reference_app_full_workflow() {
         .expect("Completing appointment must succeed");
     assert_eq!(completed_appt.state, AppointmentState::Completed);
 
-    let complete_event = receiver_a.recv().await.expect("Must receive complete event");
+    let complete_event = receiver_a
+        .recv()
+        .await
+        .expect("Must receive complete event");
     assert_eq!(complete_event.event, "appointment.completed");
 
     // 7. Invalid state transition rejection
     let err_reconfirm = service.confirm_appointment(tenant_a, appt.id);
-    assert!(err_reconfirm.is_err(), "Cannot confirm already completed appointment");
+    assert!(
+        err_reconfirm.is_err(),
+        "Cannot confirm already completed appointment"
+    );
 
     // 8. Multi-Tenant Isolation & Search
     // Tenant B attempts to read Tenant A's appointment -> Denied by RLS
@@ -130,12 +136,8 @@ fn test_saas_reference_app_ai_agent_scheduling() {
         "clara@eastside.clinic",
         ClinicRole::Doctor,
     );
-    let patient_a = service.register_user(
-        tenant_a,
-        "Amy Pond",
-        "amy@gmail.com",
-        ClinicRole::Patient,
-    );
+    let patient_a =
+        service.register_user(tenant_a, "Amy Pond", "amy@gmail.com", ClinicRole::Patient);
 
     let doctor_b = service.register_user(
         tenant_b,
@@ -457,8 +459,18 @@ fn test_p3_rfc6901_validation_error_pointers() {
 async fn test_p4_vertical_slice_aggregate_uow_outbox_and_inbox() {
     let service = ClinicService::new();
     let tenant_id = TenantId::new();
-    let doctor = service.register_user(tenant_id, "Dr. Evans", "evans@clinic.com", multi_tenant_saas::ClinicRole::Doctor);
-    let patient = service.register_user(tenant_id, "Grace", "grace@test.com", multi_tenant_saas::ClinicRole::Patient);
+    let doctor = service.register_user(
+        tenant_id,
+        "Dr. Evans",
+        "evans@clinic.com",
+        multi_tenant_saas::ClinicRole::Doctor,
+    );
+    let patient = service.register_user(
+        tenant_id,
+        "Grace",
+        "grace@test.com",
+        multi_tenant_saas::ClinicRole::Patient,
+    );
 
     let scheduled_at = time::OffsetDateTime::now_utc() + time::Duration::days(2);
     let appt = service
@@ -474,12 +486,23 @@ async fn test_p4_vertical_slice_aggregate_uow_outbox_and_inbox() {
         .expect("Booking appointment must succeed");
 
     // 1. Verify aggregate state persisted
-    let fetched = service.db.get_appointment(tenant_id, appt.id).unwrap().unwrap();
+    let fetched = service
+        .db
+        .get_appointment(tenant_id, appt.id)
+        .unwrap()
+        .unwrap();
     assert_eq!(fetched.service, "Cardiology Consultation");
-    assert_eq!(fetched.state, multi_tenant_saas::AppointmentState::Scheduled);
+    assert_eq!(
+        fetched.state,
+        multi_tenant_saas::AppointmentState::Scheduled
+    );
 
     // 2. Verify durable transactional outbox record enqueued
-    assert_eq!(service.db.outbox_count(), 1, "Database outbox record enqueued");
+    assert_eq!(
+        service.db.outbox_count(),
+        1,
+        "Database outbox record enqueued"
+    );
 
     // 3. Pump outbox with worker-1 under lease fencing
     let now_ms = time::OffsetDateTime::now_utc().unix_timestamp() as u64 * 1000 + 100;
@@ -490,7 +513,11 @@ async fn test_p4_vertical_slice_aggregate_uow_outbox_and_inbox() {
     assert_eq!(processed, 1, "1 event processed");
 
     // 4. Verify consumer inbox executed side effect and recorded audit log
-    assert_eq!(service.db.audit_log_count(), 1, "Audit log must have 1 entry");
+    assert_eq!(
+        service.db.audit_log_count(),
+        1,
+        "Audit log must have 1 entry"
+    );
     let logs = service.db.audit_logs();
     assert_eq!(logs[0].1, "appointment.booked");
 }
@@ -499,8 +526,18 @@ async fn test_p4_vertical_slice_aggregate_uow_outbox_and_inbox() {
 async fn test_p4_lease_fencing_stale_worker_fails_closed() {
     let service = ClinicService::new();
     let tenant_id = TenantId::new();
-    let doctor = service.register_user(tenant_id, "Dr. Ray", "ray@clinic.com", multi_tenant_saas::ClinicRole::Doctor);
-    let patient = service.register_user(tenant_id, "Marcus", "marcus@test.com", multi_tenant_saas::ClinicRole::Patient);
+    let doctor = service.register_user(
+        tenant_id,
+        "Dr. Ray",
+        "ray@clinic.com",
+        multi_tenant_saas::ClinicRole::Doctor,
+    );
+    let patient = service.register_user(
+        tenant_id,
+        "Marcus",
+        "marcus@test.com",
+        multi_tenant_saas::ClinicRole::Patient,
+    );
 
     let scheduled_at = time::OffsetDateTime::now_utc() + time::Duration::days(1);
     service
@@ -541,21 +578,20 @@ async fn test_p4_lease_fencing_stale_worker_fails_closed() {
     assert_ne!(token_a, token_b, "Monotonic lease token must advance");
 
     // Stale Worker A attempts to mark published with old token -> Fails closed
-    let stale_res = service.db.outbox_store.mark_published_fenced(
-        record_id,
-        "worker-A",
-        token_a,
-        expired_ms,
+    let stale_res = service
+        .db
+        .outbox_store
+        .mark_published_fenced(record_id, "worker-A", token_a, expired_ms);
+    assert!(
+        stale_res.is_err(),
+        "Stale worker completion must fail closed"
     );
-    assert!(stale_res.is_err(), "Stale worker completion must fail closed");
 
     // Active Worker B marks published with valid token -> Succeeds
-    let valid_res = service.db.outbox_store.mark_published_fenced(
-        record_id,
-        "worker-B",
-        token_b,
-        expired_ms,
-    );
+    let valid_res = service
+        .db
+        .outbox_store
+        .mark_published_fenced(record_id, "worker-B", token_b, expired_ms);
     assert!(valid_res.is_ok(), "Active leased worker must succeed");
 }
 
@@ -569,12 +605,17 @@ async fn test_p4_consumer_inbox_deduplication_and_safe_replay() {
         .db
         .inbox
         .execute_idempotent("billing_consumer", event_id, || async {
-            service.db.record_audit_log(event_id, "invoice.generated", "amount: $150");
+            service
+                .db
+                .record_audit_log(event_id, "invoice.generated", "amount: $150");
             Ok(())
         })
         .await
         .unwrap();
-    assert_eq!(outcome1, platform_services::events::ConsumerOutcome::Processed);
+    assert_eq!(
+        outcome1,
+        platform_services::events::ConsumerOutcome::Processed
+    );
     assert_eq!(service.db.audit_log_count(), 1);
 
     // Replay / redelivery of the same event: skipped safely without duplicating side effect
@@ -582,16 +623,26 @@ async fn test_p4_consumer_inbox_deduplication_and_safe_replay() {
         .db
         .inbox
         .execute_idempotent("billing_consumer", event_id, || async {
-            service.db.record_audit_log(event_id, "invoice.generated", "amount: $150");
+            service
+                .db
+                .record_audit_log(event_id, "invoice.generated", "amount: $150");
             Ok(())
         })
         .await
         .unwrap();
-    assert_eq!(outcome2, platform_services::events::ConsumerOutcome::SkippedDuplicate);
-    assert_eq!(service.db.audit_log_count(), 1, "Side effect must not be duplicated");
+    assert_eq!(
+        outcome2,
+        platform_services::events::ConsumerOutcome::SkippedDuplicate
+    );
+    assert_eq!(
+        service.db.audit_log_count(),
+        1,
+        "Side effect must not be duplicated"
+    );
 
     // External provider idempotency token derivation
-    let ext_token = platform_services::events::ConsumerInbox::external_idempotency_token("stripe", event_id);
+    let ext_token =
+        platform_services::events::ConsumerInbox::external_idempotency_token("stripe", event_id);
     assert_eq!(ext_token, format!("ext:stripe:{event_id}"));
 }
 
@@ -664,7 +715,10 @@ async fn test_p5_no_rebuild_runtime_evolution_and_request_pinning() {
         plan.is_zero_rebuild,
         "D0 Route Manifest must be classified as zero-rebuild"
     );
-    assert!(plan.diff.added.contains(&"telehealth_consultation_route".to_string()));
+    assert!(plan
+        .diff
+        .added
+        .contains(&"telehealth_consultation_route".to_string()));
     assert!(plan
         .invalidated
         .contains(&"telehealth_consultation_route".to_string()));

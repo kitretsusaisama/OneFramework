@@ -451,9 +451,19 @@ impl JobStore for MySqlJobStore {
                     "job {id} claim is stale or cannot be renewed"
                 )));
             }
+            // A renewal must EXTEND authority, never shorten it. LEAST(now +
+            // lease, deadline) alone silently reduced the expiry whenever the
+            // claim already held a later one - the normal case, since claim
+            // clamps to the deadline while a heartbeat asks for a shorter
+            // lease. GREATEST against the stored value keeps renewal monotonic
+            // while still refusing to outlive the deadline. Mirrors the
+            // in-memory JobStore::renew_claim.
             sqlx::query(
                 "UPDATE jobs_queue
-                 SET lease_expires_at = LEAST(UTC_TIMESTAMP(6) + INTERVAL ? SECOND, deadline)
+                 SET lease_expires_at = GREATEST(
+                     lease_expires_at,
+                     LEAST(UTC_TIMESTAMP(6) + INTERVAL ? SECOND, deadline)
+                 )
                  WHERE id = ? AND status = 'running' AND claim_generation = ? AND claimed_by = ?
                    AND lease_expires_at IS NOT NULL AND lease_expires_at > UTC_TIMESTAMP(6)
                    AND deadline > UTC_TIMESTAMP(6)",
@@ -960,9 +970,19 @@ impl TenantJobStore for MySqlJobStore {
                 .await?;
                 return Err(miss);
             }
+            // A renewal must EXTEND authority, never shorten it. LEAST(now +
+            // lease, deadline) alone silently reduced the expiry whenever the
+            // claim already held a later one - the normal case, since claim
+            // clamps to the deadline while a heartbeat asks for a shorter
+            // lease. GREATEST against the stored value keeps renewal monotonic
+            // while still refusing to outlive the deadline. Mirrors the
+            // in-memory JobStore::renew_claim.
             sqlx::query(
                 "UPDATE jobs_queue
-                 SET lease_expires_at = LEAST(UTC_TIMESTAMP(6) + INTERVAL ? SECOND, deadline)
+                 SET lease_expires_at = GREATEST(
+                     lease_expires_at,
+                     LEAST(UTC_TIMESTAMP(6) + INTERVAL ? SECOND, deadline)
+                 )
                  WHERE id = ? AND tenant_id = ? AND status = 'running'
                    AND claim_generation = ? AND claimed_by = ?
                    AND lease_expires_at IS NOT NULL AND lease_expires_at > UTC_TIMESTAMP(6)

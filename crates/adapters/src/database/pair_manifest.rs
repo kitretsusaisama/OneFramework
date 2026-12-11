@@ -676,10 +676,19 @@ SELECT 1;",
         write(&root, "20261122000001_example.mysql.up.sql", "SELECT 1;");
         write(&root, "20261122000001_example.mysql.down.sql", "SELECT 1;");
         write(&root, "20261122000002_orphan.up.sql", "SELECT 2;");
-        assert!(scan(&root, MigrationDialect::Postgres)
-            .unwrap_err()
-            .to_string()
-            .contains("not referenced"));
+        // `Display` is the redacted public envelope ("a database error
+        // occurred"); the operator detail lives in `internal`. Asserting on
+        // `to_string()` proved only that *some* error occurred.
+        let error = scan(&root, MigrationDialect::Postgres).unwrap_err();
+        assert!(
+            error
+                .internal
+                .as_deref()
+                .unwrap_or_default()
+                .contains("not referenced"),
+            "expected an unreferenced-file refusal, got {:?}",
+            error.internal
+        );
         std::fs::remove_dir_all(root).unwrap();
     }
 

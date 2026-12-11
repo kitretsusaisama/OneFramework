@@ -1167,12 +1167,40 @@ mod tests {
             "-- Declared irreversible: retained for audit history\n",
         );
 
+        // The MySQL dialect files are required of every `[[migration]]` entry
+        // that is not allowlisted. Two of the tests below rewrite the allowlist
+        // to be empty, so the files have to exist for the entry to stay legal
+        // and the tests to reach the branch they actually assert on.
+        put(
+            temp.path(),
+            "database/migrations-pairs/20261112000001_init.mysql.up.sql",
+            "CREATE TABLE example (id BIGINT PRIMARY KEY);\n",
+        );
+
+        put(
+            temp.path(),
+            "database/migrations-pairs/20261112000001_init.mysql.down.sql",
+            "-- Declared irreversible: retained for audit history\n",
+        );
+
+        // The manifest is authoritative for the forward inventory: the checker
+        // compares `[[migration]]` names against the SQL files on disk and the
+        // allowlist against the declared rollbacks. A fixture carrying only the
+        // allowlist failed that comparison before any of the allowlist tests
+        // ran, which is why four of them reported the same mismatch.
         put(
             temp.path(),
             "database/migrations-pairs/manifest.toml",
             "schema_version = 1\n\
              [allowlist_irreversible]\n\
-             migrations = [\"20261112000001_init\"]\n",
+             migrations = [\"20261112000001_init\"]\n\
+             \n\
+             [[migration]]\n\
+             name = \"20261112000001_init\"\n\
+             up = \"20261112000001_init.up.sql\"\n\
+             down = \"20261112000001_init.down.sql\"\n\
+             mysql_up = \"20261112000001_init.mysql.up.sql\"\n\
+             mysql_down = \"20261112000001_init.mysql.down.sql\"\n",
         );
 
         temp
@@ -1256,11 +1284,21 @@ mod tests {
     fn migration_pairs_reject_unallowlisted_irreversible_migration() {
         let temp = migration_fixture();
 
+        // The forward inventory must stay declared; only the allowlist is being
+        // emptied, so this asserts the "irreversible rollback not allowlisted"
+        // branch rather than the earlier "manifest/SQL mismatch" one.
         put(
             temp.path(),
             "database/migrations-pairs/manifest.toml",
             "schema_version = 1\n\
-             [allowlist_irreversible]\nmigrations = []\n",
+             [allowlist_irreversible]\nmigrations = []\n\
+             \n\
+             [[migration]]\n\
+             name = \"20261112000001_init\"\n\
+             up = \"20261112000001_init.up.sql\"\n\
+             down = \"20261112000001_init.down.sql\"\n\
+             mysql_up = \"20261112000001_init.mysql.up.sql\"\n\
+             mysql_down = \"20261112000001_init.mysql.down.sql\"\n",
         );
 
         let error = check_migration_pairs(temp.path())
@@ -1289,11 +1327,21 @@ mod tests {
     fn migration_pairs_reject_unknown_allowlist_entries() {
         let temp = migration_fixture();
 
+        // Same shape as the sibling: keep the forward inventory declared and
+        // put the unknown name in the allowlist, which is the state this test
+        // is about.
         put(
             temp.path(),
             "database/migrations-pairs/manifest.toml",
             "schema_version = 1\n\
-             [allowlist_irreversible]\nmigrations = [\"missing_migration\"]\n",
+             [allowlist_irreversible]\nmigrations = [\"missing_migration\"]\n\
+             \n\
+             [[migration]]\n\
+             name = \"20261112000001_init\"\n\
+             up = \"20261112000001_init.up.sql\"\n\
+             down = \"20261112000001_init.down.sql\"\n\
+             mysql_up = \"20261112000001_init.mysql.up.sql\"\n\
+             mysql_down = \"20261112000001_init.mysql.down.sql\"\n",
         );
 
         let error =

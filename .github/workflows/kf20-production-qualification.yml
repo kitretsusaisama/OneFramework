@@ -146,6 +146,18 @@ jobs:
           cargo clippy --locked -p adapters --features kf23-key-agent-postgres --all-targets -- -D warnings
           cargo clippy --locked -p adapters --features kf23-key-agent-mysql --all-targets -- -D warnings
 
+      # The cross-engine compiler contract. Needs NO database: every case is a
+      # decision made before a statement is sent (does DISTINCT ON get refused
+      # on MySQL, is a decimal cast at the placeholder, do both engines produce
+      # the same bind ORDER). Gating it here means a regression fails on the
+      # pull request rather than in the later live lane, and it runs even on a
+      # runner where the service containers are unavailable.
+      - name: Cross-engine query contract (no database required)
+        run: |
+          cargo test --locked -p keel-query
+          cargo test --locked -p adapters --features postgres,mysql --lib
+          cargo test --locked -p adapters --features postgres,mysql --test db_contract
+
       - name: Live PostgreSQL migrations and KF20 ledger race tests
         env:
           KF20_MIGRATIONS_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/keel

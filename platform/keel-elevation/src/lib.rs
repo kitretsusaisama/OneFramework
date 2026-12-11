@@ -257,7 +257,22 @@ mod tests {
     use time::Duration;
 
     fn lease(read_only: bool, minutes: i64, reason: &str) -> ElevationLease {
-        let now = OffsetDateTime::now_utc();
+        lease_at(read_only, minutes, reason, OffsetDateTime::now_utc())
+    }
+
+    /// A lease granted at a caller-supplied instant.
+    ///
+    /// `validate` rejects a lease granted in the future, and the tests below
+    /// each take their own `now` *before* calling the helper. Reading the clock
+    /// inside the helper made the grant a few nanoseconds later than the
+    /// caller's `now`, so a perfectly valid lease was refused for being "from
+    /// the future" — a clock-ordering artefact, not a policy violation.
+    fn lease_at(
+        read_only: bool,
+        minutes: i64,
+        reason: &str,
+        granted_at: OffsetDateTime,
+    ) -> ElevationLease {
         ElevationLease {
             id: LeaseId::new(),
             operator: PrincipalId::new(),
@@ -267,8 +282,8 @@ mod tests {
             reason: reason.into(),
             approver: PrincipalId::new(),
             read_only,
-            granted_at: now,
-            expires_at: now + Duration::minutes(minutes),
+            granted_at,
+            expires_at: granted_at + Duration::minutes(minutes),
             revoked_at: None,
         }
     }
@@ -277,7 +292,7 @@ mod tests {
     fn valid_lease_grants_and_is_found() {
         let store = ElevationStore::new();
         let now = OffsetDateTime::now_utc();
-        let l = lease(true, 60, "customer incident #123");
+        let l = lease_at(true, 60, "customer incident #123", now);
         let op = l.operator;
         let t = l.target_tenant;
         store.grant(l, now).unwrap();
@@ -287,22 +302,24 @@ mod tests {
     #[test]
     fn empty_reason_rejected() {
         let store = ElevationStore::new();
-        let l = lease(true, 60, "   ");
-        assert!(store.grant(l, OffsetDateTime::now_utc()).is_err());
+        let now = OffsetDateTime::now_utc();
+        let l = lease_at(true, 60, "   ", now);
+        assert!(store.grant(l, now).is_err());
     }
 
     #[test]
     fn overlong_lease_rejected() {
         let store = ElevationStore::new();
-        let l = lease(true, MAX_LEASE_MINUTES + 1, "too long");
-        assert!(store.grant(l, OffsetDateTime::now_utc()).is_err());
+        let now = OffsetDateTime::now_utc();
+        let l = lease_at(true, MAX_LEASE_MINUTES + 1, "too long", now);
+        assert!(store.grant(l, now).is_err());
     }
 
     #[test]
     fn expired_lease_not_returned() {
         let store = ElevationStore::new();
         let now = OffsetDateTime::now_utc();
-        let l = lease(true, 30, "incident");
+        let l = lease_at(true, 30, "incident", now);
         let op = l.operator;
         let t = l.target_tenant;
         store.grant(l, now).unwrap();
@@ -313,7 +330,7 @@ mod tests {
     #[test]
     fn self_approval_is_rejected() {
         let now = OffsetDateTime::now_utc();
-        let mut l = lease(true, 60, "incident");
+        let mut l = lease_at(true, 60, "incident", now);
         l.approver = l.operator;
         assert!(l.validate(now).is_err());
     }
@@ -321,7 +338,7 @@ mod tests {
     #[test]
     fn duration_uses_exact_precision_not_whole_minutes() {
         let now = OffsetDateTime::now_utc();
-        let mut l = lease(true, MAX_LEASE_MINUTES, "incident");
+        let mut l = lease_at(true, MAX_LEASE_MINUTES, "incident", now);
         l.expires_at += Duration::seconds(59);
         assert!(l.validate(now).is_err());
     }
@@ -329,7 +346,7 @@ mod tests {
     #[test]
     fn read_only_tenant_wide_lease_cannot_write() {
         let now = OffsetDateTime::now_utc();
-        let l = lease(true, 60, "support incident");
+        let l = lease_at(true, 60, "support incident", now);
         assert!(l.authorize_resource(Some("LE1|BR1"), true, now).is_err());
         assert!(l.authorize_resource(Some("LE1|BR1"), false, now).is_ok());
     }
@@ -337,7 +354,7 @@ mod tests {
     #[test]
     fn scoped_write_requires_path_containment() {
         let now = OffsetDateTime::now_utc();
-        let mut l = lease(false, 60, "approved remediation");
+        let mut l = lease_at(false, 60, "approved remediation", now);
         l.scope_paths = vec!["LE1|BR1".into()];
         assert!(l.validate(now).is_ok());
         assert!(l
@@ -349,7 +366,7 @@ mod tests {
     #[test]
     fn rejects_traversal_and_malformed_scope_segments() {
         let now = OffsetDateTime::now_utc();
-        let mut l = lease(false, 30, "incident");
+        let mut l = lease_at(false, 30, "incident", now);
         l.scope_paths = vec!["LE1|..|ADMIN".into()];
         assert!(l.validate(now).is_err());
         l.scope_paths = vec!["LE1|LOC/5".into()];
@@ -359,7 +376,7 @@ mod tests {
     #[test]
     fn rejects_resource_path_outside_scope_syntax() {
         let now = OffsetDateTime::now_utc();
-        let mut l = lease(false, 30, "incident");
+        let mut l = lease_at(false, 30, "incident", now);
         l.scope_paths = vec!["LE1|LOC5".into()];
         assert!(l
             .authorize_resource(Some("LE1|..|ADMIN"), true, now)
@@ -368,16 +385,17 @@ mod tests {
 
     #[test]
     fn cannot_regrant_a_revoked_lease() {
-        let mut l = lease(true, 30, "incident");
-        l.revoked_at = Some(OffsetDateTime::now_utc());
-        assert!(l.validate(OffsetDateTime::now_utc()).is_err());
+        let now = OffsetDateTime::now_utc();
+        let mut l = lease_at(true, 30, "incident", now);
+        l.revoked_at = Some(now);
+        assert!(l.validate(now).is_err());
     }
 
     #[test]
     fn revoked_lease_remains_tombstoned_and_cannot_be_reused() {
         let store = ElevationStore::new();
         let now = OffsetDateTime::now_utc();
-        let l = lease(true, 60, "incident");
+        let l = lease_at(true, 60, "incident", now);
         let id = l.id;
         let op = l.operator;
         let tenant = l.target_tenant;

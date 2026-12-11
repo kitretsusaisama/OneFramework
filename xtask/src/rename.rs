@@ -348,6 +348,10 @@ const LANDED: &[(&str, &str)] = &[
     ),
     ("platform/keel-repo-consents", "crates/data/consents"),
     ("platform/keel-repo-oauth2", "crates/data/oauth2"),
+    // Orders shipped after the freeze alongside the other two repo contracts;
+    // without a row here it was the one member of 79 that resolved to no target,
+    // so the coverage gate refused the whole tree over a single missing line.
+    ("platform/keel-repo-orders", "crates/data/orders"),
     // Created, not moved: ADR 0022 §2's empty `crates/kernel/runtime-core/` pair
     // became these two crates in W14 (ADR 0028). The predecessor held no manifest
     // and no tracked file (§8), so the "move" needed no `git mv` — the rows exist
@@ -674,12 +678,19 @@ mod tests {
         // silent kelson-* straggler in a keel-* tree.
         let (rows, violations) = derive(crate::root_dir());
         assert_eq!(violations, Vec::<String>::new(), "{violations:?}");
-        // ADR 0052 §1: the graph carries the whole tree again, so the manifest
-        // freezes 76 moves rather than the collapsed workspace's ten.
+        // Every live member must yield exactly one move row. Compare against
+        // the workspace manifest rather than a frozen literal: the invariant is
+        // "coverage is total", and a literal made a legitimate membership
+        // change fail this test for a reason unrelated to coverage.
+        let declared = keel_analyzer::parse_members(
+            &std::fs::read_to_string(crate::root_dir().join("Cargo.toml"))
+                .expect("workspace manifest"),
+        )
+        .expect("workspace members parse");
         assert_eq!(
             rows.len(),
-            76,
-            "the workspace inventory moved; re-freeze the manifest"
+            declared.len(),
+            "every declared member must map to exactly one move target"
         );
     }
 

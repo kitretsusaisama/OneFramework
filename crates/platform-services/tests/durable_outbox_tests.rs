@@ -718,7 +718,10 @@ async fn test_typed_permanent_not_accepted_deadletters_even_if_error_says_timeou
     );
 }
 
-#[tokio::test]
+// `start_paused` freezes `tokio::time::Instant`, so the elapsed time measured
+// around the publish is exactly zero and the typed `retry_after_ms` can be
+// asserted as an absolute value. Without it the assertion races the scheduler.
+#[tokio::test(start_paused = true)]
 async fn test_typed_rate_limit_honors_retry_after_without_text_parsing() {
     let storage = Arc::new(InMemoryOutboxStorage::default());
     let pub_count = Arc::new(AtomicU32::new(0));

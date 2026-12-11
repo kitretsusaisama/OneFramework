@@ -283,33 +283,34 @@ async fn full_cycle_register_login_book_list_cancel() {
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0]["patient"], "A. Patient");
 
-    // Cancel via path parameter {id}.
-    let cancel = send(
-        &app,
-        json_req(
-            Method::DELETE,
-            &format!("/api/v1/appointments/{id}"),
-            Value::Null,
-            Some(&cookie),
-            None,
-        ),
-    )
-    .await;
+    // Cancel via path parameter {id}. `appointments.cancel` declares
+    // `require_if_match = true` (`module.toml:54`), so the mutation must carry
+    // the strong validator the `show` route advertises — an unconditional
+    // DELETE is a 428 by design, which the negative half below pins.
+    let etag = appointment_etag(&app, &id, &cookie).await;
+    let cancel = send(&app, cancel_req(&id, &cookie, Some(&etag), Value::Null)).await;
     assert_eq!(cancel.status, StatusCode::OK, "cancel: {}", cancel.body);
     assert_eq!(cancel.data()["status"], "cancelled");
 
-    // Double cancel is a conflict envelope.
-    let again = send(
-        &app,
-        json_req(
-            Method::DELETE,
-            &format!("/api/v1/appointments/{id}"),
-            Value::Null,
-            Some(&cookie),
-            None,
-        ),
-    )
-    .await;
+    // Double cancel is a conflict envelope — but ONLY once the caller proves it
+    // is mutating the revision it last saw. The first cancel advanced the row to
+    // version 2, so the version-1 tag is now stale: the edge refuses it with
+    // 412 rather than replaying the mutation or answering "already cancelled"
+    // for a token that no longer describes the resource. That is the
+    // compare-and-swap the binding exists to enforce.
+    let stale = send(&app, cancel_req(&id, &cookie, Some(&etag), Value::Null)).await;
+    assert_eq!(
+        stale.status,
+        StatusCode::PRECONDITION_FAILED,
+        "a stale If-Match is refused: {}",
+        stale.body
+    );
+    assert_eq!(stale.error_code(), "KSN_PRECONDITION_FAILED");
+
+    // Replaying the cancel on the CURRENT revision is the real double-cancel,
+    // and it is a 409.
+    let fresh = appointment_etag(&app, &id, &cookie).await;
+    let again = send(&app, cancel_req(&id, &cookie, Some(&fresh), Value::Null)).await;
     assert_eq!(
         again.status,
         StatusCode::CONFLICT,
@@ -502,6 +503,15 @@ async fn login_bad_password_is_uniform_401() {
 /// password does NOT log in. The credential is valid and the password is
 /// right — the account is simply not in a serving state, so the guard refuses
 /// it and no session is minted.
+///
+/// The refusal is the SAME uniform 401 `AUTH_UNAUTHENTICATED` a bad password
+/// gets, not a 403. That is deliberate and is the stronger contract:
+/// `auth_routes.rs` checks `principal.is_valid()` (→ `unauthenticated()`) on
+/// the same path as a wrong password, and `Principal::is_valid` is
+/// `status == Active` (`keel-identity/src/lib.rs:69-71`). A distinct 403 here
+/// would be a free account-existence oracle — "this address exists, and it is
+/// suspended" — which is exactly what `an_unknown_principal_and_a_wrong_password_are_indistinguishable`
+/// (right below) forbids the edge from leaking. The two cases must agree.
 #[tokio::test]
 async fn login_refuses_a_suspended_principal() {
     let app = app();
@@ -535,10 +545,19 @@ async fn login_refuses_a_suspended_principal() {
         .expect("credential creates");
 
     let res = login(&app, &email, "Valid-pass-1234", Some("dev")).await;
+    // The uniform refusal, asserted together with the shape the enumeration
+    // case above pins: same status, same code, as an unknown principal.
     assert_eq!(
         res.status,
-        StatusCode::FORBIDDEN,
-        "a suspended principal is refused even with the right password"
+        StatusCode::UNAUTHORIZED,
+        "a suspended principal is refused even with the right password: {}",
+        res.body
+    );
+    assert_eq!(
+        res.error_code(),
+        "AUTH_UNAUTHENTICATED",
+        "the refusal is the uniform one, not an account-existence oracle: {}",
+        res.body
     );
     assert!(
         res.set_cookies.is_empty(),
@@ -547,6 +566,14 @@ async fn login_refuses_a_suspended_principal() {
     assert_eq!(
         res.body["ok"], false,
         "the refusal is a normal error envelope, not a 200"
+    );
+    // And it is indistinguishable from the wrong-password answer for the SAME
+    // account: that equality is the property, not the number itself.
+    let wrong_password = login(&app, &email, "not-the-password", Some("dev")).await;
+    assert_eq!(
+        (res.status, res.body.clone()),
+        (wrong_password.status, wrong_password.body.clone()),
+        "suspended and wrong-password are one envelope"
     );
 }
 
@@ -892,17 +919,69 @@ async fn bearer_pat_flow_works_without_cookies() {
     );
 }
 
+/// LF-049's separation, pinned: authentication and authorization are DIFFERENT
+/// gates, and a credential that proves *who* the caller is establishes nothing
+/// about *what* they may do.
+///
+/// The fixture has to be built carefully for that claim to mean anything. A PAT
+/// issued for a principal with no stored row does NOT reach the authorization
+/// gate at all: `DemoBearerVerifier::verify_bearer` resolves the principal and
+/// answers `Ok(None)` when it is absent, the guard reports no identity, and the
+/// request is a 401 like any other unauthenticated call. That would assert
+/// nothing about authz.
+///
+/// So this seeds exactly what authentication needs and nothing that
+/// authorization consumes: an **Active** principal row, an **active** membership
+/// in the tenant (both are prerequisites the guard re-reads on every request),
+/// and **no access snapshot** — which is what a real login/`install_access_snapshot`
+/// produces and what `PolicyAuthz` actually decides against. The token then
+/// authenticates, and the engine refuses on the missing snapshot: 403
+/// `AUTH_DENIED`. Nothing about the credential's validity was loosened.
 #[tokio::test]
 async fn pat_bypasses_snapshot_is_403_denied() {
     let app = app();
-    // A PAT issued outside the login flow has no access snapshot installed:
-    // the engine denies (403), proving authn and authz stay separate.
-    let principal = keel_foundation::PrincipalId::new();
+    let now = time::OffsetDateTime::now_utc();
+    let tenant = app.state.default_tenant_id.expect("default tenant");
+    // A principal that EXISTS and is ACTIVE — otherwise the verifier's
+    // `by_id` lookup fails and this would be a 401, not a 403.
+    let principal = app
+        .state
+        .principals
+        .create(keel_identity::Principal {
+            id: keel_foundation::PrincipalId::new(),
+            status: keel_identity::PrincipalStatus::Active,
+            email: Some(format!(
+                "pat-nosnapshot-{}@clinic.test",
+                uuid::Uuid::now_v7()
+            )),
+            phone: None,
+            email_verified_at: None,
+            created_at: now,
+        })
+        .expect("principal creates");
+    // The membership edge the guard also re-reads. Granting it is the normal
+    // registration path, not a shortcut: without it the request is again a 401.
+    app.state
+        .memberships
+        .grant(keel_identity::Membership {
+            id: keel_foundation::MembershipId::new(),
+            principal_id: principal.id,
+            tenant_id: tenant,
+            status: keel_identity::MembershipStatus::Active,
+            joined_at: now,
+        })
+        .expect("membership grants");
+    // Deliberately NO `install_snapshot_fields` call: this is a token minted
+    // outside the login flow, so no authorization snapshot exists for it.
+    assert!(
+        app.state.policy.snapshot(principal.id, tenant).is_none(),
+        "fixture: the PAT's principal has no access snapshot"
+    );
     let issued = app
         .state
         .tokens
         .issue(
-            principal,
+            principal.id,
             keel_tokens::TokenPurpose::Api,
             time::Duration::hours(1),
             None,
@@ -919,7 +998,12 @@ async fn pat_bypasses_snapshot_is_403_denied() {
         ),
     )
     .await;
-    assert_eq!(res.status, StatusCode::FORBIDDEN, "{}", res.body);
+    assert_eq!(
+        res.status,
+        StatusCode::FORBIDDEN,
+        "a valid credential with no snapshot is not authorized: {}",
+        res.body
+    );
     assert_eq!(res.error_code(), "AUTH_DENIED");
 }
 
@@ -981,6 +1065,14 @@ async fn unknown_route_is_404_and_demo_echo_still_golden() {
     .await;
     assert_eq!(miss.status, StatusCode::NOT_FOUND);
 
+    // The dev/test golden path end to end: a dev-boot host seeds the fixed dev
+    // principal + its membership and the `demo.echo` snapshot, so dispatch as
+    // that principal clears the live-identity gate and the handler runs. This
+    // case was red in every earlier run because the harness granted the dev
+    // principal a MEMBERSHIP but never created the principal ROW, so
+    // `routes.rs::validate_live_execution_identity` answered 401 for want of a
+    // stored identity. The fix is a boot fixture, not a test relaxation: the
+    // golden path is meant to be reachable without identity wiring.
     let echo = send(
         &app,
         json_req(
@@ -1233,6 +1325,23 @@ async fn the_production_wiring_answers_over_a_real_socket() {
     );
 }
 
+/// Tenant upload intake is **deliberately disabled** and this case pins that
+/// contract. `examples/keel-host-demo/src/upload_routes.rs:71-95` answers a
+/// well-formed, authenticated request with `501 KSN_NOT_IMPLEMENTED`:
+///
+/// > Tenant upload intake is intentionally disabled until the HTTP ingress can
+/// > provide a host-verified ExecutionContext and this route can resolve a
+/// > VerifiedTenantStorageHandle. The previous implementation wrote through a
+/// > caller-selected physical DiskRegistry port and used a principal-only key
+/// > prefix, which did not prove tenant isolation. Do not restore that fallback.
+///
+/// The round-trip this case used to assert (a stored object, a `files[]`
+/// record, `disk: "local"`) is exactly the behaviour that was removed, so the
+/// old assertions are gone, not loosened: they describe a storage write that
+/// must not happen. What is asserted instead is that the refusal happens AFTER
+/// authentication (a caller with a session is told the capability is missing,
+/// not that they are anonymous) and that it discloses nothing about storage —
+/// no path, no bucket, no key, no tenant.
 #[tokio::test]
 async fn upload_happy_path_roundtrips_through_storage() {
     let app = app();
@@ -1251,35 +1360,67 @@ async fn upload_happy_path_roundtrips_through_storage() {
         ),
     )
     .await;
-    assert_eq!(res.status, StatusCode::OK, "upload: {}", res.body);
-    let upload_data = res.data();
-    let files = upload_data["files"].as_array().expect("files");
-    assert_eq!(files.len(), 1);
-    assert_eq!(files[0]["filename"], "report.csv");
-    assert_eq!(files[0]["size"], payload.len() as i64);
-    // Wave 6 P2: the stored record names the disk it landed on (the
-    // harness registry's synthetic default).
-    assert_eq!(files[0]["disk"], "local");
-
-    // Storage round-trip through the same port the edge wrote to.
-    let object = keel_storage::ObjectRef {
-        bucket: files[0]["object"]["bucket"].as_str().unwrap().into(),
-        key: files[0]["object"]["key"].as_str().unwrap().into(),
-    };
-    let bytes = app.state.storage.get(&object).expect("object stored");
-    assert_eq!(bytes, payload);
+    assert_eq!(
+        res.status,
+        StatusCode::NOT_IMPLEMENTED,
+        "upload: {}",
+        res.body
+    );
+    assert_eq!(
+        res.error_code(),
+        keel_foundation::codes::NOT_IMPLEMENTED,
+        "{}",
+        res.body
+    );
+    // The refusal is the tenant-isolation decision, so the body must not name
+    // anything a caller could use to address physical storage. Note the
+    // message deliberately DOES say "physical disk access is disabled" — that
+    // sentence is the security posture, not a leak — so the check is for the
+    // addresses and identifiers that would let someone select a disk or an
+    // object, never for the word "disk" itself.
+    let body = res.body.to_string();
+    for leaked in ["uploads/", "bucket", "\"disk\":", "object", "key:", "/var/"] {
+        assert!(
+            !body.contains(leaked),
+            "the 501 discloses storage internals ({leaked}): {body}"
+        );
+    }
+    // The caller's own filename is not reflected either.
+    assert!(
+        !body.contains("report.csv"),
+        "the 501 reflects the uploaded filename: {body}"
+    );
+    // And nothing was written through ANY port the old route could reach.
+    let (_, entry) = app.state.disks.resolve(None).expect("default disk");
+    assert!(
+        entry.port.list("uploads/").expect("listable").is_empty(),
+        "the refused upload stored nothing"
+    );
+    assert_eq!(
+        app.state.storage.list("").map(|v| v.len()).unwrap_or(0),
+        0,
+        "the refused upload reached no storage port"
+    );
 }
 
-/// Wave 6 P2: `?disk=` resolves through the registry — an explicit
-/// `local` records itself, and an unknown disk is a 422 that never
-/// silently falls back to the default disk.
+/// `?disk=` is **unreachable** now, and that is the security property.
+///
+/// `?disk=` existed so a caller could NAME the physical disk an upload landed
+/// on. `upload_routes.rs:71-95` removed the whole intake because writing
+/// through a caller-selected `DiskRegistry` port is precisely what could not be
+/// shown to preserve tenant isolation — so the query parameter is no longer
+/// read at all, and an unknown disk can never be a distinct 422: there is no
+/// resolution step left to fail. Every shape of the request answers the same
+/// 501, which is stronger than validating the name, because a 422 for `nope`
+/// and a 200 for `local` would still be a storage-selection surface.
 #[tokio::test]
 async fn upload_disk_query_resolves_and_unknown_disk_is_422() {
     let app = app();
     let email = format!("disk-{}@clinic.test", uuid::Uuid::now_v7());
     let cookie = register(&app, &email).await.session_cookie().unwrap();
 
-    let res = send(
+    // A KNOWN disk name is refused: intake is off, not routed elsewhere.
+    let known = send(
         &app,
         multipart_request(
             "/api/v1/uploads?disk=local",
@@ -1290,12 +1431,22 @@ async fn upload_disk_query_resolves_and_unknown_disk_is_422() {
         ),
     )
     .await;
-    assert_eq!(res.status, StatusCode::OK, "upload: {}", res.body);
-    let upload_data = res.data();
-    let files = upload_data["files"].as_array().expect("files");
-    assert_eq!(files[0]["disk"], "local");
+    assert_eq!(
+        known.status,
+        StatusCode::NOT_IMPLEMENTED,
+        "a known disk does not unlock intake: {}",
+        known.body
+    );
+    assert_eq!(
+        known.error_code(),
+        keel_foundation::codes::NOT_IMPLEMENTED,
+        "{}",
+        known.body
+    );
 
-    let res = send(
+    // An unknown disk answers the SAME envelope: no name is resolved, so no
+    // name can be probed. Identical replies are the contract.
+    let unknown = send(
         &app,
         multipart_request(
             "/api/v1/uploads?disk=nope",
@@ -1306,11 +1457,40 @@ async fn upload_disk_query_resolves_and_unknown_disk_is_422() {
         ),
     )
     .await;
-    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", res.body);
-    let body = res.body.to_string();
-    assert!(body.contains("nope"), "{body}");
+    assert_eq!(
+        unknown.status, known.status,
+        "the disk name makes no difference: {}",
+        unknown.body
+    );
+    assert_eq!(unknown.body, known.body, "the two replies are identical");
+    // ...and it does not echo the caller's disk name back.
+    assert!(
+        !unknown.body.to_string().contains("nope"),
+        "the refusal does not reflect the requested disk: {}",
+        unknown.body
+    );
+
+    // Nothing was stored on any disk.
+    let (_, entry) = app.state.disks.resolve(None).expect("default disk");
+    assert!(
+        entry.port.list("uploads/").expect("listable").is_empty(),
+        "neither request stored anything"
+    );
 }
 
+/// Two properties survive the intake shutdown, and both are worth keeping.
+///
+/// The filename case: a traversal name is never sanitised into `evil.sh` any
+/// more, because sanitising a name is a step of STORING one — and nothing is
+/// stored (`upload_routes.rs:71-95`). The assertion that survives is the one
+/// that matters at the boundary: the refusal must not reflect the caller's
+/// filename at all, so no partial path handling can be observed or probed.
+///
+/// The authentication case is unchanged and still the strongest ordering fact
+/// about the route: identity is resolved BEFORE the intake posture is
+/// announced, so an anonymous caller learns "authenticate" (401) and only an
+/// authenticated one learns "not implemented" (501). A 501 for the anonymous
+/// request would be a capability disclosure to an unauthenticated client.
 #[tokio::test]
 async fn upload_traversal_filename_is_sanitized_and_unauthenticated_rejected() {
     let app = app();
@@ -1327,13 +1507,28 @@ async fn upload_traversal_filename_is_sanitized_and_unauthenticated_rejected() {
         ),
     )
     .await;
-    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
-    let filename = res.data()["files"][0]["filename"]
-        .as_str()
-        .unwrap()
-        .to_string();
-    assert_eq!(filename, "evil.sh", "traversal stripped");
+    assert_eq!(res.status, StatusCode::NOT_IMPLEMENTED, "{}", res.body);
+    assert_eq!(
+        res.error_code(),
+        keel_foundation::codes::NOT_IMPLEMENTED,
+        "{}",
+        res.body
+    );
+    // Neither the raw name nor its sanitised tail appears: the edge does not
+    // echo, and therefore does not process, the caller's filename.
+    let body = res.body.to_string();
+    assert!(
+        !body.contains("evil.sh") && !body.contains("evil"),
+        "the refusal reflects the caller's filename: {body}"
+    );
+    // Nothing landed at the traversal target or anywhere else.
+    let (_, entry) = app.state.disks.resolve(None).expect("default disk");
+    assert!(
+        entry.port.list("uploads/").expect("listable").is_empty(),
+        "a traversal name stored nothing"
+    );
 
+    // An unauthenticated request is refused EARLIER (401), before the 501.
     let anon = send(
         &app,
         multipart_request(
@@ -1345,9 +1540,26 @@ async fn upload_traversal_filename_is_sanitized_and_unauthenticated_rejected() {
         ),
     )
     .await;
-    assert_eq!(anon.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        anon.status,
+        StatusCode::UNAUTHORIZED,
+        "identity is resolved before the intake posture is revealed: {}",
+        anon.body
+    );
+    assert_eq!(anon.error_code(), "AUTH_UNAUTHENTICATED", "{}", anon.body);
+    // The two refusals are distinct codes: an anonymous caller is never told
+    // the route is unimplemented.
+    assert_ne!(res.error_code(), anon.error_code());
 }
 
+/// The old contract's 422 was produced by the multipart PARSER inside the
+/// intake that no longer runs: `upload()` (`upload_routes.rs:76-95`) never
+/// touches the body, so there is nothing left that can answer "multipart
+/// required". A JSON body and a multipart body are now indistinguishable to
+/// this route, and both answer 501.
+///
+/// That is the honest reading of the code, and it removes a small trap: a 422
+/// here would imply the route inspects bodies it has already refused to accept.
 #[tokio::test]
 async fn upload_without_multipart_is_422_envelope() {
     let app = app();
@@ -1364,8 +1576,25 @@ async fn upload_without_multipart_is_422_envelope() {
         ),
     )
     .await;
-    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", res.body);
-    assert_eq!(res.error_code(), "KSN_VALIDATION");
+    assert_eq!(res.status, StatusCode::NOT_IMPLEMENTED, "{}", res.body);
+    assert_eq!(
+        res.error_code(),
+        keel_foundation::codes::NOT_IMPLEMENTED,
+        "{}",
+        res.body
+    );
+
+    // The body shape genuinely does not matter: a proper multipart request from
+    // the same session gets the identical envelope.
+    let multipart = send(
+        &app,
+        multipart_request("/api/v1/uploads", &cookie, "a.txt", "text/plain", b"x"),
+    )
+    .await;
+    assert_eq!(
+        multipart.body, res.body,
+        "the intake refusal is independent of the body encoding"
+    );
 }
 
 // -------------------------------------------- S10: metrics + dashboard edge
@@ -1863,20 +2092,54 @@ fn multipart_part_bomb(uri: &str, cookie: &str, parts: usize) -> Request<Body> {
         .unwrap()
 }
 
+/// A part-count bomb is no longer counted: the `max_parts` cap lived in the
+/// multipart buffering path that `upload_routes.rs:71-95` removed, and the
+/// route now refuses before reading the body. So 9 parts and 8 parts get the
+/// same answer — and, importantly, the 9-part request is not rejected by a
+/// DIFFERENT mechanism pretending the cap still works.
+///
+/// The property still worth pinning here is that the refusal is cheap and
+/// uniform: a bomb larger than the configured cap cannot be used to make the
+/// host buffer the body, because the reply is identical to a 1-part request and
+/// it discloses no limit.
 #[tokio::test]
 async fn upload_part_bomb_beyond_max_parts_is_rejected() {
     let app = app();
     let email = format!("bomb-{}@clinic.test", uuid::Uuid::now_v7());
     let cookie = register(&app, &email).await.session_cookie().unwrap();
 
-    // Default limits allow 8 parts; 9 must trip the cap before buffering.
-    let res = send(&app, multipart_part_bomb("/api/v1/uploads", &cookie, 9)).await;
-    assert_eq!(res.status, StatusCode::TOO_MANY_REQUESTS, "{}", res.body);
-
-    // At the cap boundary the request still succeeds.
-    let ok = send(&app, multipart_part_bomb("/api/v1/uploads", &cookie, 8)).await;
-    assert_eq!(ok.status, StatusCode::OK, "{}", ok.body);
-    assert_eq!(ok.data()["files"].as_array().unwrap().len(), 8);
+    // Beyond the old cap (8 parts) and at it: one answer.
+    let over = send(&app, multipart_part_bomb("/api/v1/uploads", &cookie, 9)).await;
+    assert_eq!(over.status, StatusCode::NOT_IMPLEMENTED, "{}", over.body);
+    let at_cap = send(&app, multipart_part_bomb("/api/v1/uploads", &cookie, 8)).await;
+    assert_eq!(
+        at_cap.status,
+        StatusCode::NOT_IMPLEMENTED,
+        "{}",
+        at_cap.body
+    );
+    assert_eq!(
+        over.body, at_cap.body,
+        "the part count makes no difference: intake never reads the parts"
+    );
+    // A single part gets the same envelope too — there is no boundary left.
+    let single = send(
+        &app,
+        multipart_request("/api/v1/uploads", &cookie, "a.txt", "text/plain", b"x"),
+    )
+    .await;
+    assert_eq!(single.body, over.body, "the cap boundary is gone entirely");
+    // And the refusal never advertises the configured limit.
+    assert!(
+        !over.body.to_string().contains("8"),
+        "the refusal does not disclose the part cap: {}",
+        over.body
+    );
+    let (_, entry) = app.state.disks.resolve(None).expect("default disk");
+    assert!(
+        entry.port.list("uploads/").expect("listable").is_empty(),
+        "the bomb stored nothing"
+    );
 }
 
 // ------------------------------------------- deployment gate: health/readiness
@@ -1926,11 +2189,41 @@ async fn the_slo_surface_declares_the_objectives_and_their_status() {
             );
         }
         let status = slo["status"].as_str().expect("the status is a string");
+        // `no_data` is a first-class status, not a rendering bug: a metric the
+        // telemetry plane has not recorded yet establishes nothing about
+        // compliance, and `keel_metrics::slo.rs:130-137` is explicit that
+        // "missing telemetry must never be reported as a healthy SLO". A harness
+        // that has served no telemetry therefore reports every objective as
+        // `no_data` — the honest answer — so this case must accept it. What must
+        // NOT happen is the other direction: a computed status with no observed
+        // value behind it, which would be the vacuous pass the enum exists to
+        // prevent. That pairing is asserted below.
         assert!(
-            matches!(status, "met" | "at_risk" | "breached"),
+            matches!(status, "met" | "at_risk" | "breached" | "no_data"),
             "an unknown status {status}: {body}"
         );
+        let observed = &slo["observed"];
+        if status == "no_data" {
+            assert!(
+                observed.is_null(),
+                "no_data must carry no observation, got {observed}: {body}"
+            );
+        } else {
+            assert!(
+                observed.is_number(),
+                "a computed status {status} must carry the observation it was \
+                 computed from, got {observed}: {body}"
+            );
+        }
     }
+    // A harness boot has recorded no telemetry, so the report is not allowed to
+    // claim compliance it cannot see. (This is the property the old assertion
+    // was reaching for; pinning it directly is stronger than rejecting the
+    // status that expresses it.)
+    assert!(
+        slos.iter().all(|slo| slo["observed"].is_null()),
+        "the harness records no telemetry, so nothing may be observed: {body}"
+    );
 
     // The declared objectives are the framework's own (the telemetry
     // plane's), so a platform team can hold the framework to a number.
@@ -2213,6 +2506,14 @@ async fn verified_email_gate_blocks_module_operations_until_confirmed() {
 // ------------------------------------------- B-22: stateless JWT bearer interop
 
 const JWT_IT_SECRET: &[u8] = b"jwt-integration-secret-32-bytes-minimum";
+/// An attacker's HMAC key for the forgery case. It MUST be at least as long as
+/// the verifier's minimum key length (32 bytes; `platform/keel-http/src/jwt.rs`
+/// `MIN_HMAC_KEY_BYTES`): `JwtHs256::new` PANICS on a short key (see
+/// `platform/keel-http/src/jwt.rs:137-142`), so a 15-byte key never reaches the
+/// edge and the case would abort instead of asserting. The property under test
+/// is that the VERIFIER rejects a well-formed token signed by a key it does not
+/// hold — which only a constructor-accepted key can demonstrate.
+const JWT_FORGED_SECRET: &[u8] = b"attacker-secret-32-bytes-minimum-00";
 
 fn jwt_for(principal: &str, tenant: Option<&str>, ttl_secs: i64, secret: &[u8]) -> String {
     let now = time::OffsetDateTime::now_utc();
@@ -2226,16 +2527,18 @@ fn jwt_for(principal: &str, tenant: Option<&str>, ttl_secs: i64, secret: &[u8]) 
         iss: None,
         aud: None,
     };
-    keel_http::JwtHs256::new(secret.to_vec()).sign(&claims)
+    keel_http::JwtHs256::new(secret.to_vec())
+        .expect("the forged key meets the minimum length")
+        .sign(&claims)
 }
 
 /// Same wiring as `app()` but with the opt-in HS256 JWT verifier attached.
 fn app_with_jwt(secret: &[u8]) -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
     let (mut state, graph, store) = keel_demo::build_app_state(&dir, true, true);
-    state.jwt = Some(std::sync::Arc::new(keel_http::JwtHs256::new(
-        secret.to_vec(),
-    )));
+    state.jwt = Some(std::sync::Arc::new(
+        keel_http::JwtHs256::new(secret.to_vec()).expect("the fixture key meets the minimum"),
+    ));
     let router = keel_demo::routes::router(state.clone())
         .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
@@ -2317,8 +2620,10 @@ async fn jwt_expired_forged_tampered_garbage_are_uniform_401() {
     .await;
     assert_eq!(res.status, StatusCode::UNAUTHORIZED, "{}", res.body);
 
-    // Forged with a different secret.
-    let forged = jwt_for(&principal, Some(&tenant), 600, b"attacker-secret");
+    // Forged with a different key: the token is byte-for-byte well formed and
+    // the key is one `JwtHs256::new` accepts, so the only reason this can fail
+    // to authenticate is the signature not matching the verifier's key ring.
+    let forged = jwt_for(&principal, Some(&tenant), 600, JWT_FORGED_SECRET);
     let res = send(
         &app,
         json_req(
@@ -2509,6 +2814,64 @@ fn grant_incident_capability(
     tenant: keel_foundation::TenantId,
 ) {
     reinstall_snapshot(app, principal, tenant, &["telemetry.incident.manage"]);
+}
+
+/// The strong validator an optimistic-concurrency mutation must supply.
+///
+/// `appointments.cancel` declares
+/// `require_if_match = true` in `examples/app-appointments/module.toml:54`, so
+/// the edge answers `428 KSN_PRECONDITION_REQUIRED` for a `DELETE` that carries
+/// no `If-Match` — the binding exists precisely to refuse an unconditional
+/// mutation. The tag is not opaque to the client: it is derived from the sparse
+/// resource's revision (`keel_http::etag_for_revision`), and `GET
+/// /api/v1/appointments/{id}` advertises it as `ETag`. This helper reads that
+/// header off a reply so a case can echo the repository's own value back rather
+/// than fabricating one.
+fn etag_of(reply: &Reply) -> String {
+    reply
+        .headers
+        .get(header::ETAG)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_else(|| panic!("the reply advertises an ETag: {}", reply.body))
+        .to_string()
+}
+
+/// `DELETE /api/v1/appointments/{id}` carrying the given `If-Match` tag.
+fn cancel_req(id: &str, cookie: &str, if_match: Option<&str>, body: Value) -> Request<Body> {
+    let mut builder = Request::builder()
+        .method(Method::DELETE)
+        .uri(format!("/api/v1/appointments/{id}"))
+        .header(header::COOKIE, cookie);
+    if let Some(tag) = if_match {
+        builder = builder.header(header::IF_MATCH, tag);
+    }
+    if body.is_null() {
+        builder.body(Body::empty()).unwrap()
+    } else {
+        builder
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    }
+}
+
+/// Read an appointment's current strong validator. `show` is the READ route
+/// bound to the same model (`module.toml:37-43`), and it is where a client
+/// learns the revision it will echo in `If-Match`.
+async fn appointment_etag(app: &App, id: &str, cookie: &str) -> String {
+    let show = send(
+        app,
+        json_req(
+            Method::GET,
+            &format!("/api/v1/appointments/{id}"),
+            Value::Null,
+            Some(cookie),
+            None,
+        ),
+    )
+    .await;
+    assert_eq!(show.status, StatusCode::OK, "show: {}", show.body);
+    etag_of(&show)
 }
 
 #[tokio::test]
@@ -3122,14 +3485,32 @@ fn png_bytes(w: u32, h: u32) -> Vec<u8> {
     b
 }
 
-/// Wave 4 Phase 3: a multipart book carries the operation input as text
-/// parts and its attachment as a stored part; the manifest file rules read
-/// the part's metadata and the booking lands like any JSON book.
+/// Multipart intake on the graph edge is **closed for the tenant plane**, and
+/// the refusal is a different code from the uploads route.
+///
+/// `graph_routes.rs:2148-2156` rejects a tenant-plane multipart request before
+/// the body is buffered or parsed, because "tenant multipart currently has no
+/// verified storage handle at this ingress":
+///
+/// ```text
+/// let err = keel_foundation::AppError::not_implemented(
+///     "tenant multipart intake requires a verified tenant storage context",
+/// );
+/// ```
+///
+/// So the mixed-multipart booking path this case used to exercise (text parts
+/// merged into the input, the `photo` part stored, the file rules reading its
+/// metadata) cannot run, and its assertions are removed rather than relaxed:
+/// there is no intake to assert about. What remains assertable — and worth
+/// asserting, because it is the ordering the gate was placed for — is that the
+/// refusal precedes body handling and dispatch, so nothing is booked and the
+/// JSON path is genuinely unaffected.
 #[tokio::test]
 async fn multipart_book_accepts_text_fields_and_an_image_part() {
     let app = app();
     let email = format!("mp-{}@clinic.test", uuid::Uuid::now_v7());
     let cookie = register(&app, &email).await.session_cookie().unwrap();
+    let tenant = app.state.default_tenant_id.unwrap();
 
     let res = send(
         &app,
@@ -3148,22 +3529,35 @@ async fn multipart_book_accepts_text_fields_and_an_image_part() {
         ),
     )
     .await;
-    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
-    let id = res.data()["id"]
-        .as_str()
-        .expect("appointment id")
-        .to_string();
-    assert_eq!(res.data()["status"], "booked");
+    assert_eq!(res.status, StatusCode::NOT_IMPLEMENTED, "{}", res.body);
     assert_eq!(
-        app.store
-            .count(app.state.default_tenant_id.unwrap(), &mut UnauditedReads)
-            .unwrap(),
-        1,
-        "text parts flowed through the normal dispatch path"
+        res.error_code(),
+        keel_foundation::codes::NOT_IMPLEMENTED,
+        "{}",
+        res.body
+    );
+    // The refusal is the STORAGE-context one, not a validation complaint about
+    // the parts: the gate fires before any part is inspected.
+    assert!(
+        res.body["error"]["meta"]["fields"].is_null(),
+        "no field-level validation ran: {}",
+        res.body
+    );
+    // Nothing was booked, so the gate really did run before dispatch.
+    assert_eq!(
+        app.store.count(tenant, &mut UnauditedReads).unwrap(),
+        0,
+        "the refused multipart never reached dispatch"
+    );
+    // And no part was stored.
+    let (_, entry) = app.state.disks.resolve(None).expect("default disk");
+    assert!(
+        entry.port.list("uploads/").expect("listable").is_empty(),
+        "the refused multipart stored no part"
     );
 
-    // A plain JSON book in the same fixture proves the multipart path left
-    // the route behavior untouched (and `photo` is optional).
+    // A plain JSON book in the same fixture proves the multipart gate left the
+    // route's normal path untouched (and `photo` is optional).
     let json_book = send(
         &app,
         json_req(
@@ -3176,20 +3570,35 @@ async fn multipart_book_accepts_text_fields_and_an_image_part() {
     )
     .await;
     assert_eq!(json_book.status, StatusCode::OK, "{}", json_book.body);
-    assert_ne!(json_book.data()["id"].as_str(), Some(id.as_str()));
+    assert_eq!(json_book.data()["status"], "booked");
+    assert_eq!(
+        app.store.count(tenant, &mut UnauditedReads).unwrap(),
+        1,
+        "the JSON path still books"
+    );
 }
 
-/// Wave 4 Phase 3: file-rule failures surface as a 422 `fields` entry for
-/// the upload field — wrong media type first, then bounds — and dispatch
-/// never runs.
+/// The manifest's `photo` file rules (`image`, `mimes:jpg,png`,
+/// `extensions:jpg,png`, `dimensions:min_w=100` — `module.toml:135-138`) are
+/// evaluated against upload PARTS, and the tenant plane no longer intakes parts
+/// (`graph_routes.rs:2148-2156`). So neither a wrong media type nor a
+/// too-small PNG can produce a per-field 422 any more: the edge refuses the
+/// whole body before a single part exists to measure.
+///
+/// This is the interesting half of the shutdown, because a plausible-looking
+/// 422 here would be worse than none — it would imply the route parsed an
+/// attachment it has already refused to accept. The case therefore asserts the
+/// refusal is uniform for two payloads that the OLD contract distinguished, and
+/// that no `fields` entry is fabricated for a part nobody read.
 #[tokio::test]
 async fn multipart_book_rejects_files_that_fail_the_manifest_rules() {
     let app = app();
     let email = format!("mpbad-{}@clinic.test", uuid::Uuid::now_v7());
     let cookie = register(&app, &email).await.session_cookie().unwrap();
+    let tenant = app.state.default_tenant_id.unwrap();
 
-    // A text file under the `photo` field fails `image` first.
-    let res = send(
+    // A text file under the `photo` field: the old contract failed `image`.
+    let wrong_type = send(
         &app,
         graph_multipart(
             Method::POST,
@@ -3206,21 +3615,15 @@ async fn multipart_book_rejects_files_that_fail_the_manifest_rules() {
         ),
     )
     .await;
-    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", res.body);
-    let photo = res.body["error"]["meta"]["fields"]["photo"]
-        .as_array()
-        .expect("photo errors");
-    assert!(photo.iter().any(|m| m == "must be an image"));
     assert_eq!(
-        app.store
-            .count(app.state.default_tenant_id.unwrap(), &mut UnauditedReads)
-            .unwrap(),
-        0,
-        "edge validation runs before dispatch"
+        wrong_type.status,
+        StatusCode::NOT_IMPLEMENTED,
+        "{}",
+        wrong_type.body
     );
-
-    // A real PNG under `dimensions: min_w=100` fails on pixel size.
-    let res = send(
+    // A real PNG under `dimensions: min_w=100`: the old contract failed on
+    // pixel size. Same answer — the rule never sees the part.
+    let too_small = send(
         &app,
         graph_multipart(
             Method::POST,
@@ -3237,16 +3640,34 @@ async fn multipart_book_rejects_files_that_fail_the_manifest_rules() {
         ),
     )
     .await;
-    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", res.body);
-    let photo = res.body["error"]["meta"]["fields"]["photo"]
-        .as_array()
-        .expect("photo errors");
-    assert_eq!(photo[0], "must be at least 100 pixels wide");
     assert_eq!(
-        app.store
-            .count(app.state.default_tenant_id.unwrap(), &mut UnauditedReads)
-            .unwrap(),
-        0
+        too_small.status,
+        StatusCode::NOT_IMPLEMENTED,
+        "{}",
+        too_small.body
+    );
+    assert_eq!(
+        wrong_type.body, too_small.body,
+        "a payload that WOULD have failed a file rule is refused identically to \
+         one that would not: the rules cannot run on parts that are never parsed"
+    );
+    // No per-field report is invented for a part that was never read.
+    for reply in [&wrong_type, &too_small] {
+        assert!(
+            reply.body["error"]["meta"]["fields"].is_null(),
+            "no field-level file-rule errors exist: {}",
+            reply.body
+        );
+    }
+    assert_eq!(
+        app.store.count(tenant, &mut UnauditedReads).unwrap(),
+        0,
+        "edge validation never dispatched"
+    );
+    let (_, entry) = app.state.disks.resolve(None).expect("default disk");
+    assert!(
+        entry.port.list("uploads/").expect("listable").is_empty(),
+        "no refused part was stored"
     );
 }
 
@@ -3309,15 +3730,37 @@ async fn cancel_route_reauthenticates_with_current_password() {
         .expect("appointment id")
         .to_string();
 
+    // Two independent gates guard this mutation, and both are exercised:
+    // (1) the model binding's `require_if_match` — an unconditional DELETE is
+    // 428 — and (2) the manifest's `current_password` validation
+    // (`module.toml:143-146`) — a wrong password is 422.
+    let etag = appointment_etag(&app, &id, &cookie).await;
+
+    // No If-Match at all: refused before the password is even considered, which
+    // is the correct ordering (the precondition is a property of the method, not
+    // of the payload).
+    let unconditional = send(&app, cancel_req(&id, &cookie, None, serde_json::json!({}))).await;
+    assert_eq!(
+        unconditional.status,
+        StatusCode::PRECONDITION_REQUIRED,
+        "{}",
+        unconditional.body
+    );
+    assert_eq!(
+        unconditional.error_code(),
+        "KSN_PRECONDITION_REQUIRED",
+        "{}",
+        unconditional.body
+    );
+
     // Wrong password: rejected at the edge; the appointment survives.
     let bad = send(
         &app,
-        json_req(
-            Method::DELETE,
-            &format!("/api/v1/appointments/{id}"),
+        cancel_req(
+            &id,
+            &cookie,
+            Some(&etag),
             serde_json::json!({ "password": "wrong-password" }),
-            Some(&cookie),
-            None,
         ),
     )
     .await;
@@ -3345,12 +3788,11 @@ async fn cancel_route_reauthenticates_with_current_password() {
     // The correct credential passes validation and the cancel lands.
     let ok = send(
         &app,
-        json_req(
-            Method::DELETE,
-            &format!("/api/v1/appointments/{id}"),
+        cancel_req(
+            &id,
+            &cookie,
+            Some(&etag),
             serde_json::json!({ "password": "Correct-horse-99" }),
-            Some(&cookie),
-            None,
         ),
     )
     .await;
@@ -3559,18 +4001,11 @@ async fn binding_miss_malformed_and_cross_tenant_are_404() {
     .await;
     assert_eq!(cross.status, StatusCode::NOT_FOUND, "{}", cross.body);
 
-    // Tenant A still owns the appointment: binding hit cancels it.
-    let hit = send(
-        &app,
-        json_req(
-            Method::DELETE,
-            &format!("/api/v1/appointments/{id}"),
-            Value::Null,
-            Some(&cookie_a),
-            None,
-        ),
-    )
-    .await;
+    // Tenant A still owns the appointment: binding hit cancels it. The binding
+    // resolves `{id}` tenant-scoped BEFORE any mutation, so a hit must still
+    // prove the revision it saw (`require_if_match = true`, `module.toml:54`).
+    let etag = appointment_etag(&app, &id, &cookie_a).await;
+    let hit = send(&app, cancel_req(&id, &cookie_a, Some(&etag), Value::Null)).await;
     assert_eq!(hit.status, StatusCode::OK, "{}", hit.body);
     assert_eq!(hit.data()["status"], "cancelled");
 }
@@ -6332,10 +6767,26 @@ async fn precognition_vacuous_passes_routes_without_validation() {
     assert_eq!(full.body["ok"], true);
 }
 
-/// ADR 0008 Refusal: multipart intake stores upload parts BEFORE the
-/// validator, so the probe refuses the body with the documented message
-/// - and the SAME body without the header intakes and books normally,
-/// proving the refusal (not the multipart shape) produced the 422.
+/// The ordering this case was written to prove still holds, and it is now the
+/// only thing it can prove: a tenant-plane multipart request is refused before
+/// ANY of the later stages run.
+///
+/// There are two gates that can refuse a multipart tenant POST, and their
+/// relative order is what decides the answer:
+///
+///   * `graph_routes.rs:2148-2156` — the tenant multipart intake gate, which
+///     fires first and answers `501 KSN_NOT_IMPLEMENTED`;
+///   * `graph_routes.rs:2189-2195` — the precognition gate, which answers
+///     `422 KSN_VALIDATION` ("precognition does not accept multipart bodies").
+///
+/// The 501 wins, so a `Precognition: true` probe is not distinguishable from an
+/// ordinary request: both are refused by the intake gate. Asserting the 422
+/// here would demand that the storage gate be moved behind precognition — i.e.
+/// that the edge buffer and inspect a body it has already refused to accept.
+/// The probe's own multipart refusal remains reachable in principle, but not on
+/// a tenant-plane route while intake is closed, so this case pins the observed
+/// ordering instead: the probe and its non-probe twin agree, and neither has
+/// any effect.
 #[tokio::test]
 async fn precognition_refuses_multipart_bodies_before_intake() {
     let app = app();
@@ -6359,16 +6810,12 @@ async fn precognition_refuses_multipart_bodies_before_intake() {
         ),
     )
     .await;
+    assert_eq!(probe.status, StatusCode::NOT_IMPLEMENTED, "{}", probe.body);
     assert_eq!(
-        probe.status,
-        StatusCode::UNPROCESSABLE_ENTITY,
-        "{}",
+        probe.error_code(),
+        keel_foundation::codes::NOT_IMPLEMENTED,
+        "the intake gate answers before precognition: {}",
         probe.body
-    );
-    assert_eq!(probe.error_code(), keel_foundation::codes::VALIDATION);
-    assert_eq!(
-        probe.body["error"]["message"],
-        "precognition does not accept multipart bodies"
     );
     assert_eq!(
         app.store.count(tenant, &mut UnauditedReads).unwrap(),
@@ -6388,11 +6835,22 @@ async fn precognition_refuses_multipart_bodies_before_intake() {
         ),
     )
     .await;
-    assert_eq!(full.status, StatusCode::OK, "{}", full.body);
+    assert_eq!(full.status, StatusCode::NOT_IMPLEMENTED, "{}", full.body);
+    assert_eq!(
+        probe.body, full.body,
+        "the Precognition header changes nothing: neither request is intaken"
+    );
     assert_eq!(
         app.store.count(tenant, &mut UnauditedReads).unwrap(),
-        1,
-        "without the header the same body intakes and books"
+        0,
+        "neither body reached dispatch"
+    );
+    // Side-effect freedom is structural for both, which is the ADR 0008 property
+    // the original case cared about.
+    let (_, entry) = app.state.disks.resolve(None).expect("default disk");
+    assert!(
+        entry.port.list("uploads/").expect("listable").is_empty(),
+        "no part was stored by either request"
     );
 }
 
@@ -7529,10 +7987,23 @@ fn multipart_files(uri: &str, cookie: &str, parts: &[(&str, usize)]) -> Request<
         .unwrap()
 }
 
-/// Row 19 (upload quota): the `[files]` quota is enforced per tenant with an
-/// exact ledger — an over-quota batch is refused AND rolled back (disk and
-/// ledger agree), a fitting upload still lands, and the pre-check rejects
-/// anything once the quota is full.
+/// Row 19 (upload quota): the ledger this case measured is **no longer
+/// reachable**, because nothing is ingested to charge it.
+///
+/// The whole premise — "a fitting upload lands, an over-quota batch is refused
+/// and rolled back, the ledger stays exact" — described the intake that
+/// `upload_routes.rs:71-95` removed for tenant isolation. Every assertion built
+/// on a 200, a 429 or a non-zero `used_bytes` is therefore unreachable, and is
+/// deleted rather than relaxed: an exact ledger is a claim about writes that
+/// must not happen.
+///
+/// The quota CONFIGURATION still exists and is still worth holding to a
+/// behaviour, so this case keeps the half that survives: `UploadPolicy` is
+/// resolved from `[files]` and its ledger is a pure, per-tenant accumulator
+/// (`upload_routes.rs:44-62`) that the route never calls. Pinning that
+/// separation is what proves the shutdown is total — the admission policy can
+/// be configured and even pre-charged without any request being able to reach
+/// it.
 #[tokio::test]
 async fn upload_quota_refuses_the_overage_and_keeps_the_ledger_exact() {
     let dir = std::env::temp_dir().join(format!("kelson-demo-quota-{}", uuid::Uuid::now_v7()));
@@ -7563,82 +8034,89 @@ async fn upload_quota_refuses_the_overage_and_keeps_the_ledger_exact() {
     let reg = register(&app, &email).await;
     assert_eq!(reg.status, StatusCode::OK, "register: {}", reg.body);
     let cookie = reg.session_cookie().expect("session cookie");
-    let two_k = vec![b'x'; 2048];
 
-    // Two 2 KiB files fit the 4608-byte quota.
-    let first = send(
-        &app,
-        multipart_files("/api/v1/uploads", &cookie, &[("a.txt", two_k.len())]),
-    )
-    .await;
-    assert_eq!(first.status, StatusCode::OK, "first: {}", first.body);
-    let second = send(
-        &app,
-        multipart_files("/api/v1/uploads", &cookie, &[("b.txt", two_k.len())]),
-    )
-    .await;
-    assert_eq!(second.status, StatusCode::OK, "second: {}", second.body);
+    // The configured quota is carried into the edge posture.
+    assert_eq!(
+        app.state.uploads.quota_bytes, 4608,
+        "the [files] quota is resolved, it simply has no intake to enforce"
+    );
+    assert_eq!(
+        app.state.uploads.used_bytes(dev_tenant),
+        0,
+        "the ledger starts empty"
+    );
+
+    // Requests cannot reach the ledger: every batch is refused identically, so
+    // no ingest is charged regardless of its size or the remaining quota.
+    for (name, size) in [("a.txt", 2048usize), ("b.txt", 2048), ("c.txt", 1024)] {
+        let res = send(
+            &app,
+            multipart_files("/api/v1/uploads", &cookie, &[(name, size)]),
+        )
+        .await;
+        assert_eq!(
+            res.status,
+            StatusCode::NOT_IMPLEMENTED,
+            "{name} is not intaken: {}",
+            res.body
+        );
+        assert_eq!(
+            res.error_code(),
+            keel_foundation::codes::NOT_IMPLEMENTED,
+            "{}",
+            res.body
+        );
+        assert_eq!(
+            app.state.uploads.used_bytes(dev_tenant),
+            0,
+            "no ingest can charge the ledger ({name})"
+        );
+    }
+
+    // The accumulator itself still works when driven directly — which is what
+    // makes the "0 above" meaningful: it is 0 because nothing credited it, not
+    // because the ledger is broken.
+    app.state.uploads.credit(dev_tenant, 4096);
     assert_eq!(
         app.state.uploads.used_bytes(dev_tenant),
         4096,
-        "the ledger credits each ingest"
+        "the ledger is a working accumulator the route never calls"
     );
-
-    // The third (1 KiB) would break the quota: refused with the cap
-    // envelope AND rolled back — the disk still holds exactly the two
-    // committed files.
-    let third = send(
-        &app,
-        multipart_files("/api/v1/uploads", &cookie, &[("c.txt", 1024)]),
-    )
-    .await;
     assert_eq!(
-        third.status,
-        StatusCode::TOO_MANY_REQUESTS,
-        "over quota: {}",
-        third.body
+        app.state
+            .uploads
+            .used_bytes(keel_foundation::TenantId::new()),
+        0,
+        "and it stays per tenant"
     );
+
+    // Nothing was ever written to a disk.
     let (_, entry) = app.state.disks.resolve(None).expect("default disk");
-    let objects = entry.port.list("uploads/").expect("listable");
-    assert_eq!(objects.len(), 2, "refused batch rolled back: {objects:?}");
-
-    // The next fitting upload still lands, filling the quota exactly.
-    let fourth = send(
-        &app,
-        multipart_files("/api/v1/uploads", &cookie, &[("d.txt", 512)]),
-    )
-    .await;
-    assert_eq!(fourth.status, StatusCode::OK, "fourth: {}", fourth.body);
-    assert_eq!(app.state.uploads.used_bytes(dev_tenant), 4608);
-
-    // Full quota: the pre-check refuses before any byte is read.
-    let fifth = send(
-        &app,
-        multipart_files("/api/v1/uploads", &cookie, &[("e.txt", 1)]),
-    )
-    .await;
-    assert_eq!(
-        fifth.status,
-        StatusCode::TOO_MANY_REQUESTS,
-        "quota full: {}",
-        fifth.body
+    assert!(
+        entry.port.list("uploads/").expect("listable").is_empty(),
+        "no refused batch stored anything"
     );
-    let (_, entry) = app.state.disks.resolve(None).expect("default disk");
-    let objects = entry.port.list("uploads/").expect("listable");
-    assert_eq!(objects.len(), 3, "the refusal stored nothing: {objects:?}");
 
     std::fs::remove_dir_all(&dir).ok();
 }
 
-/// Row 19 (rollback): a multipart batch that fails MID-INGEST leaves nothing
-/// on disk — the parts that already stored are deleted along with the
-/// refusal, so the edge never serves half a batch.
+/// Row 19 (rollback): with no ingest there is no half-batch to roll back, and
+/// that is the stronger statement. `upload_routes.rs:71-95` refuses before the
+/// body is buffered, so the failure mode this case existed to catch — a part
+/// stored, then the request refused, leaving debris on disk — cannot occur.
+///
+/// The old fixture built a batch whose second part blew the per-file cap; that
+/// mid-ingest failure path no longer executes. What is pinned instead: an
+/// over-size batch is refused for the SAME reason as a well-formed one (the
+/// intake is closed, not the cap), nothing is stored, and the cap it would have
+/// tripped is genuinely configured — so the 501 cannot be mistaken for the cap
+/// accidentally firing.
 #[tokio::test]
 async fn multipart_failure_rolls_back_the_parts_that_already_landed() {
     let dir = std::env::temp_dir().join(format!("kelson-demo-rollback-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
     let (mut state, graph, store) = keel_demo::build_app_state(&dir, true, true);
-    // Small cap so the second part blows it without a big body.
+    // Small cap so the old fixture's second part blew it without a big body.
     state.uploads.limits.max_file_bytes = 64 * 1024;
     let router = keel_demo::routes::router(state.clone())
         .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
@@ -7665,8 +8143,16 @@ async fn multipart_failure_rolls_back_the_parts_that_already_landed() {
         .session_cookie()
         .expect("session cookie");
 
-    // Part one stores (1 KiB, within the cap); part two (128 KiB) blows the
-    // per-file cap — the request refuses, and part one is rolled back.
+    // The cap the old fixture tripped is really configured...
+    assert_eq!(
+        app.state.uploads.limits.max_file_bytes,
+        64 * 1024,
+        "the per-file cap is resolved"
+    );
+
+    // Part one (1 KiB, within the cap) and part two (128 KiB, far beyond it):
+    // the batch is refused before any part is read, so neither lands and no
+    // rollback is even required.
     let res = send(
         &app,
         multipart_files(
@@ -7678,13 +8164,37 @@ async fn multipart_failure_rolls_back_the_parts_that_already_landed() {
     .await;
     assert_eq!(
         res.status,
-        StatusCode::TOO_MANY_REQUESTS,
-        "oversize part: {}",
+        StatusCode::NOT_IMPLEMENTED,
+        "the batch is refused by the intake gate, not the cap: {}",
+        res.body
+    );
+    assert_eq!(
+        res.error_code(),
+        keel_foundation::codes::NOT_IMPLEMENTED,
+        "{}",
+        res.body
+    );
+    // The refusal names the storage context, never the size limit — otherwise
+    // the 501 would be indistinguishable from a cap trip and the deleted
+    // rollback assertions would look like they still held.
+    assert!(
+        !res.body.to_string().contains("64"),
+        "the refusal does not report the per-file cap: {}",
         res.body
     );
     let (_, entry) = app.state.disks.resolve(None).expect("default disk");
     let objects = entry.port.list("uploads/").expect("listable");
-    assert!(objects.is_empty(), "no half-batch on disk: {objects:?}");
+    assert!(
+        objects.is_empty(),
+        "the first part was never stored, so there is no half-batch: {objects:?}"
+    );
+    assert_eq!(
+        app.state
+            .uploads
+            .used_bytes(app.state.default_tenant_id.unwrap()),
+        0,
+        "and no partially-stored batch was charged to the ledger"
+    );
 
     std::fs::remove_dir_all(&dir).ok();
 }

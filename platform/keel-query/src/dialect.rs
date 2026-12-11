@@ -97,6 +97,37 @@ pub trait Dialect: Send + Sync {
     /// engines, so the parameter vector is dialect-independent.
     fn placeholder(&self, index: usize) -> String;
 
+    /// The placeholder for the `index`-th bind, carrying whatever cast the
+    /// bound VALUE needs.
+    ///
+    /// Only [`crate::select::Value::Decimal`] needs one. A decimal travels as
+    /// text so the exact literal survives the wire; an engine that receives a
+    /// bare text bind into a `NUMERIC`/`DECIMAL` column would either coerce it
+    /// by its own implicit rules or refuse it, depending on the position. An
+    /// explicit `CAST(... AS NUMERIC)` / `CAST(... AS DECIMAL)` pins the
+    /// target type at the placeholder, so the server parses the literal into
+    /// its exact numeric type and never through a binary float.
+    ///
+    /// Every other variant renders the bare placeholder: their Rust types map
+    /// onto the driver's own protocol types and a cast would be noise.
+    ///
+    /// The default implementation is the correct one for both shipped
+    /// dialects; it is overridable because a future engine may spell the cast
+    /// differently.
+    fn render_bind(&self, index: usize, value: &crate::select::Value) -> String {
+        let placeholder = self.placeholder(index);
+        match value {
+            crate::select::Value::Decimal(_) => self.render_cast(&placeholder, CastTarget::Decimal),
+            _ => placeholder,
+        }
+    }
+
+    /// The SQL for a bind-less, dialect-neutral literal (`NULL`). Used where a
+    /// value position must exist syntactically but carries nothing.
+    fn render_null(&self) -> &'static str {
+        "NULL"
+    }
+
     /// The case-insensitive match operator.
     ///
     /// Postgres has `ILIKE`. MySQL has no `ILIKE`: its `LIKE` is already
@@ -150,6 +181,66 @@ pub trait Dialect: Send + Sync {
     /// need no quoting; the DDL layer (the schema builder) accepts free-form
     /// names and quotes them per engine.
     fn quote_ident(&self, ident: &str) -> String;
+
+    /// The zero-argument function that yields a random value for
+    /// `in_random_order`. Postgres spells it `RANDOM()`, MySQL `RAND()`.
+    fn random_function(&self) -> &'static str;
+
+    /// Whether the engine can express `DISTINCT ON (...)`.
+    ///
+    /// Postgres can; MySQL has no such clause (its nearest equivalent is a
+    /// window function plus a subquery, which is a different query shape and
+    /// a different plan). The builder REFUSES `distinct_on` on a dialect that
+    /// cannot honour it — silently degrading it to `DISTINCT` would change
+    /// which row survives, which is the whole point of the clause.
+    fn supports_distinct_on(&self) -> bool;
+
+    /// Render `DISTINCT ON (cols)` — only called when
+    /// [`Self::supports_distinct_on`] is true.
+    fn render_distinct_on(&self, columns: &[Ident]) -> String {
+        let names: Vec<&str> = columns.iter().map(|c| c.as_str()).collect();
+        format!("DISTINCT ON ({})", names.join(", "))
+    }
+
+    /// Render a JSON path extraction of `column`.
+    ///
+    /// `path` is already validated by [`crate::json::JsonPath`] to a closed
+    /// grammar (`a.b.c` / `a[0]`), so it cannot carry SQL. The two engines
+    /// spell the access differently and return different types:
+    ///
+    /// * Postgres uses the JSONB operator chain (`col #> '{a,b}'`), which
+    ///   returns `jsonb`;
+    /// * MySQL uses `JSON_EXTRACT(col, '$.a.b')`, which returns a JSON value.
+    ///
+    /// Both are wrapped in the engine's JSON-extract form so a comparison
+    /// against a bound scalar behaves the same way.
+    fn render_json_extract(&self, column: &str, path: &crate::json::JsonPath) -> String;
+
+    /// Render the length of a JSON array at `path`, or of the document.
+    fn render_json_length(&self, column: &str, path: Option<&crate::json::JsonPath>) -> String;
+
+    /// Render a JSON containment predicate: does `column` (at `path`, or the
+    /// whole document) contain `fragment` (a bind placeholder)?
+    fn render_json_contains(
+        &self,
+        column: &str,
+        path: Option<&crate::json::JsonPath>,
+        bind: &str,
+    ) -> String;
+
+    /// Render a JSON key-existence predicate.
+    fn render_json_has_key(&self, column: &str, key: &str) -> String;
+
+    /// Render a full-text match of `columns` against `bind`.
+    ///
+    /// The two engines implement full-text search differently enough that
+    /// this is an ABSTRACTION, not an equivalence: Postgres evaluates
+    /// `to_tsvector(...) @@ plainto_tsquery(...)` with its own dictionary,
+    /// MySQL `MATCH(...) AGAINST(... IN BOOLEAN MODE)` with its own tokenizer
+    /// and a required FULLTEXT index. Ranking and stemming differ. The
+    /// capability is exposed because both can answer "which rows mention
+    /// this", not because the answers are identical.
+    fn render_full_text(&self, columns: &[Ident], bind: &str) -> String;
 }
 
 /// The Postgres dialect. The default: the builder's historical rendering.
@@ -251,6 +342,67 @@ impl Dialect for PostgresDialect {
 
     fn quote_ident(&self, ident: &str) -> String {
         format!("\"{ident}\"")
+    }
+
+    fn random_function(&self) -> &'static str {
+        "RANDOM()"
+    }
+
+    fn supports_distinct_on(&self) -> bool {
+        true
+    }
+
+    /// `doc #> '{a,b}'` — the JSONB operator chain, with the array literal as
+    /// a quoted string constant (it is an operator argument, not a bind).
+    fn render_json_extract(&self, column: &str, path: &crate::json::JsonPath) -> String {
+        format!("{} #> '{}'", column, path.render_postgres_array())
+    }
+
+    /// `jsonb_array_length(doc #> '{a}')` / `jsonb_array_length(doc)`.
+    fn render_json_length(&self, column: &str, path: Option<&crate::json::JsonPath>) -> String {
+        match path {
+            Some(path) => format!(
+                "jsonb_array_length({} #> '{}')",
+                column,
+                path.render_postgres_array()
+            ),
+            None => format!("jsonb_array_length({column})"),
+        }
+    }
+
+    /// `(doc #> '{a}') @> $n::jsonb` — containment, the JSONB operator.
+    fn render_json_contains(
+        &self,
+        column: &str,
+        path: Option<&crate::json::JsonPath>,
+        bind: &str,
+    ) -> String {
+        let subject = match path {
+            Some(path) => format!("{} #> '{}'", column, path.render_postgres_array()),
+            None => column.to_string(),
+        };
+        // The bind is cast because a JSONB containment operand must be jsonb
+        // on both sides; without the cast the server would compare text.
+        format!("({subject}) @> CAST({bind} AS jsonb)")
+    }
+
+    /// `doc ? 'key'` — the JSONB top-level key-existence operator.
+    fn render_json_has_key(&self, column: &str, key: &str) -> String {
+        format!("{column} ? '{key}'")
+    }
+
+    /// `to_tsvector(...) @@ plainto_tsquery(...)`.
+    ///
+    /// The columns are concatenated so a multi-column search is one predicate.
+    /// `plainto_tsquery` (not `to_tsquery`) is the one that accepts a natural
+    /// phrase: it ANDs the lexemes instead of handing Postgres a query
+    /// language the caller would have to escape.
+    fn render_full_text(&self, columns: &[Ident], bind: &str) -> String {
+        let names: Vec<&str> = columns.iter().map(|c| c.as_str()).collect();
+        format!(
+            "to_tsvector('english', {}) @@ plainto_tsquery('english', {bind})",
+            names.join(" || ' ' || ")
+        )
     }
 }
 
@@ -358,6 +510,72 @@ impl Dialect for MySqlDialect {
 
     fn quote_ident(&self, ident: &str) -> String {
         format!("`{ident}`")
+    }
+
+    fn random_function(&self) -> &'static str {
+        "RAND()"
+    }
+
+    /// MySQL has no `DISTINCT ON`. Its nearest equivalent is a window
+    /// function plus a subquery — a different query with a different plan — so
+    /// the builder REFUSES rather than degrading silently.
+    fn supports_distinct_on(&self) -> bool {
+        false
+    }
+
+    /// `JSON_EXTRACT(doc, '$.a.b')`.
+    fn render_json_extract(&self, column: &str, path: &crate::json::JsonPath) -> String {
+        format!("JSON_EXTRACT({column}, '{}')", path.render_mysql())
+    }
+
+    /// `JSON_LENGTH(doc, '$.a')` / `JSON_LENGTH(doc)`.
+    fn render_json_length(&self, column: &str, path: Option<&crate::json::JsonPath>) -> String {
+        match path {
+            Some(path) => format!("JSON_LENGTH({column}, '{}')", path.render_mysql()),
+            None => format!("JSON_LENGTH({column})"),
+        }
+    }
+
+    /// `JSON_CONTAINS(doc, CAST($n AS JSON), '$.a')`.
+    ///
+    /// MySQL's `JSON_CONTAINS` is not the same predicate as Postgres's `@>`:
+    /// it tests whether the FIRST argument contains the second, which matches
+    /// Postgres's containment direction, but its behaviour on objects is
+    /// "contains this subset" in both. The divergence worth naming is that
+    /// MySQL requires the candidate to be valid JSON text, hence the cast.
+    fn render_json_contains(
+        &self,
+        column: &str,
+        path: Option<&crate::json::JsonPath>,
+        bind: &str,
+    ) -> String {
+        match path {
+            Some(path) => format!(
+                "JSON_CONTAINS({column}, CAST({bind} AS JSON), '{}')",
+                path.render_mysql()
+            ),
+            None => format!("JSON_CONTAINS({column}, CAST({bind} AS JSON))"),
+        }
+    }
+
+    /// `JSON_CONTAINS_PATH(doc, 'one', '$.key')`.
+    fn render_json_has_key(&self, column: &str, key: &str) -> String {
+        // The key already passed `JsonPath`-grade validation upstream (it is
+        // an identifier-shaped token), so it cannot end the literal.
+        format!("JSON_CONTAINS_PATH({column}, 'one', '$.{key}')")
+    }
+
+    /// `MATCH(cols) AGAINST ($n IN BOOLEAN MODE)`.
+    ///
+    /// Requires a FULLTEXT index over the named columns; without one the
+    /// server errors, which is the correct outcome (a silent table scan
+    /// pretending to be a search is worse).
+    fn render_full_text(&self, columns: &[Ident], bind: &str) -> String {
+        let names: Vec<&str> = columns.iter().map(|c| c.as_str()).collect();
+        format!(
+            "MATCH({}) AGAINST ({bind} IN BOOLEAN MODE)",
+            names.join(", ")
+        )
     }
 }
 

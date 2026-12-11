@@ -163,4 +163,63 @@ mod tests {
             "ModelDef::new(\"Note\", \"blog_notes\")"
         );
     }
+
+    /// The templates must import through the crate the generated manifest
+    /// actually declares.
+    ///
+    /// They used to say `use kelson::...`, but no package named `kelson` exists
+    /// in this tree: the facade is `[package] name = "keel"` with `[lib] name =
+    /// "keel_framework"`, and cargo links the LIB name. A template naming
+    /// `kelson::` generates a project that cannot compile, which is the exact
+    /// failure class this crate exists to prevent.
+    #[test]
+    fn the_templates_import_only_through_the_declared_facade() {
+        for (label, template) in [("starter", STARTER_TEMPLATE), ("project", PROJECT_TEMPLATE)] {
+            for (rel, body) in template {
+                for line in body.lines() {
+                    let code = line.trim();
+                    assert!(
+                        !code.contains("use kelson::"),
+                        "{label}: {rel} imports the dead `kelson` package: {code}"
+                    );
+                    assert!(
+                        !code.contains("use kernel::"),
+                        "{label}: {rel} imports `kernel`, which a generated project does not \
+                         declare: {code}"
+                    );
+                    assert!(
+                        !code.contains("use keel_views::"),
+                        "{label}: {rel} imports `keel_views` directly instead of through \
+                         `keel_framework::keel_views`: {code}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// The manifest the templates ship must declare the facade under the
+    /// dependency key that resolves, and must be its own workspace root.
+    #[test]
+    fn the_templates_declare_the_facade_and_their_own_workspace() {
+        for (label, template) in [("starter", STARTER_TEMPLATE), ("project", PROJECT_TEMPLATE)] {
+            let manifest = template
+                .iter()
+                .find(|(rel, _)| *rel == "Cargo.toml")
+                .map(|(_, body)| *body)
+                .expect("a Cargo.toml");
+            assert!(
+                manifest.contains("[workspace]"),
+                "{label}: the manifest is not its own workspace root"
+            );
+            assert!(
+                manifest.contains("__KELSON_DEPENDENCY__"),
+                "{label}: the manifest has no dependency marker for `kelson new` to render"
+            );
+            // `kelson::` in the manifest is the same dead package name.
+            assert!(
+                !manifest.contains("imports through `kelson::`"),
+                "{label}: the manifest's own comment still documents the dead package"
+            );
+        }
+    }
 }

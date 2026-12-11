@@ -14,6 +14,7 @@ pub mod hpke_key_agent;
 
 pub mod authorizationstore;
 pub mod batchledger;
+pub mod bind;
 pub mod bridge;
 pub mod context_replay;
 pub mod delegationstore;
@@ -127,6 +128,18 @@ pub async fn create_pool(url: &str, max_connections: u32) -> Result<PgPool, AppE
                 sqlx::query("SET statement_timeout = '30s'")
                     .execute(&mut *conn)
                     .await?;
+                // Pin EVERY connection to UTC, mirroring the MySQL pool's
+                // `SET time_zone = '+00:00'` and for the same reason: the
+                // framework's timestamp contract is "store instants, render
+                // them UTC", and a session whose TimeZone is the server's
+                // local zone makes `now()` and `timestamptz` displays depend
+                // on deployment config. Postgres stores `timestamptz` as a
+                // true instant either way, so this fixes the RENDERED value
+                // and any `now()`-derived local arithmetic — which is exactly
+                // where two engines otherwise diverge silently.
+                sqlx::query("SET TIME ZONE 'UTC'")
+                    .execute(&mut *conn)
+                    .await?;
                 Ok(())
             })
         })
@@ -135,10 +148,30 @@ pub async fn create_pool(url: &str, max_connections: u32) -> Result<PgPool, AppE
         .map_err(|e| AppError::persistence(format!("pool connect: {e}")))
 }
 
+/// Probe the connected server and answer what it can actually do.
+///
+/// The twin of [`crate::database::mysql::probe_capabilities`]. Postgres
+/// answers `version()` with its build suffix (`16.2 (Ubuntu ...)`), which
+/// [`crate::database::ServerVersion::parse`] strips.
+///
+/// An unparseable or unreachable server falls back to the conservative set
+/// with `server_version: None` rather than a guess.
+pub async fn probe_capabilities(pool: &PgPool) -> crate::database::DriverCapabilities {
+    match sqlx::query_scalar::<_, String>("SELECT version()")
+        .fetch_one(pool)
+        .await
+    {
+        Ok(raw) => {
+            let parsed = crate::database::ServerVersion::parse(&raw).ok();
+            crate::database::DriverCapabilities::postgres(parsed)
+        }
+        Err(_) => crate::database::DriverCapabilities::postgres(None),
+    }
+}
+
 /// Advisory-lock key guarding every migration run (docs/19 Wave 5): two
 /// concurrent runs serialize instead of corrupting the bookkeeping.
 pub const MIGRATION_LOCK_KEY: i64 = 7259;
-
 /// Fail-closed acquisition deadline: a lock holder wedged this long refuses
 /// the run with an error instead of hanging it.
 pub const MIGRATION_LOCK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
@@ -619,12 +652,14 @@ pub struct RolePrivilegeStatus {
 
 impl RolePrivilegeStatus {
     /// Fails closed if the runtime connection is superuser, `BYPASSRLS`, or `kelson_owner`.
+    ///
+    /// `kelson_tenant` and `kelson_platform` are the two *intended* runtime
+    /// principals: the tenant role is what makes RLS binding meaningful, so
+    /// refusing it would deny every legitimate tenant connection while the
+    /// remediation text below happily recommends it. Only the owner role is
+    /// privileged enough to be refused here.
     pub fn ensure_non_privileged(&self) -> Result<(), AppError> {
-        if self.is_superuser
-            || self.bypass_rls
-            || self.role_name == "kelson_owner"
-            || self.role_name == "kelson_tenant"
-        {
+        if self.is_superuser || self.bypass_rls || self.role_name == "kelson_owner" {
             return Err(AppError::validation(format!(
                 "MNC-P6-2: application runtime must not connect as privileged/owner role '{}' \
                  (rolsuper={}, rolbypassrls={}); use kelson_tenant or kelson_platform via DATABASE_URL \
@@ -708,6 +743,32 @@ mod mnc_016_pool_posture {
                 "create_pool no longer wires {wired:?}; the MNC-016 posture was dropped:\n{body}"
             );
         }
+    }
+
+    /// The session zone is pinned at connect, exactly like the MySQL pool.
+    ///
+    /// The finding this closes: MySQL's DATETIME carries no zone, so that
+    /// pool has always pinned `time_zone='+00:00'`; the PostgreSQL pool did
+    /// not pin `TimeZone`, so `now()` and any `timestamptz` rendering
+    /// followed the SERVER's configured zone. Two engines with two different
+    /// session zones cannot be said to share a timestamp contract. The
+    /// assertion is on the source because a live session is the only other
+    /// honest way to observe it, and the pg lanes are CI-gated.
+    #[test]
+    fn the_session_zone_is_pinned_to_utc_like_the_mysql_pool() {
+        let source = include_str!("mod.rs");
+        let start = source
+            .find("pub async fn create_pool")
+            .expect("create_pool is in this file");
+        let rest = &source[start..];
+        let body = &rest[..rest
+            .find("\n}")
+            .expect("create_pool has a column-0 closing brace")];
+        assert!(
+            body.contains("SET TIME ZONE 'UTC'"),
+            "create_pool no longer pins the session time zone; the timestamp \
+             contract now depends on the server's configured zone:\n{body}"
+        );
     }
 
     #[test]

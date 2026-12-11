@@ -410,7 +410,10 @@ mod tests {
     /// (the `Router` clone mirrors exactly what an in-flight request
     /// holds — same shape `SwappableGraphRoutes::call` takes).
     ///
-    /// Demo-only: every caller drives a route from the appointments manifest.
+    /// Every caller drives a route from the appointments manifest. That is
+    /// not a feature gate: `build_app_state` always compiles that manifest
+    /// into the graph (only `component-model` exists as a feature on this
+    /// package), so these routes exist in every harness boot.
     async fn envelope_of(bundle: Router, method: Method, path: &str) -> (StatusCode, String) {
         let req = Request::builder()
             .method(method)
@@ -467,8 +470,13 @@ mod tests {
     /// proven by the state it leaves behind, not by a wall-clock budget
     /// (G-15: timing assertions flake on a loaded runner).
     // The fixture route (`/api/v1/appointments/availability`) and its
-    // anon-tolerant handler come from the demo appointments module, so the
-    // sanity baseline only exists with `--features demo`.
+    // anon-tolerant handler come from the demo appointments module. This is
+    // NOT feature-gated: `keel-host-demo` declares no `demo` feature (only
+    // `component-model`), and this test carries no `#[cfg]`. The route is
+    // available to every harness boot because `build_app_state` compiles the
+    // real appointments manifest into the graph, and the availability route
+    // is `public = true` with an anonymous-tolerant handler plan — so an
+    // anonymous GET reaches it and gets 200. The baseline below asserts that.
     #[tokio::test]
     async fn route_bundle_hot_swaps_in_flight_keeps_old_bundle() {
         let (state, graph, dir) = fixture();
@@ -477,6 +485,46 @@ mod tests {
         // Baseline: /api/v1/appointments/availability is declared
         // `public = true` ("strips the implicit auth/verified stages") with
         // a registered anon-tolerant handler — anon passes the edge.
+        {
+            let bundle = cell.read().unwrap().as_ref().clone();
+            let req = Request::builder()
+                .method(Method::GET)
+                .uri("/api/v1/appointments/availability")
+                .body(Body::empty())
+                .expect("probe request builds");
+            let res = bundle.oneshot(req).await.expect("probe dispatch");
+            let status = res.status();
+            let bytes = axum::body::to_bytes(res.into_body(), 64 * 1024)
+                .await
+                .expect("probe body");
+            eprintln!(
+                "PROBE status={status} body={}",
+                String::from_utf8_lossy(&bytes).replace('\n', " ")
+            );
+            let plans = state.route_plans.read().unwrap();
+            match plans.as_ref() {
+                None => eprintln!("PROBE route_plans=None"),
+                Some(p) => match p
+                    .iter()
+                    .find(|x| x.path == "/api/v1/appointments/availability")
+                {
+                    None => eprintln!("PROBE no plan for availability (plans={})", p.len()),
+                    Some(x) => eprintln!(
+                        "PROBE plan chain={:?} module={} method={} op={}",
+                        x.chain, x.module, x.method, x.operation
+                    ),
+                },
+            }
+            eprintln!(
+                "PROBE module_state={:?}",
+                state
+                    .modules
+                    .read()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .state("module.appointments")
+                    .map(|m| format!("{m:?}"))
+            );
+        }
         let before = envelope_via(&cell, Method::GET, "/api/v1/appointments/availability").await;
         assert_ne!(
             before,

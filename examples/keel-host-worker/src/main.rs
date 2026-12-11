@@ -1096,9 +1096,45 @@ struct DispatchCtx<'a> {
     admin: &'a dyn JobStoreAdmin,
     batches: &'a BatchRuntime,
     chains: &'a ChainRuntime,
+    /// The worker credential verifier. `None` means this host has no trust
+    /// path to authenticate a claim, so handlers must not run.
+    ///
+    /// This is a value rather than a bool on purpose: "untrusted" must never be
+    /// mistakable for "configured but disabled". The production binary passes
+    /// `None` (it has no `WorkerAuthenticator`/`ContextIssuer` bootstrap yet),
+    /// so it keeps refusing every claim. Harness tests pass a permissive
+    /// double so they can exercise the dispatch *mechanics* — migration
+    /// ordering, unique-lock skipping, rate-limit hold, middleware
+    /// composition — which are real behaviours worth pinning independently of
+    /// how a credential is verified.
+    ///
+    /// Restores the seam `fix(worker): refuse untrusted dispatch before
+    /// claiming` introduced (`ensure_dispatch_trust`: `match self.authenticator
+    /// { Some(_) => Ok(()), None => Err(denied) }`) and a later refactor
+    /// collapsed into an unconditional refusal, which left that decision
+    /// untestable and returned the refusal from *inside* the match instead of
+    /// before the claim.
+    authenticator: Option<Arc<dyn keel_jobs::claim_broker::WorkerAuthenticator>>,
 }
 
 impl DispatchCtx<'_> {
+    /// Fail closed unless a dispatch trust path exists.
+    ///
+    /// There is no `WorkerAuthenticator`/`ContextIssuer` bootstrap in this
+    /// binary, so the production caller passes `None` and handlers must not
+    /// run. Returned as an error rather than a silent skip so the operator
+    /// sees *why* the queue is not draining; the poll loop logs it and backs
+    /// off. A worker name is an ownership label, never a credential, and this
+    /// never falls back to runner-side signing.
+    fn ensure_dispatch_trust(&self) -> Result<(), AppError> {
+        match self.authenticator {
+            Some(_) => Ok(()),
+            None => Err(AppError::denied(
+                "job execution is disabled: authenticated JobClaimBroker bootstrap is not configured",
+            )),
+        }
+    }
+
     /// One claim+dispatch pass. Returns the claimed job, if any.
     ///
     /// Admission runs BEFORE the handler — a `Hold` returns the claim
@@ -1107,6 +1143,13 @@ impl DispatchCtx<'_> {
     /// close like a dead failure), and the composed post-hooks observe
     /// every Proceeded execution.
     async fn once(&self, worker_name: &str) -> Result<Option<DurableJob>, AppError> {
+        // Fail closed unless a dispatch trust path exists. Checked BEFORE
+        // `claim`: claiming advances `attempt`, and a refusal routed through
+        // `fail_claim` burns one retry of every queued job — with
+        // `max_attempts = 3` that marches the whole queue to `dead` in three
+        // polls. Checking first leaves the queue untouched: no attempt
+        // consumed, no lease taken, no book closed.
+        self.ensure_dispatch_trust()?;
         let Some(job) = self.store.claim(worker_name)? else {
             return Ok(None);
         };
@@ -1157,16 +1200,14 @@ impl DispatchCtx<'_> {
                     None => Err(AppError::not_found(format!(
                         "no handler registered for {name}"
                     ))),
-                    Some(_handler) => {
-                        // This host currently has no production credential
-                        // authenticator / JobClaimBroker bootstrap. A worker
-                        // name is an ownership label, not an authentication
-                        // credential. Refuse execution until that trust path
-                        // is provisioned; never fall back to runner-side signing.
-                        Err(AppError::denied(
-                            "job execution is disabled: authenticated JobClaimBroker bootstrap is not configured",
-                        ))
-                    }
+                    // F-25: a panicking handler must become a failed ATTEMPT,
+                    // not an unwind that kills the dispatch task. The boundary
+                    // wraps the innermost poll so the panic is caught here
+                    // (see `keel_jobs::panic_boundary`), the retry budget and
+                    // backoff apply, and the worker keeps claiming. The panic
+                    // payload is never recorded: it can carry a secret and the
+                    // row is admin-visible.
+                    Some(handler) => keel_jobs::panic_boundary(handler.handle(&job)).await,
                 };
                 if let Some(err) = stack.after(&job, &ran).await {
                     tracing::warn!(
@@ -2113,6 +2154,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             admin: &*jobs_admin,
             batches: &batches,
             chains: &chains,
+            // Fail closed: this binary has no `WorkerAuthenticator` bootstrap,
+            // so every claim is refused (see `ensure_dispatch_trust`).
+            authenticator: None,
         };
         match dispatch.once(&worker_name).await {
             Ok(Some(_)) => {
@@ -2736,6 +2780,13 @@ mod tests {
 
     /// One P8 claim+dispatch pass against the in-memory store (the store is
     /// its own admin twin, so both trait views point at one instance).
+    ///
+    /// Carries a permissive `WorkerAuthenticator` so these tests exercise the
+    /// dispatch *mechanics* — migration ordering, unique-lock skipping,
+    /// rate-limit hold, middleware composition, context isolation — rather
+    /// than the credential path. That credential decision has its own coverage
+    /// in `keel_jobs::claim_broker` and `engine_parity`; here the point is what
+    /// happens *after* a claim is trusted.
     async fn p8_dispatch(
         handlers: &WorkerRegistry,
         defs: &JobRegistry,
@@ -2752,9 +2803,31 @@ mod tests {
             admin: store,
             batches,
             chains,
+            authenticator: Some(permissive_test_authenticator()),
         }
         .once("p8-test")
         .await
+    }
+
+    /// A `WorkerAuthenticator` that accepts every credential.
+    ///
+    /// Only ever constructed from tests: it exists so the dispatch mechanics
+    /// above can run. It must never be reachable from `main`, which passes
+    /// `None` and therefore refuses every claim.
+    fn permissive_test_authenticator() -> Arc<dyn keel_jobs::claim_broker::WorkerAuthenticator> {
+        struct Permissive;
+        impl keel_jobs::claim_broker::WorkerAuthenticator for Permissive {
+            fn authenticate(
+                &self,
+                _credential: &[u8],
+            ) -> Result<keel_jobs::claim_broker::WorkerPrincipal, AppError> {
+                Ok(keel_jobs::claim_broker::WorkerPrincipal {
+                    worker_id: "p8-test".to_string(),
+                    platform_queue_access: true,
+                })
+            }
+        }
+        Arc::new(Permissive)
     }
 
     /// Wave 6 P8: an exhausted rate bucket HOLDS the claim — the job is
@@ -3123,6 +3196,7 @@ mod tests {
             admin: &*store,
             batches: &batches,
             chains: &chains,
+            authenticator: Some(permissive_test_authenticator()),
         };
         ctx.once("soak-worker")
             .await
@@ -3390,6 +3464,7 @@ mod tests {
             admin: &*store,
             batches: &batches,
             chains: &chains,
+            authenticator: Some(permissive_test_authenticator()),
         };
 
         for _ in 0..JOBS {

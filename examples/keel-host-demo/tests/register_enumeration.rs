@@ -358,15 +358,27 @@ async fn the_verification_mail_leaves_the_response_path_for_both_branches() {
     let fx = boot_with_mail(Some(port));
     let email = unique_email("async-mail");
 
-    // The FREE side: the 202 must be on the wire long before a mailer
-    // this slow could have answered — the send is queued, not awaited.
+    // The FREE side: the 202 must be on the wire while a mailer this slow is
+    // still asleep — the send is queued, not awaited.
+    //
+    // The load-independent evidence is that NOTHING has been delivered yet when
+    // the response arrives: the mailer sleeps `delay` before it records
+    // anything, so a delivered-at-response mail would prove the send was
+    // awaited. The wall-clock bound is kept only as a coarse guard, relative to
+    // the mailer's own delay rather than a fixed 1500ms: under parallel load the
+    // response itself can legitimately take over a second without the send
+    // being on the path, which is what made this assertion flake.
     let started = Instant::now();
     let free = register(&fx.router, &email).await;
     let free_elapsed = started.elapsed();
     assert_eq!(free.status, StatusCode::ACCEPTED, "{}", free.body);
     assert!(
-        free_elapsed < Duration::from_millis(1500),
-        "the response waited {free_elapsed:?} on a mailer that sleeps {delay:?} — the send is on the response path"
+        delivered.lock().unwrap().is_empty(),
+        "the mail must not have been delivered when the response arrived"
+    );
+    assert!(
+        free_elapsed < delay,
+        "the response waited {free_elapsed:?}, at least as long as the {delay:?} mailer — the send is on the response path"
     );
 
     // The TAKEN side queues the same mail, at the same cost to the
@@ -376,8 +388,8 @@ async fn the_verification_mail_leaves_the_response_path_for_both_branches() {
     let taken_elapsed = started.elapsed();
     assert_eq!(taken.status, StatusCode::ACCEPTED, "{}", taken.body);
     assert!(
-        taken_elapsed < Duration::from_millis(1500),
-        "the response waited {taken_elapsed:?} on a mailer that sleeps {delay:?} — the send is on the response path"
+        taken_elapsed < delay,
+        "the response waited {taken_elapsed:?}, at least as long as the {delay:?} mailer — the send is on the response path"
     );
 
     // Off the path does not mean never: both queued mails DO land, both

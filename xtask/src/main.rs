@@ -1,4 +1,4 @@
-﻿//! xtask: repo-level automation for the Kelson platform.
+//! xtask: repo-level automation for the Kelson platform.
 //!
 //! - `cargo xtask dep-rules`  architecture analyzer gate (same engine as `kelson check` and CI)
 //!   plus the Wave 4 boot env-var lint Ã¢â‚¬â€ the one gate command enforces both
@@ -109,7 +109,6 @@ mod cite_audit;
 mod cite_fix;
 mod claims;
 mod classes;
-mod kernel_async_free;
 mod clean_machine;
 mod collapse;
 mod couplings;
@@ -128,6 +127,7 @@ mod gates;
 mod graph_coverage;
 mod host_fixture;
 mod install_verify;
+mod kernel_async_free;
 mod matrix;
 mod msrv;
 mod name_inventory;
@@ -171,6 +171,12 @@ fn main() -> ExitCode {
             let report = claims::check(root);
             for v in &report.violations {
                 println!("claims [!!] {}: {v}", claims::CODE);
+            }
+            for doc in &report.skipped {
+                println!(
+                    "claims [--] {}: {doc} is not baselined yet (not a violation)",
+                    claims::CODE
+                );
             }
             println!("claims: {}", report.summary());
             if report.violations.is_empty() {
@@ -222,7 +228,7 @@ fn main() -> ExitCode {
         "gate-bundle" => gate_evidence::run(&args[1..], root_dir()),
         "rename-plan" => rename::run(&args[1..], root_dir()),
         "classes" => classes::run(&args[1..], root_dir()),
-            "kernel-async-free" => kernel_async_free::run(&root_dir()),
+        "kernel-async-free" => kernel_async_free::run(&root_dir()),
         "dep-aliases" => dep_aliases::run(&args[1..], root_dir()),
         "cite-repoint" => repoint::run(&args[1..], root_dir()),
         "cite-fix" => cite_fix::run(&args[1..], root_dir()),
@@ -274,7 +280,9 @@ fn semver() -> ExitCode {
             if String::from_utf8_lossy(&out.stdout).trim().is_empty() {
                 println!(
                     "{}",
-                    semver_skip("no kelson/platform-v* release tag yet Ã¢â‚¬â€ no baseline to compare")
+                    semver_skip(
+                        "no kelson/platform-v* release tag yet Ã¢â‚¬â€ no baseline to compare"
+                    )
                 );
                 return semver_skip_exit();
             }
@@ -504,12 +512,23 @@ const SANCTIONED_ENV_PATHS: &[&str] = &[
     "platform/keel-configuration/src/lib.rs",
     "platform/keel-configuration/src/secrets.rs",
     "platform/keel-logging/src/config.rs",
+    // `kelson doctor` exists to inspect the developer's environment
+    // (RFC-DX-001 §9.1: "Detect the active Rust toolchain when needed … Inspect
+    // configuration … Identify missing dependencies"). Reading `DATABASE_URL`,
+    // `APP_KEY` and friends IS its job, and it never echoes a value. Before
+    // DX-001 this file read no environment at all because the command was a
+    // static stub; adding the real check is what produced this finding.
+    "tooling/kelson-cli/src/lib.rs",
     // The HTTP edge host was renamed `kelson-api` -> `kelson-demo` (Phase P)
     // together with its directory, and the directory moved again in W11 R6; these
     // two sanctioned paths must track the real file names or the tree scan reports
     // every boot-time env read in them as a violation.
     "examples/keel-host-demo/src/lib.rs",
     "examples/keel-host-demo/src/shell.rs",
+    // `KEEL_SECRETS_DIR` is resolved here, at boot, to prove the secret root is
+    // private before anything is loaded from it. It is a boot-time check in the
+    // same host as `lib.rs`, so it belongs on the same sanctioned list.
+    "examples/keel-host-demo/src/context_security.rs",
     "examples/keel-host-worker/src/main.rs",
     "tooling/keel-console/src/main.rs",
     // xtask is repo automation and never ships in the fused crate, so a
@@ -561,6 +580,19 @@ fn env_read_needles() -> [String; 2] {
 /// boot env-var lint and the SEC-002 unsafe scan (ADR 0029 Ã‚Â§2): both gates must
 /// see the same tree or one of them reports a clean surface the other can walk
 /// straight into.
+/// Directories the shared Rust tree walker never descends into.
+///
+/// Every gate that inspects source (`unsafe-inventory`, `claims`, `dep-rules`,
+/// `env` lint, `surface`, …) goes through this walker, so an entry here is
+/// excluded from all of them.
+///
+/// `target` and `.git` are build/VCS output. `node_modules` is vendored JS.
+/// `.claude` holds agent worktrees — full copies of this repository — which are
+/// not source and not tracked, but would otherwise be scanned as though they
+/// were: `unsafe-inventory` reported 48 violations from those copies instead of
+/// from the real tree. `.tmp` is toolchain scratch (see `.gitignore`).
+const WALK_EXCLUDED_DIRS: &[&str] = &["target", ".git", "node_modules", ".claude", ".tmp"];
+
 pub(crate) fn collect_rs_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
@@ -569,7 +601,7 @@ pub(crate) fn collect_rs_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
         let path = entry.path();
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        if matches!(name.as_ref(), "target" | ".git" | "node_modules") {
+        if WALK_EXCLUDED_DIRS.contains(&name.as_ref()) {
             continue;
         }
         if path.is_dir() {
@@ -583,6 +615,16 @@ pub(crate) fn collect_rs_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
 /// Every environment read outside the sanctioned boot paths (tests
 /// directories are exempt: integration suites probe DATABASE_URL etc.).
 /// Sorted by `path:line` for stable output.
+///
+/// The scan is deliberately line-based, but three things are not runtime boot
+/// surface and must not be reported as if they were:
+///
+/// * anything inside a `#[cfg(test)]` module — a unit test that reads an env
+///   var has no effect on a production boot;
+/// * a line inside a raw string literal (`r#"…"#`), which is *data* the crate
+///   emits (the generated-application template carries `env::var` as text) and
+///   never executes here;
+/// * the sanctioned boot paths and `tests/` directories.
 fn env_var_violations(root: &Path) -> Vec<String> {
     let needles = env_read_needles();
     let mut files = Vec::new();
@@ -600,12 +642,51 @@ fn env_var_violations(root: &Path) -> Vec<String> {
         let Ok(content) = std::fs::read_to_string(&file) else {
             continue;
         };
+        // Track the two regions that are not executable production code.
+        // `cfg_test_depth` counts brace nesting inside a `#[cfg(test)]` module;
+        // `in_raw_string` tracks a `r#"…"#` literal.
+        let mut cfg_test_depth: Option<usize> = None;
+        let mut depth: usize = 0;
+        let mut in_raw_string = false;
+        let mut pending_cfg_test = false;
         for (idx, line) in content.lines().enumerate() {
-            if needles.iter().any(|n| line.contains(n)) {
+            let trimmed = line.trim();
+
+            if trimmed.starts_with("#[cfg(test)]") {
+                pending_cfg_test = true;
+            }
+
+            if in_raw_string {
+                if trimmed.matches("\"#").count() > 0 {
+                    in_raw_string = false;
+                }
+                continue;
+            }
+            if trimmed.contains("r#\"") && trimmed.matches("\"#").count() == 0 {
+                in_raw_string = true;
+                continue;
+            }
+
+            if cfg_test_depth.is_none()
+                && !SANCTIONED_ENV_PATHS.contains(&rel.as_str())
+                && needles.iter().any(|n| trimmed.contains(n))
+            {
                 out.push(format!(
                     "{rel}:{}: environment read outside the sanctioned boot paths",
                     idx + 1
                 ));
+            }
+
+            depth += trimmed.matches('{').count();
+            depth = depth.saturating_sub(trimmed.matches('}').count());
+
+            if pending_cfg_test && trimmed.contains('{') {
+                cfg_test_depth = Some(depth);
+                pending_cfg_test = false;
+            } else if let Some(test_depth) = cfg_test_depth {
+                if depth < test_depth {
+                    cfg_test_depth = None;
+                }
             }
         }
     }

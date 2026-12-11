@@ -100,23 +100,13 @@ impl MySqlReadModelStore {
 }
 
 /// Bind a compiled builder's parameters, in order, onto a fresh statement.
+///
+/// Delegates to the adapter's single table - see `crate::database::mysql::bind`.
 fn bind_params<'q>(
-    mut query: sqlx::query::Query<'q, sqlx::MySql, MySqlArguments>,
+    query: sqlx::query::Query<'q, sqlx::MySql, MySqlArguments>,
     params: &'q [Bind],
 ) -> sqlx::query::Query<'q, sqlx::MySql, MySqlArguments> {
-    for param in params {
-        query = match param {
-            Bind::Null => query.bind(None::<String>),
-            Bind::Bool(b) => query.bind(b),
-            Bind::Int(i) => query.bind(i),
-            Bind::Float(f) => query.bind(f),
-            Bind::Text(t) => query.bind(t),
-            Bind::Uuid(u) => query.bind(u),
-            Bind::Timestamp(ts) => query.bind(ts),
-            Bind::Json(j) => query.bind(j),
-        };
-    }
-    query
+    crate::database::mysql::bind::bind_params(query, params)
 }
 
 /// A validated column name.

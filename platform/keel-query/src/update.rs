@@ -171,7 +171,11 @@ impl Update {
             .map(|item| match item {
                 SetItem::Assign(col, v) => {
                     params.push(v.clone());
-                    format!("{} = {}", col.as_str(), dialect.placeholder(params.len()))
+                    format!(
+                        "{} = {}",
+                        col.as_str(),
+                        dialect.render_bind(params.len(), v)
+                    )
                 }
                 SetItem::Adjust {
                     column,
@@ -184,7 +188,7 @@ impl Update {
                         column.as_str(),
                         column.as_str(),
                         sign,
-                        dialect.placeholder(params.len())
+                        dialect.render_bind(params.len(), value)
                     )
                 }
             })

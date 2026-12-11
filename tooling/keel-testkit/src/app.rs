@@ -1021,10 +1021,7 @@ mod tests {
             b"testkit-session-csrf-secret-32-bytes-min",
         ));
         // Same 32-byte floor applies to the cookie-signing key.
-        let mw = SessionMiddleware::new(
-            manager.clone(),
-            b"testkit-cookie-signing-secret-32-bytes",
-        );
+        let mw = SessionMiddleware::new(manager.clone(), b"testkit-cookie-signing-secret-32-bytes");
 
         let login_manager = manager.clone();
         let login_mw = mw.clone();

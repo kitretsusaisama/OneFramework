@@ -2753,11 +2753,21 @@ mod tests {
             registry_key_for(&OperationId::from_static("appointments.book")),
             "module.appointments"
         );
-        // A dotless operation maps to a key no provider registers — the
-        // gate treats it as untracked and dispatch proceeds.
+        // `OperationId` requires at least two dot-separated segments (see
+        // `OperationId::parse`), so a dotless id such as "solo" cannot be
+        // represented at all — `from_static` panics on it. What is still worth
+        // pinning is that ANY well-formed id maps to a key derived from its
+        // first segment, including one no provider registers: the gate treats
+        // that as untracked and dispatch proceeds.
         assert_eq!(
-            registry_key_for(&OperationId::from_static("solo")),
+            registry_key_for(&OperationId::from_static("solo.only")),
             "module.solo"
+        );
+        // The rejection itself is the invariant, and it is asserted here rather
+        // than left to a comment.
+        assert!(
+            OperationId::parse("solo").is_err(),
+            "a dotless id is not a valid operation identifier"
         );
     }
 
@@ -3103,7 +3113,8 @@ operation = "list"
         let principals: Arc<dyn keel_identity::PrincipalStore> = principal_store.clone();
         let memberships_store = Arc::new(keel_identity::InMemoryMembershipStore::new());
         let memberships: Arc<dyn keel_identity::MembershipStore> = memberships_store.clone();
-        let jwt = keel_http::JwtHs256::new(b"edge-auth-unit-secret-0123456789-32bytes".to_vec());
+        let jwt = keel_http::JwtHs256::new(b"edge-auth-unit-secret-0123456789-32bytes".to_vec())
+            .expect("the unit fixture key meets the minimum");
         let policy = Arc::new(keel_policy::PolicyEngine::new());
         let auth = EdgeAuth {
             tokens: tokens.clone(),
@@ -3236,9 +3247,10 @@ operation = "list"
                 joined_at: OffsetDateTime::now_utc(),
             })
             .unwrap();
-        let jwt = Arc::new(keel_http::JwtHs256::new(
-            b"edge-auth-unit-secret-0123456789-32bytes".to_vec(),
-        ));
+        let jwt = Arc::new(
+            keel_http::JwtHs256::new(b"edge-auth-unit-secret-0123456789-32bytes".to_vec())
+                .expect("the unit fixture key meets the minimum"),
+        );
         let auth = EdgeAuth {
             tokens,
             principals: principal_store,

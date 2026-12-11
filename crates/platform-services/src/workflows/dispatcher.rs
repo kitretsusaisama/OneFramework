@@ -990,8 +990,15 @@ fn retry_delay_ms(
             .expect("digest prefix has eight bytes"),
     );
     let width = spread.saturating_mul(2).saturating_add(1).max(1);
+    // Jitter must not escape the declared bound. `base` is capped at
+    // `max_delay_ms`, but the symmetric spread is applied *after* that cap, so
+    // the raw result lands in `[max - spread, max + spread]` and a policy that
+    // says "never wait longer than max_delay_ms" could wait longer than
+    // `max_delay_ms`. Clamping to the same ceiling as `base` makes the
+    // documented bound the actual bound.
     base.saturating_sub(spread)
         .saturating_add(sample % width)
+        .min(policy.max_delay_ms)
         .min(MAX_RETRY_DELAY_MS)
 }
 

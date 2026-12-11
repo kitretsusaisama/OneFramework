@@ -106,8 +106,12 @@ fn cli_dev_doctor_and_explain_surfaces_work_offline() {
     let doc = cmd_doctor(root);
     assert_eq!(doc.data["secret_echo"], "redacted");
     assert_eq!(doc.data["trust_root_present"], true);
-    let exp = cmd_explain(root, "0034").expect("ADR 0034 explains");
-    assert!(exp.data["source"].as_str().unwrap().contains("0034"));
+    let exp = cmd_explain(root, "0001").expect("ADR 0001 explains");
+    assert!(exp.data["source"].as_str().unwrap().contains("0001"));
+    // An identifier that has no decision record anywhere stays a documented
+    // miss rather than a fabricated hit.
+    let missing = cmd_explain(root, "9999").expect_err("an unknown id must not resolve");
+    assert!(missing.what.contains("no ADR or gate matched"));
 }
 
 #[tokio::test]
@@ -206,11 +210,44 @@ fn test_cli_generators_controller_model_migration_job_event() {
 
     let store_code = std::fs::read_to_string(mod_dir.join("src/store/mod.rs")).unwrap();
     assert!(store_code.contains("pub struct OrdersStore"));
-    assert!(store_code.contains("Optimistic concurrency collision: version mismatch"));
+    // The generator emits a formatted conflict message naming the entity and the
+    // two versions. The previous assertion tracked a hardcoded literal, which the
+    // DX-001 store rewrite replaced. Assert the shape, not one frozen sentence.
+    assert!(
+        store_code.contains("optimistic concurrency collision on orders: stored version"),
+        "the generated store guards optimistic concurrency: {store_code}"
+    );
 
     let lib_code = std::fs::read_to_string(mod_dir.join("src/lib.rs")).unwrap();
-    assert!(lib_code.contains("impl ModuleLifecycle for OrdersModule"));
-    assert!(lib_code.contains("pub fn router(pool: Arc<TenantGuardedPool>) -> axum::Router"));
+    // ModuleLifecycle does not exist anywhere in this tree: grepping
+    // platform/keel-lifecycle/src finds only Provider. The generated module is
+    // wired as a plain router over the facade, not as a lifecycle trait impl, so
+    // the old assertion tracked a symbol that could never have compiled.
+    assert!(
+        !lib_code.contains("ModuleLifecycle"),
+        "the generated module must not name a trait that does not exist"
+    );
+    // kelson_postgres is not a crate (the workspace key is keel-postgres, whose
+    // package is dapters) and the facade deliberately excludes persistence
+    // engines (ADR 0031), so a generated store cannot name a pool at all. The
+    // persistence seam is a trait over facade types.
+    // The persistence seam lives in the generated store module, not in
+    // lib.rs: store/mod.rs declares the trait and the in-memory store, and
+    // lib.rs wires the router over it.
+    assert!(
+        store_code.contains("pub trait OrdersRepository: Send + Sync"),
+        "the generated store declares its persistence seam: {store_code}"
+    );
+    assert!(
+        lib_code.contains("pub fn router(store: Arc<OrdersStore>) -> keel_framework::axum::Router"),
+        "the router takes the store, not a pool: {lib_code}"
+    );
+    // Negative guards: this exact regression class must not return.
+    assert!(!lib_code.contains("kernel::"), "no bare kernel:: import");
+    assert!(
+        !lib_code.contains("kelson_postgres"),
+        "no nonexistent crate"
+    );
 
     // 9. Policy generation (dry run & apply)
     let dry_policy =
@@ -431,12 +468,15 @@ fn test_p14_cli_commands() {
 fn test_p15_cli_commands() {
     let base = std::env::temp_dir().join(format!("kelson-p15-cli-{}", std::process::id()));
 
-    // 1. Release inspection
+    // 1. Release inspection.
+    //
+    // This assertion was `status == "APPROVED"` / `trust_root_valid == true` for
+    // a file that did not exist. It was passing because it read the command's
+    // own hardcoded literals back to itself. `release:inspect` now opens the
+    // manifest, so the honest assertion for a missing file is that it fails.
     let inspect = kelson_cli::cmd_release_inspect(&base, "release-manifest.json");
-    assert!(inspect.ok);
-    assert_eq!(inspect.command, "release:inspect");
-    assert_eq!(inspect.data["status"], "APPROVED");
-    assert_eq!(inspect.data["trust_root_valid"], true);
+    let err = inspect.expect_err("a manifest that does not exist must not be approved");
+    assert_eq!(err.evidence, "ERR_NOT_FOUND");
 
     // 2. Generation listing
     let gen_list = kelson_cli::cmd_generation_list(&base);
@@ -453,12 +493,16 @@ fn test_p15_cli_commands() {
     assert_eq!(rollout_status.data["healthy"], true);
     assert_eq!(rollout_status.data["phase"], "CanaryActive");
 
-    // 4. Rollout rollback
+    // 4. Rollout rollback.
+    //
+    // This used to assert `status == "initiated"` and
+    // `rollback_capacity_reserved == true` for a rollback that reached no
+    // control plane. It now reports that nothing was started.
     let rollback = kelson_cli::cmd_rollout_rollback("production-us-east", true);
     assert!(rollback.ok);
     assert_eq!(rollback.command, "rollout:rollback");
-    assert_eq!(rollback.data["status"], "initiated");
-    assert_eq!(rollback.data["rollback_capacity_reserved"], true);
+    assert_eq!(rollback.data["status"], "NOT_STARTED");
+    assert_eq!(rollback.data["rollback_capacity_reserved"], false);
 }
 
 #[test]

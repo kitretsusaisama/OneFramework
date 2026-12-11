@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
-use kelson::keel_context::ExecutionContext;
-use kelson::keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
-use kelson::keel_foundation::{AppError, ExecutionProfileKind, OperationId};
-use kelson::keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-use kelson::serde_json;
+use keel_framework::keel_context::ExecutionContext;
+use keel_framework::keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
+use keel_framework::keel_foundation::{AppError, ExecutionProfileKind, OperationId};
+use keel_framework::keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use keel_framework::serde_json;
 
 /// All operation handlers of this module (host builds a CommandBus from these).
 pub fn handlers() -> Vec<Arc<dyn OperationHandler>> {
@@ -18,8 +18,12 @@ pub fn handlers() -> Vec<Arc<dyn OperationHandler>> {
 pub struct ModuleProvider;
 
 impl Provider for ModuleProvider {
-    fn name(&self) -> &str { "module.__PROJECT_NAME__" }
-    fn phase(&self) -> Phase { Phase::Modules }
+    fn name(&self) -> &str {
+        "module.__PROJECT_NAME__"
+    }
+    fn phase(&self) -> Phase {
+        Phase::Modules
+    }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
         r.insert("module.__PROJECT_NAME__.handlers", Arc::new(handlers()))
     }
@@ -33,8 +37,11 @@ pub struct PingHandler {
 impl PingHandler {
     pub fn new() -> Self {
         Self {
-            plan: ExecutionPlan::new(OperationId::from_static("__PROJECT_NAME__.ping"), ExecutionProfileKind::Read)
-                .with_capability("__PROJECT_NAME__.ping"),
+            plan: ExecutionPlan::new(
+                OperationId::from_static("__PROJECT_NAME__.ping"),
+                ExecutionProfileKind::Read,
+            )
+            .with_capability("__PROJECT_NAME__.ping"),
         }
     }
 }
@@ -64,38 +71,38 @@ impl OperationHandler for PingHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kelson::keel_context::{
+    use keel_framework::keel_context::{
         ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
         InMemoryContextReplayGuard, PrincipalContext, TenantContext,
     };
-    use kelson::keel_execution::{
-        AuthzDecision, AuthzRequest, AuthorizationPort, Engine, InMemoryBackend,
+    use keel_framework::keel_execution::{
+        AuthorizationPort, AuthzDecision, AuthzRequest, Engine, InMemoryBackend,
         InMemoryIdempotency,
     };
-    use kelson::keel_foundation::{PrincipalId, TenantId};
-    use kelson::time::OffsetDateTime;
-    use kelson::tokio;
+    use keel_framework::keel_foundation::{PrincipalId, TenantId};
+    use keel_framework::time::OffsetDateTime;
+    use keel_framework::tokio;
 
     struct AllowAll;
     impl AuthorizationPort for AllowAll {
-        fn authorize(
-            &self,
-            _ctx: &ExecutionContext,
-            _request: &AuthzRequest<'_>,
-        ) -> AuthzDecision {
+        fn authorize(&self, _ctx: &ExecutionContext, _request: &AuthzRequest<'_>) -> AuthzDecision {
             AuthzDecision::allow("test.allow-all")
         }
     }
 
     fn test_attestor() -> (Arc<ContextIssuer>, Arc<ContextVerifier>) {
         let mut pkcs8 = vec![
-            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-            0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22,
+            0x04, 0x20,
         ];
         pkcs8.extend_from_slice(&[0x73; 32]);
         let issuer = Arc::new(
             ContextIssuer::from_pkcs8_der(
-                "template-test-issuer", "template-test-key", "keel-engine", 30_000, &pkcs8,
+                "template-test-issuer",
+                "template-test-key",
+                "keel-engine",
+                30_000,
+                &pkcs8,
             )
             .expect("test issuer"),
         );
@@ -128,13 +135,23 @@ mod tests {
         )
         .with_context_verifier(verifier);
         let ctx = ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(PrincipalContext { id: PrincipalId::new(), display: None })
-            .tenant(TenantContext { id: TenantId::new(), slug: "t".into(), plan: "standard".into() })
+            .principal(PrincipalContext {
+                id: PrincipalId::new(),
+                display: None,
+            })
+            .tenant(TenantContext {
+                id: TenantId::new(),
+                slug: "t".into(),
+                plan: "standard".into(),
+            })
             .build()
             .unwrap();
         let handler = PingHandler::new();
         let signed = issuer.sign_context(&ctx).expect("signed test context");
-        let outcome = engine.execute_attested(signed, &handler, serde_json::json!({}), None).await.unwrap();
+        let outcome = engine
+            .execute_attested(signed, &handler, serde_json::json!({}), None)
+            .await
+            .unwrap();
         assert_eq!(outcome.result["pong"], serde_json::json!(true));
     }
 }

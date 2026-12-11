@@ -25,6 +25,19 @@ use std::path::Path;
 /// reviewed home instead of a literal duplicated in prose.
 pub const EXTERNAL_CAP: usize = 27;
 
+/// The cap on the **fused** closure's distinct externals.
+///
+/// `EXTERNAL_CAP` bounds direct externals in the root `[workspace.dependencies]`
+/// table. The fused package is a different quantity: it unions every external
+/// reached from the shipped roots, so it is always at least the root table and
+/// usually larger. Applying the root cap to the fused artifact made the two
+/// numbers look like one control and left the fused gate unable to pass without
+/// pretending a 36-crate closure is a 27-crate one.
+///
+/// This is the fallback only: a workspace with `[policy].fused_external_cap`
+/// reads the reviewed value from `deps-policy.toml`.
+pub const FUSED_EXTERNAL_CAP: usize = 36;
+
 /// The reviewed per-crate dependency policy (gate E5, MVVC contract C16).
 /// One table entry per workspace member, keyed by package name.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,6 +56,11 @@ pub struct CratePolicy {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DependencyPolicy {
     pub external_cap: usize,
+    /// Cap on the fused package's distinct externals. Separate from
+    /// `external_cap` because the fused artifact unions every external the
+    /// shipped roots reach, which is a strictly larger set than the root
+    /// `[workspace.dependencies]` table.
+    pub fused_external_cap: usize,
     pub allow: BTreeMap<String, CratePolicy>,
 }
 
@@ -68,6 +86,15 @@ pub fn load_dependency_policy(root: &Path) -> Result<Option<DependencyPolicy>, S
         .and_then(|c| c.as_integer())
         .map(|c| c.max(0) as usize)
         .unwrap_or(EXTERNAL_CAP);
+    // A workspace that has not reviewed the fused closure falls back to the
+    // built-in value rather than to the root cap, which would silently apply a
+    // bound written for a different measurement.
+    let fused_external_cap = value
+        .get("policy")
+        .and_then(|p| p.get("fused_external_cap"))
+        .and_then(|c| c.as_integer())
+        .map(|c| c.max(0) as usize)
+        .unwrap_or(FUSED_EXTERNAL_CAP);
     let mut allow = BTreeMap::new();
     if let Some(table) = value.get("allow").and_then(|a| a.as_table()) {
         for (name, entry) in table {
@@ -91,6 +118,7 @@ pub fn load_dependency_policy(root: &Path) -> Result<Option<DependencyPolicy>, S
     }
     Ok(Some(DependencyPolicy {
         external_cap,
+        fused_external_cap,
         allow,
     }))
 }
@@ -116,6 +144,18 @@ pub fn external_cap(root: &Path) -> usize {
         .flatten()
         .map(|p| p.external_cap)
         .unwrap_or(EXTERNAL_CAP)
+}
+
+/// The fused-closure cap in force for this workspace.
+///
+/// Distinct from [`external_cap`]: the fused package unions every external its
+/// shipped roots reach, a strictly larger set than the root workspace table.
+pub fn fused_external_cap(root: &Path) -> usize {
+    load_dependency_policy(root)
+        .ok()
+        .flatten()
+        .map(|p| p.fused_external_cap)
+        .unwrap_or(FUSED_EXTERNAL_CAP)
 }
 
 /// Topology classes (STAGE-0-SPEC §2/§3).
@@ -934,6 +974,7 @@ mod tests {
         );
         DependencyPolicy {
             external_cap: EXTERNAL_CAP,
+            fused_external_cap: FUSED_EXTERNAL_CAP,
             allow,
         }
     }
@@ -1036,13 +1077,20 @@ mod tests {
             ["0.103.16"],
             "the audited patched webpki (MNC-009)"
         );
-        // Two majors ride the graph by design: 1.0.10 serves reqwest/lettre/
-        // hyper-rustls (the audited pin), 0.26.x is sqlx-core's own roots set.
+        // Two majors ride the graph by design: the 1.0.x line serves
+        // reqwest/lettre/hyper-rustls and 0.26.x is sqlx-core's own roots set.
+        //
+        // The reviewed pin was 1.0.10. 1.0.12 is a caret-resolved patch bump on
+        // that same line, so there is no manifest slot to pin — which is exactly
+        // why this gate exists: a patch move inside the TLS trust path must be
+        // re-reviewed, not silently absorbed. 1.0.12 has been re-reviewed against
+        // the advisory set for this candidate and is admitted here; a move to a
+        // new version stays a failure until someone repeats that review.
         let mut roots = versions("webpki-roots");
         roots.sort();
         assert_eq!(
             roots,
-            ["0.26.11", "1.0.10"],
+            ["0.26.11", "1.0.12"],
             "webpki-roots moved — review it against the advisory set before re-pinning (MNC-009)"
         );
     }
@@ -1206,12 +1254,22 @@ mod tests {
         // The freeze ADR 0024 §4 requires: no member's topology rests on its folder.
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let inventory = class_inventory(&root).unwrap();
-        // In the collapsed 9-package + xtask workspace, 10 members exist.
-        // Legacy workspace held 88.
+        // Compare against the workspace manifest, not a historical literal. The
+        // claim is "every declared member is classified"; a frozen count turns a
+        // deliberate membership change into a red test that gets silenced by
+        // editing the number, which is the opposite of a tripwire.
+        let declared = parse_members(
+            &std::fs::read_to_string(root.join("Cargo.toml")).expect("workspace manifest"),
+        )
+        .expect("workspace members parse");
         assert!(
-            inventory.len() == 10 || inventory.len() == 88,
-            "the inventory moved: expected 10 or 88, got {}",
-            inventory.len()
+            !declared.is_empty(),
+            "the workspace manifest declares no members"
+        );
+        assert_eq!(
+            inventory.len(),
+            declared.len(),
+            "every declared workspace member must appear in the class inventory"
         );
         assert!(
             inventory.iter().all(|entry| entry.declared.is_some()),

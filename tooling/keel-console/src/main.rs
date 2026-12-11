@@ -10805,8 +10805,8 @@ middleware = ["ghost"]
     }
 
     fn fixture_install_manifest(version: &str) -> keel_deployment::install::InstallManifest {
-        use keel_deployment::install::{ArchiveKind, InstallAsset, InstallManifest};
-        let asset = |target: &str, kind: ArchiveKind| InstallAsset {
+        use keel_deployment::install::{InstallAsset, InstallManifest, SUPPORTED_TARGETS};
+        let asset = |target: &str, kind: keel_deployment::install::ArchiveKind| InstallAsset {
             target: target.to_string(),
             kind,
             url: format!(
@@ -10828,10 +10828,15 @@ middleware = ["ghost"]
             capabilities: Default::default(),
             external_budget: None,
             sbom: None,
-            assets: vec![
-                asset("x86_64-pc-windows-msvc", ArchiveKind::Zip),
-                asset("x86_64-unknown-linux-gnu", ArchiveKind::TarGz),
-            ],
+            // `InstallManifest::validate` requires every declared support target
+            // to be present. Hand-listing two of the seven made these fixtures
+            // fail at load, so the tests never reached the behaviour they name.
+            // Deriving the list from the canonical matrix keeps the fixture
+            // honest when a target is added or retired.
+            assets: SUPPORTED_TARGETS
+                .iter()
+                .map(|target| asset(target.triple, target.kind))
+                .collect(),
         }
     }
 
@@ -12505,7 +12510,13 @@ middleware = ["ghost"]
         let root = phase5_root("schedule-tick");
         let runner = keel_scheduling::SchedulerRunner::with_state(Arc::new(registry()), Vec::new());
         let store = keel_jobs::InMemoryJobStore::new();
-        let now = time::macros::datetime!(2026-03-01 12:00:00 UTC);
+        // Anchor the schedule clock to real time. A hard-coded instant in the
+        // past produced jobs whose `deadline` (now + the definition timeout) had
+        // already elapsed by the time the store's own wall clock swept the
+        // queue, so the enqueue succeeded and the very next claim reaped the job
+        // as dead. The tick's `now` must be consistent with the clock the store
+        // reads.
+        let now = time::OffsetDateTime::now_utc();
 
         let fired = schedule_tick(&runner, &store, &root, now).expect("tick fires");
         assert_eq!(fired, ["due-interval"]);

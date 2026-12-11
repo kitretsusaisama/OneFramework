@@ -36,7 +36,11 @@ pub fn collect_cargo_tomls(dir: &Path, root: &Path, out: &mut Vec<PathBuf>) {
         let path = entry.path();
         let name = entry.file_name().to_string_lossy().to_string();
         if path.is_dir() {
-            if matches!(name.as_str(), "target" | ".git" | "node_modules") {
+            // Share the exclusion list with `collect_rs_files` so every gate
+            // agrees on what is not source. Without `.claude` here, this gate
+            // counted 162 "orphaned" packages that were really copies of the
+            // repository inside agent worktrees.
+            if crate::WALK_EXCLUDED_DIRS.contains(&name.as_str()) {
                 continue;
             }
             collect_cargo_tomls(&path, root, out);

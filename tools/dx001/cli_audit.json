@@ -1,0 +1,439 @@
+{
+  "schema": "kelson.dx001.cli-audit/v1",
+  "measured_at": "2026-12-10",
+  "source_commit": "4f97196",
+  "method": "Static read of tooling/kelson-cli/src/{main,lib,generator,scaffold}.rs plus execution of the built binary. Handler line numbers move; the handler function names are the stable key.",
+  "summary": {
+    "dispatch_arms": 48,
+    "IMPLEMENTED": 16,
+    "IMPLEMENTED_UNVERIFIED": 3,
+    "PARTIAL": 2,
+    "STATIC_DEMO": 27,
+    "NOT_IMPLEMENTED": 0,
+    "_note": "Derived from the commands array, which is the authority. The first draft of this summary was hand-written and disagreed with its own enumeration (it said 15 IMPLEMENTED / 28 STATIC_DEMO while the rows summed to 16 / 27). It is now computed so it cannot drift again."
+  },
+  "global_findings": [
+    "--json is advertised in the usage string (main.rs, the `_` arm) and is never parsed: output is unconditionally pretty JSON.",
+    "--no-interaction does not exist anywhere in the crate.",
+    "--help and unknown commands fall through to the `_` arm and exit 0.",
+    "Exit codes are exactly {0,1}. A usage error exits 0.",
+    "arg_value() is args.windows(2).find(|w| w[0] == flag).map(|w| w[1]) — it returns the next token even when it is itself a flag.",
+    "No argument parser: dispatch is match args.first().map(String::as_str)."
+  ],
+  "commands": [
+    {
+      "command": "new",
+      "handler": "cmd_new",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured (zero bytes written)",
+      "test": "mnc_p9b_1_dry_run_never_mutates_disk_and_apply_writes_starter_lock",
+      "note": "Real writes, but NO name validation, NO destination check, silent overwrite, and `new ../EVIL` escapes the target directory. Counter-evidence for RFC DX-005/DX-006."
+    },
+    {
+      "command": "make:controller",
+      "handler": "generate_controller",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:model",
+      "handler": "generate_model",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:module",
+      "handler": "generate_module",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:migration",
+      "handler": "generate_migration",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:job",
+      "handler": "generate_job",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:event",
+      "handler": "generate_event",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:policy",
+      "handler": "generate_policy",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:form",
+      "handler": "generate_form",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:test",
+      "handler": "generate_test",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:contract",
+      "handler": "generate_contract",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_cli_generators_controller_model_migration_job_event"
+    },
+    {
+      "command": "make:agent",
+      "handler": "generate_agent",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_p61_make_agent_generator_safety_and_conflict_handling"
+    },
+    {
+      "command": "make:tool",
+      "handler": "generate_tool",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_p61_make_tool_and_mcp_generators"
+    },
+    {
+      "command": "make:mcp",
+      "handler": "generate_mcp",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "honoured",
+      "test": "test_p61_make_tool_and_mcp_generators"
+    },
+    {
+      "command": "make:middleware",
+      "handler": "generate_middleware",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "dry_run": "honoured",
+      "test": null
+    },
+    {
+      "command": "make:seeder",
+      "handler": "generate_seeder",
+      "file": "tooling/kelson-cli/src/generator.rs",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "dry_run": "honoured",
+      "test": null
+    },
+    {
+      "command": "check",
+      "handler": "cmd_check",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "read-only",
+      "test": "mnc_p9b_1_dry_run_never_mutates_disk_and_apply_writes_starter_lock",
+      "note": "Reads application.toml, parses it, resolves via keel_composition::resolve."
+    },
+    {
+      "command": "explain",
+      "handler": "cmd_explain",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "IMPLEMENTED",
+      "dry_run": "read-only",
+      "test": "cli_dev_doctor_and_explain_surfaces_work_offline"
+    },
+    {
+      "command": "release verify",
+      "handler": "cmd_release_verify",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "dry_run": "not parsed",
+      "test": null,
+      "note": "Real trust-root load + InstallManifest parse + verify_install_release. No test."
+    },
+    {
+      "command": "config:show",
+      "handler": "cmd_config_show",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "PARTIAL",
+      "dry_run": "not parsed",
+      "test": null,
+      "note": "Reads real application.toml when present, otherwise fabricates a config document. Redaction is real."
+    },
+    {
+      "command": "doctor",
+      "handler": "cmd_doctor",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "PARTIAL",
+      "dry_run": "not parsed",
+      "test": "cli_dev_doctor_and_explain_surfaces_work_offline",
+      "note": "Two Path::exists() probes only. Detects no toolchain, no required tools, no configuration."
+    },
+    {
+      "command": "route:list",
+      "handler": "cmd_route_list",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "note": "Four hardcoded routes; _app_dir unused."
+    },
+    {
+      "command": "about",
+      "handler": "cmd_about",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "note": "Hardcoded version \"0.1.0\", debug_mode true, driver list."
+    },
+    {
+      "command": "migrate:status",
+      "handler": "cmd_migrate_status",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "note": "Three hardcoded migrations, all ran=true."
+    },
+    {
+      "command": "migrate:rollback",
+      "handler": "cmd_migrate_rollback",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "note": "Fixed rolled_back row; steps only echoed."
+    },
+    {
+      "command": "serve",
+      "handler": "cmd_serve",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "note": "Binds no socket. Prints \"status\": \"running\" and exits. Verified: no listener on the port before or after."
+    },
+    {
+      "command": "queue:work",
+      "handler": "cmd_queue_work",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "note": "\"workers\": 4 literal."
+    },
+    {
+      "command": "agent:list",
+      "handler": "cmd_agent_list",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO"
+    },
+    {
+      "command": "tool:list",
+      "handler": "cmd_tool_list",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO"
+    },
+    {
+      "command": "workflow:list",
+      "handler": "cmd_workflow_list",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p14_cli_commands",
+      "note": "The test asserts the literals back to themselves."
+    },
+    {
+      "command": "event:replay",
+      "handler": "cmd_event_replay",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p14_cli_commands"
+    },
+    {
+      "command": "worker:drain",
+      "handler": "cmd_worker_drain",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p14_cli_commands"
+    },
+    {
+      "command": "release:inspect",
+      "handler": "cmd_release_inspect",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p15_cli_commands",
+      "note": "Returns status APPROVED, verified_signatures 2, trust_root_valid true — for any filename. Never opens the file. This is the most dangerous command in the crate."
+    },
+    {
+      "command": "generation:list",
+      "handler": "cmd_generation_list",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p15_cli_commands"
+    },
+    {
+      "command": "rollout:status",
+      "handler": "cmd_rollout_status",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p15_cli_commands"
+    },
+    {
+      "command": "rollout:rollback",
+      "handler": "cmd_rollout_rollback",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p15_cli_commands"
+    },
+    {
+      "command": "infra:providers",
+      "handler": "cmd_infra_providers",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p16_cli_commands"
+    },
+    {
+      "command": "infra:inventory",
+      "handler": "cmd_infra_inventory",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p16_cli_commands"
+    },
+    {
+      "command": "placement:explain",
+      "handler": "cmd_placement_explain",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p16_cli_commands"
+    },
+    {
+      "command": "edge:list",
+      "handler": "cmd_edge_list",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p16_cli_commands"
+    },
+    {
+      "command": "data:catalog",
+      "handler": "cmd_data_catalog",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p17_cli_data_commands"
+    },
+    {
+      "command": "data:products",
+      "handler": "cmd_data_products",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p17_cli_data_commands"
+    },
+    {
+      "command": "query:explain",
+      "handler": "cmd_query_explain",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p17_cli_data_commands"
+    },
+    {
+      "command": "lineage:trace",
+      "handler": "cmd_lineage_trace",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p17_cli_data_commands"
+    },
+    {
+      "command": "extension:list",
+      "handler": "cmd_extension_list",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p18_cli_extension_commands"
+    },
+    {
+      "command": "extension:inspect",
+      "handler": "cmd_extension_inspect",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p18_cli_extension_commands"
+    },
+    {
+      "command": "extension:permissions",
+      "handler": "cmd_extension_permissions",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "test_p18_cli_extension_commands"
+    },
+    {
+      "command": "dev",
+      "handler": "cmd_dev_classes",
+      "file": "tooling/kelson-cli/src/lib.rs",
+      "status": "STATIC_DEMO",
+      "test": "cli_dev_doctor_and_explain_surfaces_work_offline"
+    }
+  ],
+  "missing_rfc_commands": [
+    {
+      "command": "kelson build",
+      "rfc": "§9.4",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "command": "kelson build --release",
+      "rfc": "§9.5",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "command": "kelson test",
+      "rfc": "§9.4",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "command": "kelson migrate run",
+      "rfc": "§9.4",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "command": "kelson release check",
+      "rfc": "§9.5",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "command": "kelson release build",
+      "rfc": "§9.5",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "command": "kelson deploy",
+      "rfc": "§9.5",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "command": "kelson doctor --production",
+      "rfc": "§9.5",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "command": "kelson upgrade check|plan|apply|verify",
+      "rfc": "§33.2",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "command": "kelson --version",
+      "rfc": "§9.1",
+      "status": "NOT_IMPLEMENTED"
+    }
+  ]
+}

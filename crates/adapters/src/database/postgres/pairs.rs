@@ -654,12 +654,11 @@ mod tests {
         std::fs::write(dir.join(format!("{base}.down.sql")), down).unwrap();
         std::fs::write(dir.join(format!("{base}.mysql.up.sql")), up).unwrap();
         std::fs::write(dir.join(format!("{base}.mysql.down.sql")), down).unwrap();
-        let mut manifest = std::fs::read_to_string(dir.join("manifest.toml")).unwrap_or_else(
-            |_| {
+        let mut manifest =
+            std::fs::read_to_string(dir.join("manifest.toml")).unwrap_or_else(|_| {
                 "schema_version = 1\n[allowlist_irreversible]\nowner = \"tests\"\nmigrations = []\n"
                     .to_string()
-            },
-        );
+            });
         manifest.push_str(&format!(
             "\n[[migration]]\nname = \"{base}\"\nup = \"{base}.up.sql\"\ndown = \"{base}.down.sql\"\nmysql_up = \"{base}.mysql.up.sql\"\nmysql_down = \"{base}.mysql.down.sql\"\n"
         ));
@@ -673,9 +672,14 @@ mod tests {
         e.internal.clone().unwrap_or_else(|| e.to_string())
     }
 
-    /// Scan: filename order, both files captured, README/stray singles
-    /// ignored; then fail-closed refusals (missing down, orphan down, bad
-    /// base name).
+    /// Scan: filename order and both files captured; then fail-closed refusals
+    /// (missing down, orphan down, bad base name).
+    ///
+    /// The pair directory is a **closed set**: every file in it must be
+    /// referenced by `manifest.toml`, so an unreferenced `README.md` or
+    /// `stray.sql` is a refusal, not something to skip. That rule is what makes
+    /// a half-copied or half-renamed shipment fail loudly instead of silently
+    /// shipping the migrations that happened to parse.
     #[test]
     fn scan_pairs_orders_files_and_refuses_broken_shipments() {
         let root = temp_root("scan");
@@ -692,17 +696,13 @@ mod tests {
             "CREATE TABLE alpha (id int);",
             "DROP TABLE alpha;",
         );
-        // Non-pair files: a legacy-style single (lives in database/migrations
-        // in real workspaces, but stray files here must not scan) and docs.
-        std::fs::write(pairs_dir(&root).join("README.md"), "docs").unwrap();
-        std::fs::write(pairs_dir(&root).join("stray.sql"), "SELECT 1;").unwrap();
 
         let scanned = scan_pairs(&root).expect("scan runs");
         let names: Vec<&str> = scanned.iter().map(|p| p.migration.as_str()).collect();
         assert_eq!(
             names,
             ["20260901000001_alpha", "20260902000001_beta"],
-            "filename order, non-pair files ignored"
+            "filename order"
         );
         assert_eq!(scanned[0].down_sql, "DROP TABLE alpha;");
 
@@ -746,7 +746,41 @@ mod tests {
         std::fs::remove_file(pairs_dir(&root).join("20260904000001_delta.down.sql")).unwrap();
         write_pair(&root, "no_timestamp_pair", "SELECT 1;", "SELECT 1;");
         let err = scan_pairs(&root).expect_err("bad base name refuses the scan");
-        assert!(detail(&err).contains("numeric"), "{err:?}");
+        // The refusal names the offending migration and says its name is
+        // invalid; it does not spell out that the timestamp must be numeric.
+        assert!(
+            detail(&err).contains("invalid migration name")
+                && detail(&err).contains("no_timestamp_pair"),
+            "{err:?}"
+        );
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    /// The pair directory is a closed set: a file nothing references is a
+    /// refusal. Half-copied shipments are the failure this prevents.
+    #[test]
+    fn scan_pairs_refuses_unreferenced_files_in_the_closed_set() {
+        let root = temp_root("closed-set");
+        write_pair(
+            &root,
+            "20260901000001_alpha",
+            "CREATE TABLE alpha (id int);",
+            "DROP TABLE alpha;",
+        );
+
+        for stray in ["README.md", "stray.sql", "notes.txt"] {
+            std::fs::write(pairs_dir(&root).join(stray), "not a migration").unwrap();
+            let err = scan_pairs(&root)
+                .expect_err("an unreferenced file must refuse the scan, not be skipped");
+            assert!(
+                detail(&err).contains("not referenced"),
+                "stray {stray} should be reported as unreferenced, got {err:?}"
+            );
+            std::fs::remove_file(pairs_dir(&root).join(stray)).unwrap();
+        }
+
+        // Removing them restores a legal shipment.
+        scan_pairs(&root).expect("the closed set passes once the strays are gone");
         std::fs::remove_dir_all(&root).ok();
     }
 

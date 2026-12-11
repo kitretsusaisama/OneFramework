@@ -357,8 +357,16 @@ pub fn validate_fleet_transition(
             | RuntimeFleetMemberStatus::Drained
             | RuntimeFleetMemberStatus::Quarantined
     ) && next.node_incarnation_id != current.node_incarnation_id
-        && !(current.status == RuntimeFleetMemberStatus::Drained
-            && next.next_status == RuntimeFleetMemberStatus::Enrolled)
+        // The incarnation may be (re)bound in exactly two places: when a
+        // durably drained member is re-enrolled, and at *first* enrollment out
+        // of `Expected`. An `Expected` record has no incarnation yet, so
+        // without the second carve-out the enrollment transition is
+        // unreachable: the guard below requires a non-nil incarnation on
+        // `Enrolled`, and this guard forbids supplying one.
+        && !(matches!(
+            current.status,
+            RuntimeFleetMemberStatus::Drained | RuntimeFleetMemberStatus::Expected
+        ) && next.next_status == RuntimeFleetMemberStatus::Enrolled)
     {
         return Err(AppError::conflict(
             "KF19 process incarnation can change only when enrolling after a durable drained state",

@@ -84,6 +84,27 @@ async fn main() -> Result<(), AppError> {
 }
 ```
 
+> **Correction — the documented crate spelling in this snippet does not
+> compile.** `framework/keel` declares `[package] name = "keel"` but `[lib]
+> name = "keel_framework"`, and Cargo links the *lib* name. An out-of-tree crate
+> that writes `use keel::prelude::*;` gets
+> `error[E0433]: failed to resolve: use of unresolved module or unlinked crate
+> 'keel'` (measured in the DX-0 baseline; see
+> `docs/engineering/dx-001/02-public-api-inventory.md`). The shape of the
+> builder chain below is correct; only the crate name in the `use` line is
+> wrong. The spelling that compiles today is:
+>
+> ```toml
+> keel_framework = { package = "keel", path = "…/framework/keel" }
+> ```
+> ```rust
+> use keel_framework::prelude::*;
+> ```
+>
+> `docs/APP-AUTHORING.md` §0 carries the same three-spelling table. This note
+> is a verdict correction; the builder snippet itself has not been re-executed
+> here.
+
 This is a **facade/builder example**, not by itself a production qualification. The P0 composition fix wires `discover_modules(application_root)` into `prepare()`: it discovers manifests through `keel_registry::discover_manifests`, compiles the `PlatformGraph`, derives the canonical plan and refuses malformed or conflicting declarations. The path is the application root (containing `modules/`, `applications/`, `packages.toml` and/or `routes/`), not the `modules/` subdirectory. The old `with_http()` and `with_observability()` methods are deprecated compatibility no-ops: HTTP is already enabled by the host, and telemetry providers must be registered explicitly with `with_provider()`.
 
 ## 4.6 Use the reference examples

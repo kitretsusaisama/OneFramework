@@ -113,22 +113,12 @@ fn ident(name: &str) -> Result<Ident, AppError> {
 }
 
 fn bind_params<'q>(
-    mut query: sqlx::query::Query<'q, sqlx::Postgres, PgArguments>,
+    query: sqlx::query::Query<'q, sqlx::Postgres, PgArguments>,
     params: &'q [Bind],
 ) -> sqlx::query::Query<'q, sqlx::Postgres, PgArguments> {
-    for param in params {
-        query = match param {
-            Bind::Null => query.bind(None::<String>),
-            Bind::Bool(b) => query.bind(b),
-            Bind::Int(i) => query.bind(i),
-            Bind::Float(f) => query.bind(f),
-            Bind::Text(t) => query.bind(t),
-            Bind::Uuid(u) => query.bind(u),
-            Bind::Timestamp(ts) => query.bind(ts),
-            Bind::Json(j) => query.bind(j),
-        };
-    }
-    query
+    // One table for the whole PostgreSQL adapter - see
+    // `crate::database::postgres::bind` for why it is not duplicated here.
+    crate::database::postgres::bind::bind_params(query, params)
 }
 
 /// Map one row into the canonical Record encoding using the model's field

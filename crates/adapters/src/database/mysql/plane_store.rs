@@ -379,8 +379,18 @@ impl ReadModelStore for MySqlControlPlaneReadModelStore {
 mod tests {
     use super::*;
 
+    /// A pool that is structurally valid but never dials or reaps.
+    ///
+    /// `MySqlPool::connect_lazy` spawns sqlx's idle reaper immediately, which
+    /// panics without a Tokio context. Nothing in this module ever acquires a
+    /// connection — every assertion is a pre-SQL refusal — so the reaper is
+    /// disabled rather than dragging an async runtime into synchronous tests.
     fn lazy_pool() -> MySqlPool {
-        MySqlPool::connect_lazy("mysql://nobody@127.0.0.1:3306/control_test")
+        sqlx::mysql::MySqlPoolOptions::new()
+            .min_connections(0)
+            .max_lifetime(None)
+            .idle_timeout(None)
+            .connect_lazy("mysql://nobody@127.0.0.1:3306/control_test")
             .expect("lazy pool must not dial")
     }
 

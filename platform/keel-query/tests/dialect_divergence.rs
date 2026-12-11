@@ -217,14 +217,17 @@ fn catalogue(dialect: &dyn keel_query::Dialect) -> Vec<(String, String)> {
             .sql,
     );
     push(
+        // MySQL deliberately refuses a target-aware upsert: `ON DUPLICATE KEY
+        // UPDATE` cannot honour an explicit conflict target, so the divergence
+        // IS the contract. Record the refusal rather than unwrapping it.
         "insert_do_update",
         Insert::into_table(id("users"))
             .columns(vec![id("id"), id("email")])
             .row(vec![v("u1"), v("a@b.test")])
             .on_conflict(vec![id("email")], ConflictPolicy::DoUpdate)
             .build(dialect)
-            .unwrap()
-            .sql,
+            .map(|query| query.sql)
+            .unwrap_or_else(|error| format!("REFUSED: {}", error.public_message)),
     );
     push(
         "update_set_where",
@@ -333,6 +336,91 @@ fn catalogue(dialect: &dyn keel_query::Dialect) -> Vec<(String, String)> {
         "truncate",
         Truncate::table(id("users")).build(dialect).unwrap().sql,
     );
+    // ---- the constructs added with the JSON / join / order work ----------
+    push(
+        "select_join_right",
+        Select::from_table(id("orders"))
+            .join_right(id("users"), id("orders.user_id"), id("users.id"))
+            .build(dialect)
+            .unwrap()
+            .sql,
+    );
+    push(
+        "select_join_cross",
+        Select::from_table(id("sizes"))
+            .join_cross(id("colors"))
+            .build(dialect)
+            .unwrap()
+            .sql,
+    );
+    push(
+        "select_in_random_order",
+        Select::from_table(id("users"))
+            .in_random_order()
+            .limit(10)
+            .build(dialect)
+            .unwrap()
+            .sql,
+    );
+    push(
+        "where_json_contains",
+        Select::from_table(id("users"))
+            .where_json_contains(
+                id("preferences"),
+                keel_query::JsonPath::parse("notifications.email").unwrap(),
+                v("true"),
+            )
+            .build(dialect)
+            .unwrap()
+            .sql,
+    );
+    push(
+        "where_json_length",
+        Select::from_table(id("users"))
+            .where_json_length(id("tags"), Operator::Gt, 3i64, None)
+            .build(dialect)
+            .unwrap()
+            .sql,
+    );
+    push(
+        "where_json_has_key",
+        Select::from_table(id("users"))
+            .where_json_has_key(id("preferences"), "active")
+            .build(dialect)
+            .unwrap()
+            .sql,
+    );
+    push(
+        "where_full_text",
+        Select::from_table(id("posts"))
+            .where_full_text(vec![id("title"), id("body")], v("postgres"))
+            .build(dialect)
+            .unwrap()
+            .sql,
+    );
+    push(
+        // MySQL has no DISTINCT ON; record the refusal rather than unwrapping.
+        "select_distinct_on",
+        Select::from_table(id("orders"))
+            .distinct_on(vec![id("customer_id")])
+            .order_by(id("created_at"), Direction::Desc)
+            .build(dialect)
+            .map(|query| query.sql)
+            .unwrap_or_else(|error| format!("REFUSED: {}", error.public_message)),
+    );
+    push(
+        // The decimal bind is cast at the placeholder on BOTH engines.
+        "update_decimal_bind",
+        Update::table(id("accounts"))
+            .set(
+                id("balance"),
+                keel_query::Value::decimal("1234.56").unwrap(),
+            )
+            .where_eq(id("id"), v("a1"))
+            .build(dialect)
+            .unwrap()
+            .sql,
+    );
     out
 }
 
@@ -388,6 +476,7 @@ fn the_two_dialects_differ_where_they_must() {
     // construct (the UNION form, the row lock, the cast, the date part).
     let mut with_binds = 0;
     let mut differing_with_binds = 0;
+    let mut refused_count = 0;
     for ((pg_name, pg_sql), (my_name, my_sql)) in pg.iter().zip(my.iter()) {
         assert_eq!(pg_name, my_name);
         let binds = bind_count(pg_sql);
@@ -397,10 +486,18 @@ fn the_two_dialects_differ_where_they_must() {
                 differing_with_binds += 1;
             }
         } else if pg_sql != my_sql {
+            // A REFUSAL is itself a legitimate divergence: a construct the
+            // engine cannot express is recorded as `REFUSED: ...` rather than
+            // rendered as subtly different SQL. It is not a rendering
+            // difference, so the spelling list below does not apply.
+            let refused = my_sql.starts_with("REFUSED: ");
             assert!(
-                DIALECT_SPECIFIC.iter().any(|m| pg_sql.contains(m)),
+                refused || DIALECT_SPECIFIC.iter().any(|m| pg_sql.contains(m)),
                 "{pg_name} has no binds and no dialect-specific construct, yet it differs:\n  pg:   {pg_sql}\n  mysql: {my_sql}"
             );
+            if refused {
+                refused_count += 1;
+            }
         }
     }
     assert!(
@@ -410,6 +507,10 @@ fn the_two_dialects_differ_where_they_must() {
     assert_eq!(
         differing_with_binds, with_binds,
         "every binding statement must differ by dialect"
+    );
+    assert!(
+        refused_count > 0,
+        "the catalogue must exercise at least one capability refusal"
     );
 }
 

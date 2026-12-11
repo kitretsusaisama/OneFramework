@@ -194,8 +194,15 @@ impl SqlExpr {
         // form. A raw expression's placeholders are positional, so the
         // simplest correct translation is: the text's `?` becomes the
         // dialect's placeholder, in order.
+        //
+        // `bind_cursor` walks this expression's OWN binds so the n-th `?`
+        // picks up the n-th bind's required cast (a decimal is carried as
+        // text and must be cast at the placeholder). An expression with more
+        // `?` than binds would be a validation gap, so the cursor saturates
+        // and the placeholder renders bare.
         let mut out = String::with_capacity(self.text.len());
         let mut index = 0usize;
+        let mut bind_cursor = 0usize;
         let mut in_quote: Option<char> = None;
         let chars: Vec<char> = self.text.chars().collect();
         let mut i = 0usize;
@@ -218,7 +225,12 @@ impl SqlExpr {
                     }
                     if c == '?' {
                         index += 1;
-                        out.push_str(&dialect.placeholder(index));
+                        let rendered = match self.binds.get(bind_cursor) {
+                            Some(bind) => dialect.render_bind(index, bind),
+                            None => dialect.placeholder(index),
+                        };
+                        bind_cursor += 1;
+                        out.push_str(&rendered);
                         i += 1;
                         continue;
                     }

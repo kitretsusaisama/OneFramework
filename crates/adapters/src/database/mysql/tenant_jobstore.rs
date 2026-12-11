@@ -250,8 +250,18 @@ mod tests {
     use super::*;
     use keel_foundation::{CorrelationId, ExecutionId, ExecutionProfileKind, PrincipalId};
 
+    /// A pool that is structurally valid but can never dial.
+    ///
+    /// `connect_lazy` is lazy about *dialling*, not about the runtime: sqlx
+    /// still spawns its idle reaper at construction, which panics outside a
+    /// Tokio context. Disabling both lifetimes and the connection floor takes
+    /// the reaper's early-return path, so these synchronous, pre-SQL tests do
+    /// not need an async runtime they never use.
     fn lazy_store() -> MySqlJobStore {
         let pool = sqlx::mysql::MySqlPoolOptions::new()
+            .min_connections(0)
+            .max_lifetime(None)
+            .idle_timeout(None)
             .connect_lazy("mysql://nobody@127.0.0.1:3306/control_test")
             .expect("lazy pool must not dial");
         MySqlJobStore::new(pool)

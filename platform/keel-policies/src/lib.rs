@@ -813,7 +813,9 @@ mod tests {
         engine.bump_revision();
         let d = engine.decide(&input(principal, tenant, "invoice.post", None));
         assert!(!d.allowed);
-        assert_eq!(d.via, "policy.stale-revision");
+        // The engine emits `policy.stale-snapshot`; `policy.stale-revision` was
+        // never a code path, only a name in this assertion and its doc.
+        assert_eq!(d.via, "policy.stale-snapshot");
     }
 
     #[test]
@@ -920,6 +922,7 @@ mod tests {
         };
         assert!(!authz.authorize(&platform_ctx, &request).allowed);
 
+        let tenant_id = TenantId::new();
         let tenant_ctx =
             ExecutionContext::builder(keel_foundation::ExecutionProfileKind::System, now)
                 .plane(SecurityPlane::Tenant)
@@ -928,9 +931,19 @@ mod tests {
                     display: None,
                 })
                 .tenant(TenantContext {
-                    id: TenantId::new(),
+                    id: tenant_id,
                     slug: "customer".into(),
                     plan: "standard".into(),
+                })
+                // A tenant-plane, non-readonly context also needs a resolved
+                // scope snapshot. Supplying one keeps the assertion on the
+                // authorization decision (tenant plane is refused regardless of
+                // scope) instead of on the builder's precondition.
+                .scope(keel_context::ScopeSnapshot {
+                    tenant_id: Some(tenant_id),
+                    nodes: Vec::new(),
+                    revision: keel_foundation::AuthorizationRevision::ZERO,
+                    computed_at: now,
                 })
                 .build()
                 .unwrap();

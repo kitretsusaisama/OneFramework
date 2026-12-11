@@ -1,0 +1,18 @@
+{
+  "lane": "L-CLI",
+  "status": "PASS",
+  "command": "cargo test -p kelson-cli --offline --target-dir target/k",
+  "exit_code": 0,
+  "passed": 96,
+  "failed": 0,
+  "ignored": 1,
+  "duration_s": 5.8,
+  "host": "x86_64-pc-windows-msvc",
+  "toolchain": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+  "commit": "4f97196",
+  "free_gb": 5.9,
+  "captured_at": "2026-12-10T05:01:38+05:30",
+  "note": "CLI unit + integration tests (fast gate).",
+  "tail": "    |                             ----^^^^^^^\n    |                             |\n    |                             help: remove this `mut`\n    |\n    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `keel-deployment` (lib) generated 1 warning (run `cargo fix --lib -p keel-deployment` to apply 1 suggestion)\nwarning: function `destination_summary` is never used\n   --> tooling\\kelson-cli\\src\\appname.rs:436:15\n    |\n436 | pub(crate) fn destination_summary(\n    |               ^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `kelson-cli` (lib) generated 1 warning\n   Compiling kelson-cli v0.1.0 (C:\\Users\\Victo\\Downloads\\KELSON_RF08_RF18_Updated_Source\\kelson_kf23_work\\tooling\\kelson-cli)\nwarning: `kelson-cli` (lib test) generated 1 warning (1 duplicate)\n    Finished `test` profile [unoptimized] target(s) in 3.07s\n     Running unittests src\\lib.rs (target/k\\debug\\deps\\kelson_cli-76f13b7332387c95.exe)\n     Running unittests src\\main.rs (target/k\\debug\\deps\\kelson-b81f350aae8eb205.exe)\n     Running tests\\cli_hardening_tests.rs (target/k\\debug\\deps\\cli_hardening_tests-002958af221db299.exe)\n     Running tests\\cli_tests.rs (target/k\\debug\\deps\\cli_tests-e355f0e81b84caa2.exe)\n     Running tests\\generated_app.rs (target/k\\debug\\deps\\generated_app-d8ed950fa3e9ff64.exe)\n   Doc-tests kelson_cli",
+  "targets": 6
+}

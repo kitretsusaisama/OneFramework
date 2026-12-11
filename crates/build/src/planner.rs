@@ -337,12 +337,30 @@ mod tests {
 
     #[test]
     fn arbitrary_json_is_not_automatically_runtime_data() {
+        // `scripts/` is a build-owned directory (see `build_owned_dirs`), and
+        // the comment there explains why: a JSON file under it drives build and
+        // release execution, not a runtime-loaded definition. So the path
+        // classifies as `NativeCompiled`, not `Unknown`.
+        //
+        // The property this test exists to protect is the one asserted second:
+        // neither classification is zero-rebuild. A JSON file must never be
+        // granted a no-rebuild tier just because its extension looks like data.
         assert_eq!(
             SemanticChangeClassifier::classify_path(Path::new("scripts/generate.json")),
-            SemanticChangeClass::Unknown
+            SemanticChangeClass::NativeCompiled,
+            "a build-owned script path compiles natively"
         );
         assert!(!SemanticChangeClassifier::is_zero_rebuild(
             SemanticChangeClassifier::classify_path(Path::new("scripts/generate.json"))
+        ));
+        // Arbitrary JSON outside every known tree is still Unknown, and still
+        // not zero-rebuild.
+        assert_eq!(
+            SemanticChangeClassifier::classify_path(Path::new("assets/data.json")),
+            SemanticChangeClass::Unknown
+        );
+        assert!(!SemanticChangeClassifier::is_zero_rebuild(
+            SemanticChangeClassifier::classify_path(Path::new("assets/data.json"))
         ));
     }
 }

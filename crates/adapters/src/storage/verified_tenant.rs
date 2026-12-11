@@ -121,7 +121,7 @@ impl VerifiedTenantStorageResolver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::ExecutionProfileKind;
+    use keel_foundation::{ExecutionProfileKind, PrincipalId};
     use time::OffsetDateTime;
 
     #[derive(Default)]
@@ -146,8 +146,21 @@ mod tests {
     fn resolver_rejects_unverified_context_before_storage_access() {
         let storage: Arc<dyn StoragePort> = Arc::new(FakeStorage);
         let resolver = VerifiedTenantStorageResolver::new(storage);
+        // A valid tenant-plane context that carries no host attestation: the
+        // builder's own preconditions must not be what refuses this request, or
+        // the test proves nothing about the resolver.
+        let tenant = TenantId::new();
         let context =
             ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
+                .principal(keel_context::PrincipalContext {
+                    id: PrincipalId::new(),
+                    display: Some("test-principal".into()),
+                })
+                .tenant(keel_context::TenantContext {
+                    id: tenant,
+                    slug: "tenant-a".into(),
+                    plan: "standard".into(),
+                })
                 .build()
                 .expect("unverified test context builds");
         assert!(resolver.resolve_for_execution(context).is_err());

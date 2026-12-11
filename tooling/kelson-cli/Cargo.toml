@@ -14,6 +14,7 @@ name = "kelson"
 path = "src/main.rs"
 
 [dependencies]
+clap = { workspace = true }
 keel-composition = { workspace = true }
 keel-deployment = { workspace = true }
 keel-integrity = { workspace = true }

@@ -494,7 +494,19 @@ mod tests {
         let violations = check(root);
         assert_eq!(violations, Vec::<String>::new(), "{violations:?}");
         let inventory = keel_analyzer::class_inventory(root).unwrap();
-        assert_eq!(inventory.len(), 76, "the inventory moved");
+        // Derive the expected size from the workspace manifest instead of
+        // freezing it: the claim under test is "every declared member is
+        // classified", and a literal turns an intended membership change into a
+        // spurious failure that gets "fixed" by bumping the number.
+        let declared = keel_analyzer::parse_members(
+            &std::fs::read_to_string(root.join("Cargo.toml")).expect("workspace manifest"),
+        )
+        .expect("workspace members parse");
+        assert_eq!(
+            inventory.len(),
+            declared.len(),
+            "every workspace member must appear in the class inventory"
+        );
         assert!(
             inventory.iter().all(|e| e.declared.is_some()),
             "every member must carry a declaration"

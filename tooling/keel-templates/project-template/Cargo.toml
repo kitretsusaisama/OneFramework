@@ -3,12 +3,22 @@ name = "__PROJECT_CRATE__"
 description = "__PROJECT_DESCRIPTION__"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.89"
+rust-version = "1.92"
 license = "MIT OR Apache-2.0"
+
+# An empty [workspace] table makes this project its own workspace root. Without
+# it, a project generated into a directory that sits inside another Cargo
+# workspace makes cargo report "current package believes it's in a workspace
+# when it's not".
+[workspace]
 
 # One dependency. `kelson new` renders the marker line below for the chosen
 # layout: version-pinned for an installed binary, a single path for a
-# contributor checkout. Every source file imports through `kelson::`, so the
-# manifest can never drift into a multi-crate graph.
+# contributor checkout. Every source file imports through
+# `keel_framework::`, so the manifest can never drift into a multi-crate graph.
+#
+# The dependency KEY is `keel_framework`, not `keel`: `framework/keel` declares
+# `[package] name = "keel"` but `[lib] name = "keel_framework"`, and cargo links
+# the LIB name. `use keel::` fails with E0433.
 [dependencies]
 __KELSON_DEPENDENCY__

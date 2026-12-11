@@ -50,6 +50,27 @@ fn app() -> App {
 }
 
 fn login_req(identifier: &str, forwarded_for: Option<&str>) -> Request<Body> {
+    login_req_from(identifier, forwarded_for, None)
+}
+
+/// A login request that carries a real socket peer.
+///
+/// The credential throttle derives its client key from
+/// `ConnectInfo<SocketAddr>` (`auth_routes.rs`: `peer.map(|v| v.0 .0.ip())`).
+/// A `oneshot` call that does not insert that extension presents `peer: None`,
+/// and `client_key_with_peer` then answers the constant `"unknown-peer"` BEFORE
+/// it ever looks at `X-Forwarded-For`. Every client is the same client.
+///
+/// That matters twice over. A test that varies only the `X-Forwarded-For` chain
+/// proves nothing about proxy-hop parsing, and a test that varies only the
+/// client address proves nothing about per-client isolation — both compare two
+/// requests that the throttle cannot tell apart. Supplying the peer is what
+/// makes either claim observable.
+fn login_req_from(
+    identifier: &str,
+    forwarded_for: Option<&str>,
+    peer: Option<&str>,
+) -> Request<Body> {
     let mut builder = Request::builder()
         .method(Method::POST)
         .uri("/auth/login")
@@ -57,12 +78,18 @@ fn login_req(identifier: &str, forwarded_for: Option<&str>) -> Request<Body> {
     if let Some(xff) = forwarded_for {
         builder = builder.header("x-forwarded-for", xff);
     }
-    builder
+    let mut req = builder
         .body(Body::from(
             serde_json::json!({ "identifier": identifier, "password": "wrong-password-1!" })
                 .to_string(),
         ))
-        .unwrap()
+        .unwrap();
+    if let Some(peer) = peer {
+        let addr: std::net::SocketAddr = peer.parse().expect("test peer parses");
+        req.extensions_mut()
+            .insert(axum::extract::ConnectInfo(addr));
+    }
+    req
 }
 
 fn register_req(email: &str, forwarded_for: Option<&str>) -> Request<Body> {
@@ -129,11 +156,16 @@ async fn an_attacker_behind_the_proxy_cannot_rotate_its_bucket_by_injecting_hops
     // The deployment terminates TLS at an ingress on 10.0.0.0/8.
     let app = app_with_trusted_proxies(Some(&["10.0.0.0/8"]));
     let identifier = format!("{}-inject@example.test", uuid::Uuid::now_v7());
+    // The socket peer is the ingress. Without it the throttle answers the
+    // constant "unknown-peer" and never reads this header at all, so the test
+    // would pass whether or not the chain walk existed.
+    let ingress = "10.0.0.5:443";
     // The ingress appends the real client (203.0.113.9) as the rightmost hop;
     // the attacker's injected hops sit to its LEFT and must not matter.
     for i in 0..5 {
         let xff = format!("attacker-{i}, 203.0.113.9, 10.0.0.5");
-        let (status, code) = status_and_code(&app, login_req(&identifier, Some(&xff))).await;
+        let (status, code) =
+            status_and_code(&app, login_req_from(&identifier, Some(&xff), Some(ingress))).await;
         assert_eq!(
             code, "AUTH_UNAUTHENTICATED",
             "attempt {i} should reach the credential check ({status})"
@@ -141,7 +173,11 @@ async fn an_attacker_behind_the_proxy_cannot_rotate_its_bucket_by_injecting_hops
     }
     let (status, code) = status_and_code(
         &app,
-        login_req(&identifier, Some("attacker-99, 203.0.113.9, 10.0.0.5")),
+        login_req_from(
+            &identifier,
+            Some("attacker-99, 203.0.113.9, 10.0.0.5"),
+            Some(ingress),
+        ),
     )
     .await;
     assert_eq!(
@@ -154,20 +190,34 @@ async fn an_attacker_behind_the_proxy_cannot_rotate_its_bucket_by_injecting_hops
 async fn a_different_client_behind_the_proxy_keeps_its_own_budget() {
     let app = app_with_trusted_proxies(Some(&["10.0.0.0/8"]));
     let identifier = format!("{}-two-clients@example.test", uuid::Uuid::now_v7());
+    // Both clients arrive through the SAME trusted ingress (10.0.0.5 is inside
+    // 10.0.0.0/8); what differs is the client hop the ingress appended. The
+    // socket peer is the ingress, so the throttle has to walk the
+    // `X-Forwarded-For` chain to tell 203.0.113.9 from 203.0.113.10.
+    let ingress = "10.0.0.5:443";
     // Client A exhausts its bucket (rightmost non-proxy hop = 203.0.113.9).
     for _ in 0..5 {
         let xff = "203.0.113.9, 10.0.0.5";
-        let _ = status_and_code(&app, login_req(&identifier, Some(xff))).await;
+        let _ = status_and_code(&app, login_req_from(&identifier, Some(xff), Some(ingress))).await;
     }
-    let (status, code) =
-        status_and_code(&app, login_req(&identifier, Some("203.0.113.9, 10.0.0.5"))).await;
+    let (status, code) = status_and_code(
+        &app,
+        login_req_from(&identifier, Some("203.0.113.9, 10.0.0.5"), Some(ingress)),
+    )
+    .await;
     assert_eq!(
         code, "CAP_LIMIT_EXCEEDED",
         "client A is throttled ({status})"
     );
-    // Client B (a different observed peer) still has its own budget.
-    let (status, code) =
-        status_and_code(&app, login_req(&identifier, Some("203.0.113.10, 10.0.0.5"))).await;
+    // Client B (a different hop, same ingress) still has its own budget. This
+    // is the claim the test's name makes, and it is only observable now that
+    // the request carries a socket peer: without one the throttle sees the
+    // constant "unknown-peer" for both clients and cannot distinguish them.
+    let (status, code) = status_and_code(
+        &app,
+        login_req_from(&identifier, Some("203.0.113.10, 10.0.0.5"), Some(ingress)),
+    )
+    .await;
     assert_eq!(
         code, "AUTH_UNAUTHENTICATED",
         "client B must not inherit client A's throttle ({status})"

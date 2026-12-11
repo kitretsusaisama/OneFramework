@@ -1,24 +1,46 @@
+# Counter module (ADR 0020 seam).
+#
+# This crate is EXCLUDED from the platform workspace (root Cargo.toml) on
+# purpose: a module ships as an artifact the host loads, never as a library the
+# root closure links. It follows the same standalone-consumer shape as
+# `examples/app-orders` and `conformance/sdk-fixture` — its own empty
+# `[workspace]` table, explicit package fields, and path dependencies — rather
+# than `.workspace = true` inheritance, which an excluded package cannot resolve
+# ("failed to find a workspace root").
+#
+# Build:
+#   cargo build --release --target wasm32-wasip1 \
+#     --manifest-path examples/app-counter/Cargo.toml --target-dir target
+#
+# The profiles mirror the root workspace (debug = 0, incremental = false) so a
+# shared `--target-dir target` reuses compiled dependency artifacts.
+
 [package]
 name = "app-counter"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/kitretsusaisama/kelson"
 publish = false
 description = "Counter module: increment, decrement, get with storage and notifications (Phase 5 complex module proof)"
-version.workspace = true
-edition.workspace = true
-rust-version.workspace = true
-license.workspace = true
-repository.workspace = true
-readme.workspace = true
-keywords.workspace = true
+
+# Makes this package its own workspace root instead of a stray member of the
+# platform workspace that excludes it.
+[workspace]
 
 [dependencies]
-keel-module-sdk = { workspace = true }
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
-keel-execution = { workspace = true }
-keel-models = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-uuid = { workspace = true }
+# Renamed keys: the workspace aliases `keel-execution` to `keel-engine`,
+# `keel-module-sdk` to `keel-sdk` and `keel-models` to `keel-entities`. An
+# excluded crate inherits nothing, so each entry names its real package.
+keel-module-sdk = { package = "keel-sdk", path = "../../platform/keel-sdk" }
+keel-foundation = { package = "keel-core", path = "../../platform/keel-core" }
+keel-context = { package = "keel-context", path = "../../platform/keel-context" }
+keel-execution = { package = "keel-engine", path = "../../platform/keel-engine" }
+keel-models = { package = "keel-entities", path = "../../platform/keel-entities" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
 
 [lib]
 name = "keel_mod_counter"
@@ -27,5 +49,9 @@ crate-type = ["cdylib"]
 [package.metadata.docs.rs]
 all-features = true
 
-[lints]
-workspace = true
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+debug = 0

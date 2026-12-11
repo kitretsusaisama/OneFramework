@@ -62,19 +62,11 @@ pub async fn explain_analyze(
     params: &[Bind],
 ) -> Result<ExplainPlan, AppError> {
     let statement = format!("EXPLAIN ANALYZE {sql}");
-    let mut query = sqlx::query(&statement);
-    for p in params {
-        query = match p {
-            Bind::Null => query.bind(None::<String>),
-            Bind::Bool(b) => query.bind(b),
-            Bind::Int(i) => query.bind(i),
-            Bind::Float(f) => query.bind(f),
-            Bind::Text(t) => query.bind(t),
-            Bind::Uuid(u) => query.bind(u),
-            Bind::Timestamp(ts) => query.bind(ts),
-            Bind::Json(j) => query.bind(j),
-        };
-    }
+    let query = sqlx::query(&statement);
+    // One bind table for the whole adapter: an EXPLAIN must bind exactly
+    // what the real statement would, or the plan describes a different query.
+    let query = crate::database::mysql::bind::bind_params(query, params);
+
     let rows = query
         .fetch_all(pool)
         .await

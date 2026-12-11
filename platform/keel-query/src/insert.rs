@@ -149,7 +149,7 @@ impl Insert {
                     .iter()
                     .map(|v| {
                         params.push(v.clone());
-                        dialect.placeholder(params.len())
+                        dialect.render_bind(params.len(), v)
                     })
                     .collect();
                 format!("({})", marks.join(", "))

@@ -1,0 +1,67 @@
+# postgres
+join_right
+  sql: SELECT * FROM orders RIGHT JOIN users ON orders.user_id = users.id
+join_cross
+  sql: SELECT * FROM sizes CROSS JOIN colors
+join_inner_renders_bare
+  sql: SELECT * FROM orders JOIN users ON orders.user_id = users.id
+join_left
+  sql: SELECT * FROM orders LEFT JOIN payments ON orders.id = payments.order_id
+random_order
+  sql: SELECT * FROM users ORDER BY RANDOM() LIMIT $1
+reorder_replaces_an_earlier_order
+  sql: SELECT * FROM users ORDER BY created_at DESC
+json_contains_whole_document
+  sql: SELECT * FROM users WHERE (preferences) @> CAST($1 AS jsonb)
+json_contains_at_path
+  sql: SELECT * FROM users WHERE (preferences #> '{notifications,email}') @> CAST($1 AS jsonb)
+json_length_whole_column
+  sql: SELECT * FROM users WHERE jsonb_array_length(tags) > $1
+json_length_at_path
+  sql: SELECT * FROM users WHERE jsonb_array_length(profile #> '{links}') >= $1
+json_has_key
+  sql: SELECT * FROM users WHERE preferences ? 'active'
+full_text_one_column
+  sql: SELECT * FROM posts WHERE to_tsvector('english', body) @@ plainto_tsquery('english', $1)
+full_text_two_columns
+  sql: SELECT * FROM posts WHERE to_tsvector('english', title || ' ' || body) @@ plainto_tsquery('english', $1)
+distinct_on_refused_or_rendered
+  sql: SELECT DISTINCT ON (customer_id) customer_id, total FROM orders ORDER BY created_at DESC
+decimal_bind_is_cast
+  sql: UPDATE accounts SET balance = CAST($1 AS NUMERIC) WHERE id = $2
+decimal_bind_in_a_predicate
+  sql: SELECT * FROM accounts WHERE balance >= CAST($1 AS NUMERIC)
+
+# mysql
+join_right
+  sql: SELECT * FROM orders RIGHT JOIN users ON orders.user_id = users.id
+join_cross
+  sql: SELECT * FROM sizes CROSS JOIN colors
+join_inner_renders_bare
+  sql: SELECT * FROM orders JOIN users ON orders.user_id = users.id
+join_left
+  sql: SELECT * FROM orders LEFT JOIN payments ON orders.id = payments.order_id
+random_order
+  sql: SELECT * FROM users ORDER BY RAND() LIMIT ?
+reorder_replaces_an_earlier_order
+  sql: SELECT * FROM users ORDER BY created_at DESC
+json_contains_whole_document
+  sql: SELECT * FROM users WHERE JSON_CONTAINS(preferences, CAST(? AS JSON))
+json_contains_at_path
+  sql: SELECT * FROM users WHERE JSON_CONTAINS(preferences, CAST(? AS JSON), '$.notifications.email')
+json_length_whole_column
+  sql: SELECT * FROM users WHERE JSON_LENGTH(tags) > ?
+json_length_at_path
+  sql: SELECT * FROM users WHERE JSON_LENGTH(profile, '$.links') >= ?
+json_has_key
+  sql: SELECT * FROM users WHERE JSON_CONTAINS_PATH(preferences, 'one', '$.active')
+full_text_one_column
+  sql: SELECT * FROM posts WHERE MATCH(body) AGAINST (? IN BOOLEAN MODE)
+full_text_two_columns
+  sql: SELECT * FROM posts WHERE MATCH(title, body) AGAINST (? IN BOOLEAN MODE)
+distinct_on_refused_or_rendered
+  sql: REFUSED: DISTINCT ON is not expressible on mysql (it has no equivalent clause; its nearest substitute is a window function over a subquery)
+decimal_bind_is_cast
+  sql: UPDATE accounts SET balance = CAST(? AS DECIMAL) WHERE id = ?
+decimal_bind_in_a_predicate
+  sql: SELECT * FROM accounts WHERE balance >= CAST(? AS DECIMAL)

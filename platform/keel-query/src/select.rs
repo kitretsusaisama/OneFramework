@@ -76,6 +76,16 @@ pub enum Value {
     Timestamp(time::OffsetDateTime),
     /// jsonb bind (S8: model runtime writes).
     Json(serde_json::Value),
+    /// An EXACT decimal, carried as its canonical string form.
+    ///
+    /// Financial values must never round-trip through an IEEE-754 double: a
+    /// `NUMERIC(18,2)` column holds `0.10` and `f64` cannot. The bind is the
+    /// literal text the server parses into its exact numeric type, so the
+    /// value that leaves the application is the value that lands in the
+    /// column. [`Value::from`] for `f64` stays for analytics; anything that
+    /// holds money uses this variant and
+    /// [`Value::decimal`] validates the shape first.
+    Decimal(String),
 }
 
 impl Value {
@@ -89,7 +99,71 @@ impl Value {
             Value::Uuid(_) => "uuid",
             Value::Timestamp(_) => "timestamp",
             Value::Json(_) => "json",
+            Value::Decimal(_) => "decimal",
         }
+    }
+
+    /// Build an EXACT decimal bind from its canonical string form.
+    ///
+    /// A decimal literal is `[-]digits[.digits]` — optional sign, at least
+    /// one integer digit, an optional fractional part. Anything else
+    /// (exponent notation, a bare `.5`, a thousands separator, whitespace,
+    /// `NaN`/`Infinity`) is refused here rather than sent to a server whose
+    /// error is engine-specific. The empty fractional part is normalised
+    /// away so `1.` and `1` bind identically.
+    ///
+    /// This is the only sanctioned constructor: it exists so that a money
+    /// value cannot be silently routed through [`Value::Float`].
+    pub fn decimal(raw: impl AsRef<str>) -> Result<Self, keel_foundation::AppError> {
+        // Do NOT trim. An earlier version did, and then compared
+        // `text != text.trim()` to reject whitespace — which, after the trim,
+        // is `text != text`, i.e. always false. The check was dead and
+        // `" 1"` was silently accepted. A decimal literal is a value, not user
+        // input to be tidied: surrounding whitespace means the caller built the
+        // string wrong, and accepting it would hide that at the one place the
+        // framework can still say so.
+        let text: &str = raw.as_ref();
+        let err = || {
+            keel_foundation::AppError::validation(format!(
+                "invalid decimal literal {text:?}: expected [-]digits[.digits]"
+            ))
+        };
+        let body = text.strip_prefix('-').unwrap_or(text);
+        if body.is_empty() || text.starts_with('+') {
+            return Err(err());
+        }
+        let mut parts = body.split('.');
+        let integer = parts.next().unwrap_or("");
+        let fraction = parts.next();
+        if parts.next().is_some() {
+            return Err(err());
+        }
+        if integer.is_empty() || !integer.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(err());
+        }
+        if let Some(fraction) = fraction {
+            if !fraction.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(err());
+            }
+        }
+        let normalised = match fraction {
+            // `1.` and `1` are the same number; keep one spelling so two
+            // call sites that differ only in punctuation cache alike.
+            Some("") | None => format!(
+                "{}{}",
+                if text.starts_with('-') { "-" } else { "" },
+                integer
+            ),
+            Some(fraction) => {
+                format!(
+                    "{}{}.{}",
+                    if text.starts_with('-') { "-" } else { "" },
+                    integer,
+                    fraction
+                )
+            }
+        };
+        Ok(Value::Decimal(normalised))
     }
 }
 
@@ -205,6 +279,21 @@ impl Operator {
                 | Operator::LtEq
                 | Operator::Like
                 | Operator::Ilike
+        )
+    }
+
+    /// Ordering/comparison operators - the subset that reads meaningfully
+    /// against a computed number such as a JSON array length. Pattern and
+    /// list operators are excluded.
+    pub(crate) fn is_comparison(self) -> bool {
+        matches!(
+            self,
+            Operator::Eq
+                | Operator::Ne
+                | Operator::Gt
+                | Operator::GtEq
+                | Operator::Lt
+                | Operator::LtEq
         )
     }
 }
@@ -327,13 +416,91 @@ pub struct SqlCondition {
     pub values: Vec<Value>,
 }
 
-/// One JOIN clause (`INNER`/`LEFT ... ON left = right`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// Which join keyword a [`Join`] renders.
+///
+/// The original struct used a single `left: bool`, which could express INNER
+/// and LEFT and nothing else. RIGHT is a real join (both engines have it) and
+/// CROSS is a real join with NO `ON` clause, so the bool became an enum rather
+/// than a second flag: an `ON` predicate and its absence are different
+/// statements, and a boolean pair would let "cross with an ON" be
+/// representable.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum JoinKind {
+    /// `INNER JOIN ... ON a = b` (rendered as a bare `JOIN`).
+    Inner,
+    /// `LEFT JOIN ... ON a = b`.
+    Left,
+    /// `RIGHT JOIN ... ON a = b`.
+    Right,
+    /// `CROSS JOIN table` — no `ON` clause.
+    Cross,
+}
+
+impl JoinKind {
+    /// The SQL keyword pair this kind renders.
+    ///
+    /// `Inner` renders the bare `JOIN`. SQL treats `JOIN` and `INNER JOIN` as
+    /// synonyms, and the golden Postgres catalogue pins the bare form — the
+    /// dialect refactor's byte-for-byte guarantee is what makes that form the
+    /// framework's rendering rather than a style choice.
+    pub fn keyword(self) -> &'static str {
+        match self {
+            JoinKind::Inner => "JOIN",
+            JoinKind::Left => "LEFT JOIN",
+            JoinKind::Right => "RIGHT JOIN",
+            JoinKind::Cross => "CROSS JOIN",
+        }
+    }
+
+    /// Whether the kind takes an `ON` clause.
+    pub fn takes_on(self) -> bool {
+        !matches!(self, JoinKind::Cross)
+    }
+}
+
+/// What a [`Join`] joins TO.
+#[derive(Debug, Clone)]
+pub enum JoinSource {
+    /// A physical table.
+    Table(Ident),
+    /// A derived table: a subquery plus the alias its columns are
+    /// qualified with (`JOIN (SELECT ...) AS recent ON ...`).
+    ///
+    /// The subquery is a full [`Select`], so it renders through the same
+    /// validated builder into the caller's bind sequence — `$N` numbering
+    /// stays continuous across the join boundary.
+    Sub { query: Box<Select>, alias: Ident },
+}
+
+impl JoinSource {
+    /// The alias (or table name) that qualifies the joined columns.
+    pub fn name(&self) -> &str {
+        match self {
+            JoinSource::Table(ident) => ident.as_str(),
+            JoinSource::Sub { alias, .. } => alias.as_str(),
+        }
+    }
+}
+
+/// One JOIN clause. `on_left`/`on_right` are absent for a [`JoinKind::Cross`].
+///
+/// Not `PartialEq`: a derived-table source carries a whole [`Select`], and
+/// `Select` deliberately has no structural equality (two builders that render
+/// the same SQL need not be the same value, and `==` on a query tree invites
+/// exactly that mistake). Compare [`Select::build`] output instead.
+#[derive(Debug, Clone)]
 pub struct Join {
-    pub left: bool,
-    pub table: Ident,
-    pub on_left: Ident,
-    pub on_right: Ident,
+    pub kind: JoinKind,
+    pub source: JoinSource,
+    pub on_left: Option<Ident>,
+    pub on_right: Option<Ident>,
+}
+
+impl Join {
+    /// The joined relation's alias (or table name).
+    pub fn table_name(&self) -> &str {
+        self.source.name()
+    }
 }
 
 /// One element of a WHERE/HAVING expression tree. Constructed through the
@@ -381,6 +548,33 @@ pub enum Clause {
         operator: Operator,
         value: Value,
     },
+    /// JSON containment: does `column` (at `path`, or whole) contain `value`?
+    ///
+    /// A dedicated variant rather than an `Operator`, because the two engines
+    /// spell it with completely different syntax (Postgres `@>`, MySQL
+    /// `JSON_CONTAINS`) and it always needs a cast the operator renderer has
+    /// no way to know about.
+    JsonContains {
+        column: Ident,
+        path: Option<crate::json::JsonPath>,
+        value: Value,
+    },
+    /// JSON array length compared to a bound integer
+    /// (`jsonb_array_length(...) > $1`).
+    JsonLength {
+        column: Ident,
+        path: Option<crate::json::JsonPath>,
+        operator: Operator,
+        value: Value,
+    },
+    /// JSON key existence (`doc ? 'key'` / `JSON_CONTAINS_PATH(...)`).
+    JsonHasKey { column: Ident, key: String },
+    /// Full-text match of one or more columns against a bound query string.
+    ///
+    /// The engines are NOT equivalent here (different tokenizers, different
+    /// dictionaries, and MySQL needs a FULLTEXT index), which is why this is
+    /// an abstraction the caller opts into rather than a transparent operator.
+    FullText { columns: Vec<Ident>, query: Value },
 }
 
 /// Compiled SELECT statement: SQL text with the dialect's placeholders and
@@ -430,6 +624,10 @@ pub struct Select {
     expr_having: Vec<(Junction, crate::expr::SqlExpr)>,
     /// The validated raw expressions the ORDER BY sorts by.
     expr_order: Vec<(crate::expr::SqlExpr, Direction)>,
+    /// `DISTINCT ON (...)` — Postgres-only; refused on a dialect without it.
+    distinct_on: Option<Vec<Ident>>,
+    /// `ORDER BY <random function>` rather than a column.
+    random_order: bool,
     /// Validation deferred from infallible builder methods to `build`.
     deferred_error: Option<String>,
 }
@@ -442,7 +640,11 @@ fn clause_has_subquery(clause: &Clause) -> bool {
         | Clause::Column { .. }
         | Clause::Row { .. }
         | Clause::DatePart { .. }
-        | Clause::AggregateCmp { .. } => false,
+        | Clause::AggregateCmp { .. }
+        | Clause::JsonContains { .. }
+        | Clause::JsonLength { .. }
+        | Clause::JsonHasKey { .. }
+        | Clause::FullText { .. } => false,
     }
 }
 
@@ -741,6 +943,109 @@ impl Select {
         self
     }
 
+    // ------------------------------------------------------ JSON PREDICATES
+
+    /// Does this row's JSON column (at `path`, or the whole document) contain
+    /// `value`?
+    ///
+    /// The logical API is portable; the SQL is not. Postgres renders the
+    /// JSONB containment operator (`@>`), MySQL `JSON_CONTAINS`. Both answer
+    /// "does the left side contain the right", but only for the shapes each
+    /// engine defines — Postgres containment is structural on jsonb, MySQL's
+    /// is defined per JSON type. A caller relying on exact array-order
+    /// semantics must read the divergence note rather than assume equality.
+    pub fn where_json_contains(
+        mut self,
+        column: Ident,
+        path: impl Into<Option<crate::json::JsonPath>>,
+        value: impl Into<Value>,
+    ) -> Self {
+        self.clauses.push((
+            Junction::And,
+            Clause::JsonContains {
+                column,
+                path: path.into(),
+                value: value.into(),
+            },
+        ));
+        self
+    }
+
+    /// Compare the LENGTH of a JSON array (at `path`, or the column itself)
+    /// against a bound number (`where_json_length("tags", ">", 3)`).
+    ///
+    /// `path` may be `None` when the column IS the array. A non-array document
+    /// yields `NULL` on both engines, so the comparison is false rather than
+    /// an error — an important difference from a length of 0.
+    pub fn where_json_length(
+        mut self,
+        column: Ident,
+        operator: Operator,
+        value: impl Into<Value>,
+        path: impl Into<Option<crate::json::JsonPath>>,
+    ) -> Self {
+        self.clauses.push((
+            Junction::And,
+            Clause::JsonLength {
+                column,
+                path: path.into(),
+                operator,
+                value: value.into(),
+            },
+        ));
+        self
+    }
+
+    /// Does the JSON document carry `key` at its top level?
+    ///
+    /// `key` must already be an identifier-shaped token (`[A-Za-z0-9_-]`); it
+    /// is rendered inside a quoted literal, so anything that could end the
+    /// literal is refused by the builder rather than escaped.
+    pub fn where_json_has_key(mut self, column: Ident, key: impl AsRef<str>) -> Self {
+        let key = key.as_ref();
+        if key.is_empty()
+            || !key
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        {
+            self.deferred_error = Some(format!("a JSON key must be [A-Za-z0-9_-] (got {key:?})"));
+            return self;
+        }
+        self.clauses.push((
+            Junction::And,
+            Clause::JsonHasKey {
+                column,
+                key: key.to_string(),
+            },
+        ));
+        self
+    }
+
+    // -------------------------------------------------------- FULL TEXT
+
+    /// Match one or more text columns against a search phrase.
+    ///
+    /// Postgres renders `to_tsvector(...) @@ plainto_tsquery(...)`, MySQL
+    /// `MATCH(...) AGAINST (... IN BOOLEAN MODE)`. The engines are NOT
+    /// equivalent: they stem differently, MySQL requires a FULLTEXT index
+    /// (and errors without one), and relevance scoring is not exposed here at
+    /// all. This answers "which rows mention these terms", which is the part
+    /// both engines genuinely share.
+    pub fn where_full_text(mut self, columns: Vec<Ident>, query: impl Into<Value>) -> Self {
+        if columns.is_empty() {
+            self.deferred_error = Some("a full-text match needs at least one column".to_string());
+            return self;
+        }
+        self.clauses.push((
+            Junction::And,
+            Clause::FullText {
+                columns,
+                query: query.into(),
+            },
+        ));
+        self
+    }
+
     /// Column-to-column equality (`left = right`), no binds.
     pub fn where_column(mut self, left: Ident, right: Ident) -> Self {
         self.clauses.push((
@@ -768,11 +1073,38 @@ impl Select {
     }
 
     /// Case-insensitive match: renders `column ILIKE $n`. (Exact `LIKE` via
-    /// `where_op(.., Operator::Like, ..)`.)
+    /// `where_op(.., Operator::Like, ..)` or [`Select::where_like_exact`].)
+    ///
+    /// **Divergence from Laravel (LDB-028):** Laravel's `whereLike` renders a
+    /// plain `LIKE`, which on PostgreSQL is case-SENSITIVE and on MySQL is
+    /// case-insensitive under the default `utf8mb4_*_ci` collation. Kelson's
+    /// `where_like` is case-insensitive by intent on both engines — the caller
+    /// asked for a like, not for a collation-dependent comparison. A caller
+    /// that needs exact `LIKE` semantics uses [`Select::where_like_exact`].
     pub fn where_like(mut self, column: Ident, pattern: impl Into<Value>) -> Self {
         self.push_and(SqlCondition {
             column,
             operator: Operator::Ilike,
+            values: vec![pattern.into()],
+        });
+        self
+    }
+
+    /// Case-SENSITIVE match: renders `column LIKE $n` on both engines.
+    ///
+    /// This is Laravel's `whereLike` rendering. It is a separate method rather
+    /// than a flag because the two behaviours differ by engine collation, and
+    /// a caller choosing between them is choosing a product decision — "does
+    /// `Ada` match `%ada%`" — not an implementation detail.
+    ///
+    /// On MySQL with a `_ci` collation this still matches case-insensitively;
+    /// only a `_bin`/`_cs` collation makes it truly case-sensitive. That is
+    /// the engine's behaviour, not the builder's, and it is why the portable
+    /// reading of "case-sensitive" stops at PostgreSQL.
+    pub fn where_like_exact(mut self, column: Ident, pattern: impl Into<Value>) -> Self {
+        self.push_and(SqlCondition {
+            column,
+            operator: Operator::Like,
             values: vec![pattern.into()],
         });
         self
@@ -1157,6 +1489,61 @@ impl Select {
         self
     }
 
+    /// `SELECT DISTINCT ON (cols) ...` — Postgres's "first row per group".
+    ///
+    /// Unlike `GROUP BY`, this keeps EVERY column of one arbitrary row per
+    /// group, which is what "the latest order per customer" actually needs.
+    /// The row that survives is decided by the `ORDER BY`, so a `distinct_on`
+    /// without an `order_by` is a non-deterministic query — the renderer
+    /// refuses it rather than letting the plan decide.
+    ///
+    /// MySQL cannot express this and has no equivalent short of a window
+    /// function plus a subquery (a different statement and a different plan),
+    /// so [`Select::build`] refuses on that dialect. Silent degradation to
+    /// plain `DISTINCT` would return a different row set.
+    pub fn distinct_on(mut self, columns: Vec<Ident>) -> Self {
+        if columns.is_empty() {
+            self.deferred_error = Some("distinct_on needs at least one column".to_string());
+            return self;
+        }
+        self.distinct_on = Some(columns);
+        self
+    }
+
+    /// Replace every previously-applied `ORDER BY` (Laravel `reorder`).
+    ///
+    /// The point is the CLEAR: a shared builder or a global scope may have
+    /// established an order, and a caller that must page deterministically has
+    /// to start from its own. Appending would leave the earlier key sorting
+    /// first and the new one as a tiebreaker — which is not what "reorder"
+    /// says.
+    pub fn reorder(mut self) -> Self {
+        self.order.clear();
+        self.expr_order.clear();
+        self
+    }
+
+    /// Order by this column in the same call (Laravel `reorder($col)`).
+    pub fn reorder_by(self, column: Ident, direction: Direction) -> Self {
+        let cleared = self.reorder();
+        cleared.order_by(column, direction)
+    }
+
+    /// `ORDER BY <random function>` — a deliberately non-deterministic order.
+    ///
+    /// Postgres renders `RANDOM()`, MySQL `RAND()`. It is a separate method
+    /// from `order_by` because it is NOT an identifier: it must never be
+    /// quoted, and routing it through the column path would either quote it or
+    /// have to special-case a string that looks like a function.
+    ///
+    /// A random order cannot be paginated consistently — each page is a fresh
+    /// sample — so a caller combining it with `offset` gets a different page
+    /// each time. That is inherent to the construct, not a defect here.
+    pub fn in_random_order(mut self) -> Self {
+        self.random_order = true;
+        self
+    }
+
     /// Locking clause: `SELECT ... FOR UPDATE` (rows for update).
     pub fn lock_for_update(mut self) -> Self {
         self.lock = Some(Lock::Update);
@@ -1301,20 +1688,120 @@ impl Select {
 
     pub fn join_inner(mut self, table: Ident, on_left: Ident, on_right: Ident) -> Self {
         self.joins.push(Join {
-            left: false,
-            table,
-            on_left,
-            on_right,
+            kind: JoinKind::Inner,
+            source: JoinSource::Table(table),
+            on_left: Some(on_left),
+            on_right: Some(on_right),
         });
         self
     }
 
     pub fn join_left(mut self, table: Ident, on_left: Ident, on_right: Ident) -> Self {
         self.joins.push(Join {
-            left: true,
-            table,
-            on_left,
-            on_right,
+            kind: JoinKind::Left,
+            source: JoinSource::Table(table),
+            on_left: Some(on_left),
+            on_right: Some(on_right),
+        });
+        self
+    }
+
+    /// `RIGHT JOIN table ON left = right`.
+    ///
+    /// The mirror of [`Select::join_left`]: every row of `table` survives,
+    /// matched or not. Both engines support it; MySQL in particular is why a
+    /// right join often has to be written as a left join in the other
+    /// direction, and this lets the author say what they mean.
+    pub fn join_right(mut self, table: Ident, on_left: Ident, on_right: Ident) -> Self {
+        self.joins.push(Join {
+            kind: JoinKind::Right,
+            source: JoinSource::Table(table),
+            on_left: Some(on_left),
+            on_right: Some(on_right),
+        });
+        self
+    }
+
+    /// `CROSS JOIN table` — the cartesian product.
+    ///
+    /// There is no `ON` clause to give it, which is why the method takes only
+    /// the table: a cross join with a predicate is an `INNER JOIN`, and
+    /// offering an `on` argument here would let a caller write a statement
+    /// that means something other than what it reads as.
+    pub fn join_cross(mut self, table: Ident) -> Self {
+        self.joins.push(Join {
+            kind: JoinKind::Cross,
+            source: JoinSource::Table(table),
+            on_left: None,
+            on_right: None,
+        });
+        self
+    }
+
+    // ------------------------------------------------------ DERIVED JOINS
+
+    /// `JOIN (subquery) AS alias ON left = right` — a derived-table join.
+    ///
+    /// The subquery is built by the SAME typed builder, so its identifiers
+    /// are validated and its binds are numbered continuously with the outer
+    /// statement. This is the shape an aggregate-then-join query needs
+    /// ("join each customer to their latest order"), which a plain join
+    /// cannot express without a second round trip.
+    pub fn join_sub(
+        mut self,
+        query: Select,
+        alias: Ident,
+        on_left: Ident,
+        on_right: Ident,
+    ) -> Self {
+        self.joins.push(Join {
+            kind: JoinKind::Inner,
+            source: JoinSource::Sub {
+                query: Box::new(query),
+                alias,
+            },
+            on_left: Some(on_left),
+            on_right: Some(on_right),
+        });
+        self
+    }
+
+    /// `LEFT JOIN (subquery) AS alias ON left = right`.
+    pub fn left_join_sub(
+        mut self,
+        query: Select,
+        alias: Ident,
+        on_left: Ident,
+        on_right: Ident,
+    ) -> Self {
+        self.joins.push(Join {
+            kind: JoinKind::Left,
+            source: JoinSource::Sub {
+                query: Box::new(query),
+                alias,
+            },
+            on_left: Some(on_left),
+            on_right: Some(on_right),
+        });
+        self
+    }
+
+    /// `RIGHT JOIN (subquery) AS alias ON left = right`.
+    pub fn right_join_sub(
+        mut self,
+        query: Select,
+        alias: Ident,
+        on_left: Ident,
+        on_right: Ident,
+    ) -> Self {
+        self.joins.push(Join {
+            kind: JoinKind::Right,
+            source: JoinSource::Sub {
+                query: Box::new(query),
+                alias,
+            },
+            on_left: Some(on_left),
+            on_right: Some(on_right),
         });
         self
     }
@@ -1449,8 +1936,22 @@ impl Select {
         }
 
         sql.push_str("SELECT ");
-        if self.distinct {
-            sql.push_str("DISTINCT ");
+        match &self.distinct_on {
+            Some(columns) => {
+                // Refuse at build time on a dialect that cannot honour it:
+                // plain DISTINCT would return a different row set.
+                if !dialect.supports_distinct_on() {
+                    return Err(AppError::validation(format!(
+                        "DISTINCT ON is not expressible on {} (it has no equivalent clause; \
+                         its nearest substitute is a window function over a subquery)",
+                        dialect.id()
+                    )));
+                }
+                sql.push_str(&dialect.render_distinct_on(columns));
+                sql.push(' ');
+            }
+            None if self.distinct => sql.push_str("DISTINCT "),
+            None => {}
         }
         match &self.aggregate {
             Some(aggregate) => {
@@ -1495,12 +1996,36 @@ impl Select {
         }
 
         for join in &self.joins {
-            sql.push_str(if join.left { " LEFT JOIN " } else { " JOIN " });
-            sql.push_str(join.table.as_str());
-            sql.push_str(" ON ");
-            sql.push_str(join.on_left.as_str());
-            sql.push_str(" = ");
-            sql.push_str(join.on_right.as_str());
+            sql.push(' ');
+            sql.push_str(join.kind.keyword());
+            sql.push(' ');
+            match &join.source {
+                JoinSource::Table(table) => sql.push_str(table.as_str()),
+                JoinSource::Sub { query, alias } => {
+                    // The subquery's binds render into the CALLER's sequence,
+                    // in join order, so `$N` numbering stays continuous.
+                    let body = query.render(params, dialect)?;
+                    sql.push('(');
+                    sql.push_str(&body);
+                    sql.push_str(") AS ");
+                    sql.push_str(alias.as_str());
+                }
+            }
+            if join.kind.takes_on() {
+                // `join_*` always sets both sides; the invariant is enforced
+                // at construction, so an absent side here is a bug, not input.
+                let (Some(on_left), Some(on_right)) = (&join.on_left, &join.on_right) else {
+                    return Err(AppError::validation(format!(
+                        "{} on {} is missing its ON clause",
+                        join.kind.keyword(),
+                        join.source.name()
+                    )));
+                };
+                sql.push_str(" ON ");
+                sql.push_str(on_left.as_str());
+                sql.push_str(" = ");
+                sql.push_str(on_right.as_str());
+            }
         }
 
         if !self.clauses.is_empty() || !self.expr_conditions.is_empty() {
@@ -1577,7 +2102,12 @@ impl Select {
         params: &mut Vec<Value>,
         dialect: &dyn crate::dialect::Dialect,
     ) {
-        if !self.order.is_empty() {
+        if self.random_order {
+            // The function name is dialect-owned and must NOT be quoted: it is
+            // a call, not an identifier.
+            sql.push_str(" ORDER BY ");
+            sql.push_str(dialect.random_function());
+        } else if !self.order.is_empty() {
             let parts: Vec<String> = self
                 .order
                 .iter()

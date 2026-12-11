@@ -499,9 +499,22 @@ fn validate_live_execution_identity(
     principal_id: keel_foundation::PrincipalId,
     tenant_id: Option<keel_foundation::TenantId>,
 ) -> Result<(), AppError> {
-    if !principals
-        .by_id(principal_id)?
-        .is_some_and(|principal| principal.is_valid())
+    // The reserved anonymous principal is not a stored identity: it is what a
+    // caller without a credential executes as on a `public = true` route. It
+    // has no row to go stale and no membership to revoke, so skip the two
+    // stored-identity arms. The plane-consistency checks below still apply.
+    //
+    // Without this exemption every `public = true` route answered 401: the
+    // handler plan correctly said `authorization.required == false`, dispatch
+    // correctly admitted an anonymous caller, and this gate then demanded a
+    // principal row for the reserved anonymous id that nothing ever seeds.
+    // (Carried over from the RF11 fix on `worktree-kelson-cache-and-deps`,
+    // commit 3bffd05, which this branch never merged.)
+    let anonymous = principal_id == crate::host::anonymous_principal();
+    if !anonymous
+        && !principals
+            .by_id(principal_id)?
+            .is_some_and(|principal| principal.is_valid())
     {
         return Err(AppError::unauthenticated());
     }
@@ -518,7 +531,7 @@ fn validate_live_execution_identity(
         }
         _ => {}
     }
-    if let Some(tenant_id) = tenant_id {
+    if let (false, Some(tenant_id)) = (anonymous, tenant_id) {
         if memberships.active_for(principal_id, tenant_id)?.is_none() {
             return Err(AppError::denied(
                 "principal has no active membership in the resolved tenant",

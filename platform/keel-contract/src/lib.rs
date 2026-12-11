@@ -138,11 +138,20 @@ fn malformed(method: &str, e: AppError) -> String {
 
 /// No configured store for this import: a boot misconfiguration, not a
 /// policy verdict, so it is an error rather than a silent refusal.
+///
+/// The wording goes in the *public* message, not in `internal`: a seam error
+/// crosses the wire through `SeamResult::encode`, which deliberately redacts
+/// `internal`/`meta` (they can carry PHI). An operator who only ever sees the
+/// encoded form still has to be told which port is missing, so that fact has to
+/// survive serialisation.
 fn unconfigured(what: &str) -> String {
-    SeamResult::Err(AppError::internal(format!(
+    // `public_message` is a plain public field; the type has no
+    // `with_public_message` builder, and the wire form redacts `internal`.
+    let mut error = AppError::internal(format!(
         "module host has no {what} configured for the module seam"
-    )))
-    .encode()
+    ));
+    error.public_message = format!("module host has no {what} configured for the module seam");
+    SeamResult::Err(error).encode()
 }
 
 // ---------------------------------------------------------------------------
@@ -990,13 +999,13 @@ mod tests {
     fn phi_without_a_sealer_is_a_boot_misconfiguration_not_a_silence() {
         let err = seam_error("seal", r#"{"key_id":"app","secret":"x"}"#, None);
         assert_eq!(err.code, codes::INTERNAL);
+        // The encoded wire form redacts `internal` by design, so the missing
+        // port has to be named in the public message for an operator to act on
+        // it. Asserting on `internal` here could never pass over the seam.
         assert!(
-            err.internal
-                .as_deref()
-                .unwrap_or_default()
-                .contains("PHI sealer"),
-            "{:?}",
-            err.internal
+            err.public_message.contains("PHI sealer"),
+            "public message was {:?}",
+            err.public_message
         );
     }
 }

@@ -375,11 +375,19 @@ impl RateLimitStore for InMemoryRateLimitStore {
         refill_per_sec: f64,
     ) -> BoxFuture<'a, Result<bool, AppError>> {
         Box::pin(async move {
+            // `refill_per_sec == 0.0` is a legal configuration: it means the
+            // bucket never refills within its lifetime (a pure burst budget).
+            // The boot-time catalog accepts it (`ThrottleGroupConfig`), and the
+            // token-bucket step above already handles it — `elapsed * 0.0` adds
+            // nothing. Rejecting it here made a boot-accepted throttle group
+            // answer 503 to every request, which is strictly worse than the
+            // rate limiting it was configured for. Only a negative or
+            // non-finite refill is a configuration error.
             if key.is_empty()
                 || key.len() > 512
                 || capacity == 0
                 || !refill_per_sec.is_finite()
-                || refill_per_sec <= 0.0
+                || refill_per_sec < 0.0
             {
                 return Err(AppError::validation("invalid rate-limit request"));
             }

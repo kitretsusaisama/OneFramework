@@ -184,6 +184,15 @@ lib_name = "keel_oauth2_contract"
 stage = "R4"
 
 [[move]]
+source = "crates/data/orders"
+target = "platform/keel-repo-orders"
+group = "platform"
+class = "data"
+package = "keel-repo-orders"
+lib_name = "keel_orders_contract"
+stage = "R4"
+
+[[move]]
 source = "crates/enterprise/deployment"
 target = "platform/keel-deployment"
 group = "platform"
@@ -614,6 +623,24 @@ class = "web"
 package = "keel-views"
 lib_name = "keel_views"
 stage = "R3"
+
+[[move]]
+source = "runtime/kelson-demo"
+target = "examples/keel-host-demo"
+group = "examples"
+class = "runtime"
+package = "keel-host-demo"
+lib_name = "keel_demo"
+stage = "R6"
+
+[[move]]
+source = "runtime/kelson-worker"
+target = "examples/keel-host-worker"
+group = "examples"
+class = "runtime"
+package = "keel-host-worker"
+lib_name = "kelson_worker"
+stage = "R6"
 
 [[move]]
 source = "templates"

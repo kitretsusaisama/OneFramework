@@ -270,13 +270,24 @@ mod contract {
                 ModulePins::default(),
             ));
             let journal_root = dev_journal_root(&process_instance);
-            let activator = Activator::boot(
+            let mut activator = Activator::boot(
                 &journal_root,
                 first,
                 ControlEpoch::FIRST,
                 process_instance.clone(),
             )
             .expect("dev runtime activator boots");
+            // Readiness is a second, explicit step (G4). In the serving path the
+            // host performs it after health checks; the dev runtime has no such
+            // checks to run, so booting without acknowledging left every later
+            // `activate` refused with "generation 1 is awaiting readiness" and
+            // `kelson dev` could never stage a candidate. Acknowledge the
+            // cold-boot generation here, exactly as the host would.
+            if let Ok(token) = activator.readiness_token() {
+                activator
+                    .mark_converged(&token)
+                    .expect("dev boot readiness is its own generation");
+            }
             Self {
                 process_instance,
                 activator: Mutex::new(activator),
@@ -349,13 +360,27 @@ mod contract {
         }
 
         /// Compare-and-swap via [`Activator::activate`].
+        ///
+        /// Readiness is a second, explicit step (G4), and `activate` refuses to
+        /// replace a generation whose readiness was never acknowledged. The dev
+        /// runtime has no health checks to run between generations — the whole
+        /// point of a hot reload is that the new snapshot is live immediately —
+        /// so it acknowledges each activation as soon as the swap lands.
+        /// Without this a second reload in one session was refused with
+        /// "a new candidate was prepared before the active generation
+        /// converged", i.e. the first reload made the process un-reloadable.
         pub fn activate(&self, candidate: Candidate) -> Result<u64, DevError> {
-            self.activator
-                .lock()
-                .unwrap()
+            let mut activator = self.activator.lock().unwrap();
+            let generation = activator
                 .activate(&candidate)
                 .map(|gen| gen.value())
-                .map_err(|err| DevError::new("STALE_GENERATION", err.to_string()))
+                .map_err(|err| DevError::new("STALE_GENERATION", err.to_string()))?;
+            if let Ok(token) = activator.readiness_token() {
+                activator
+                    .mark_converged(&token)
+                    .map_err(|err| DevError::new("STALE_GENERATION", err.to_string()))?;
+            }
+            Ok(generation)
         }
 
         /// Pin the serving snapshot for the duration of one request.

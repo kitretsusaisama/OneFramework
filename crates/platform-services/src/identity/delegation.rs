@@ -529,11 +529,24 @@ mod tests {
         child.delegated_by_agent = Some(AgentIdentity::new());
         child.allowed_capabilities = vec!["records:read".into()];
         child.allowed_tools = vec!["read_record".into()];
-        store.insert(child, OffsetDateTime::now_utc()).unwrap();
-        assert!(matches!(
-            service.resolve_live_grant(tenant, "forged-child"),
-            Err(DelegationError::AuthorityEscalationAttempt { .. })
-        ));
+        // The store validates the parent chain at *insert*, which is strictly
+        // stronger than catching the forgery at resolve time: the row never
+        // becomes durable, so there is nothing to resolve later. Assert the
+        // refusal where it actually happens.
+        let error = store
+            .insert(child, OffsetDateTime::now_utc())
+            .expect_err("a forged parent linkage must not be persisted");
+        assert!(
+            error
+                .public_message
+                .contains("does not prove its parent authority"),
+            "expected an authority-escalation refusal, got {:?}",
+            error.public_message
+        );
+        assert!(
+            matches!(service.resolve_live_grant(tenant, "forged-child"), Ok(None)),
+            "a refused insert leaves no grant behind"
+        );
     }
 
     #[test]

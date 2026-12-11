@@ -15,11 +15,21 @@ use sqlx::postgres::PgPool;
 /// SQLSTATE does not survive the trip into an [`AppError`]'s message.
 pub fn is_retryable_transaction_error(e: &sqlx::Error) -> bool {
     match e {
-        sqlx::Error::Database(db) => {
-            matches!(db.code().as_deref(), Some("40P01") | Some("40001"))
-        }
+        sqlx::Error::Database(db) => is_retryable_sqlstate(db.code().as_deref()),
         _ => false,
     }
+}
+
+/// The DECISION behind [`is_retryable_transaction_error`], separated from the
+/// driver error so it can be proven without a live server.
+///
+/// `sqlx::Error::Database` cannot be constructed in a test (its
+/// `DatabaseError` impl is internal to sqlx), so a classifier that only takes
+/// the driver error is a policy nothing can assert. This function is the
+/// policy; the wrapper is the plumbing. Its MySQL twin carries the same split
+/// for the same reason.
+pub fn is_retryable_sqlstate(code: Option<&str>) -> bool {
+    matches!(code, Some("40P01") | Some("40001"))
 }
 
 /// Map a driver error to an [`AppError`], marking a lost race **retryable** so
@@ -180,6 +190,31 @@ mod tests {
     fn deadlock_and_serialization_failures_are_retryable() {
         assert!(is_retryable_transaction_error(&db_error("40P01")));
         assert!(is_retryable_transaction_error(&db_error("40001")));
+        assert!(is_retryable_sqlstate(Some("40P01")));
+        assert!(is_retryable_sqlstate(Some("40001")));
+    }
+
+    /// The policy itself, over the whole set of neighbouring SQLSTATEs.
+    ///
+    /// The two engines reach a different answer here, and that difference is
+    /// deliberate: Postgres distinguishes deadlock (`40P01`) from
+    /// serialization failure (`40001`) and retries both, while MySQL has no
+    /// separate class for its deadlock and reports it as `40001`, and its
+    /// lock-wait timeout is untaggable. A shared policy would therefore have
+    /// to be the INTERSECTION, which would stop Postgres retrying a deadlock
+    /// it can safely retry.
+    #[test]
+    fn the_policy_is_exactly_the_two_lost_race_classes() {
+        for fatal in [
+            Some("23505"), // unique violation
+            Some("42P01"), // undefined table
+            Some("53100"), // disk full
+            Some("57014"), // query canceled (statement_timeout)
+            Some("HY000"),
+            None,
+        ] {
+            assert!(!is_retryable_sqlstate(fatal), "{fatal:?} is fatal");
+        }
     }
 
     /// Everything else is fatal — re-running it cannot help.

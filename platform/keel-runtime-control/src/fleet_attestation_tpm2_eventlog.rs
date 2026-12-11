@@ -433,7 +433,12 @@ mod tests {
         log.extend_from_slice(&[0u8; 20]);
         log.extend_from_slice(&(spec.len() as u32).to_le_bytes());
         log.extend_from_slice(&spec);
-        log.extend_from_slice(&1u32.to_le_bytes());
+        // PCR 0: `EV_S_CRTM_VERSION` describes the core root-of-trust
+        // measurement and the validator correctly refuses it on any other PCR
+        // (`rejects_wrong_pcr_for_event_type` pins that refusal with pcr=1).
+        // This test is about crypto-agile DIGEST BANKS, so the event must be
+        // legal before the bank handling it exercises is ever reached.
+        log.extend_from_slice(&0u32.to_le_bytes());
         log.extend_from_slice(&TCG_EV_S_CRTM_VERSION.to_le_bytes());
         log.extend_from_slice(&(banks.len() as u32).to_le_bytes());
         for (algorithm, _) in banks {

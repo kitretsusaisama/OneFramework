@@ -215,7 +215,10 @@ impl HeartbeatPolicy {
                 "context issuer has no usable attestation TTL",
             ));
         }
-        let ttl_secs = u64::try_from(ttl_ms / 1_000).unwrap_or(0);
+        // Round *up*: the budget is a duration, and truncating 2 999 ms to
+        // `2` lets a policy that needs 3 s of headroom validate against a TTL
+        // it cannot actually meet. Ceiling division fails closed instead.
+        let ttl_secs = u64::try_from(ttl_ms).unwrap_or(0).div_ceil(1_000);
         if self
             .interval_secs
             .saturating_add(self.max_jitter_secs)

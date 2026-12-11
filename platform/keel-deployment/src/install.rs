@@ -388,9 +388,9 @@ fn release_tag_ok(value: &str) -> bool {
         && !value.starts_with('/')
         && !value.ends_with('/')
         && !value.contains("//")
-        && value.chars().all(|c| {
-            c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+' | '_' | '/')
-        })
+        && value
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+' | '_' | '/'))
 }
 
 /// Fail-closed generator: every supported target must have a non-empty

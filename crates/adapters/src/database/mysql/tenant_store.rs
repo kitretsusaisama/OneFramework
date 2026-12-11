@@ -674,8 +674,17 @@ mod tests {
             .expect("builder context must be structurally valid")
     }
 
+    /// A pool that is structurally valid but never dials or reaps.
+    ///
+    /// See `tenant_jobstore::tests::lazy_store`: sqlx spawns its idle reaper at
+    /// construction, so a bare `connect_lazy` panics outside a Tokio context
+    /// even though nothing here ever acquires a connection.
     fn store_for(tenant_id: TenantId) -> MySqlTenantModelStore {
-        let pool = MySqlPool::connect_lazy("mysql://nobody@127.0.0.1:3306/tenant_test")
+        let pool = sqlx::mysql::MySqlPoolOptions::new()
+            .min_connections(0)
+            .max_lifetime(None)
+            .idle_timeout(None)
+            .connect_lazy("mysql://nobody@127.0.0.1:3306/tenant_test")
             .expect("lazy pool must not dial");
         MySqlTenantModelStore::new_bound(tenant_id, pool, context_for(tenant_id))
     }

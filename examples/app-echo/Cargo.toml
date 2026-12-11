@@ -1,35 +1,62 @@
+# Echo module (ADR 0020 seam).
+#
+# This crate is EXCLUDED from the platform workspace (root Cargo.toml) on
+# purpose: a module ships as an artifact the host loads, never as a library the
+# root closure links. It therefore follows the same standalone-consumer shape as
+# `examples/app-orders` and `conformance/sdk-fixture` — its own empty
+# `[workspace]` table, explicit package fields, and path dependencies — rather
+# than `.workspace = true` inheritance, which an excluded package cannot resolve
+# ("failed to find a workspace root").
+#
+# Build:
+#   cargo build --release --target wasm32-wasip1 \
+#     --manifest-path examples/app-echo/Cargo.toml --target-dir target
+#
+# The profiles below mirror the root workspace exactly (debug = 0,
+# incremental = false) so a shared `--target-dir target` reuses the already
+# compiled dependency artifacts instead of rebuilding them with debuginfo.
+
 [package]
 name = "app-echo"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/kitretsusaisama/kelson"
 publish = false
 description = "Echo module: returns input unchanged (Phase 5 third-party module proof)"
-version.workspace = true
-edition.workspace = true
-rust-version.workspace = true
-license.workspace = true
-repository.workspace = true
-readme.workspace = true
-keywords.workspace = true
+
+# Makes this package its own workspace root instead of a stray member of the
+# platform workspace that excludes it.
+[workspace]
 
 [dependencies]
 # ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
 # host-backed implementations.
-keel-module-sdk = { workspace = true }
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
-keel-execution = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
+#
+# These are renamed keys: the workspace aliases `keel-execution` to the
+# `keel-engine` package and `keel-module-sdk` to `keel-sdk`. An excluded crate
+# cannot inherit those aliases (it inherits nothing), so each entry names the
+# real package with `package = ` explicitly, exactly as the root table does.
+keel-module-sdk = { package = "keel-sdk", path = "../../platform/keel-sdk" }
+keel-foundation = { package = "keel-core", path = "../../platform/keel-core" }
+keel-context = { package = "keel-context", path = "../../platform/keel-context" }
+keel-execution = { package = "keel-engine", path = "../../platform/keel-engine" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [lib]
 name = "keel_mod_echo"
 # A module ships as an artifact the host loads, not as a library other crates
-# link. The artifact comes from:
-#
-#   cargo build --release --target wasm32-wasip1 -p app-echo
+# link.
 crate-type = ["cdylib"]
 
 [package.metadata.docs.rs]
 all-features = true
 
-[lints]
-workspace = true
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+debug = 0

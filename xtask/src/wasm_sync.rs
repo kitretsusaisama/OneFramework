@@ -60,24 +60,48 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
             }
         }
     } else {
-        let mut cmd = Command::new("cargo");
-        cmd.current_dir(root)
-            .args(["build", "--release", "--target", "wasm32-wasip1"]);
-        for (pkg, _, _) in GUEST_PACKAGES {
-            cmd.args(["-p", pkg]);
-        }
-        match cmd.status() {
-            Ok(s) if s.success() => {}
-            Ok(s) => {
-                eprintln!("wasm-sync: cargo build failed with {s}");
-                return ExitCode::FAILURE;
+        // Guest modules are `exclude`d from the platform workspace on purpose
+        // (a module ships as an artifact the host loads, never as a library the
+        // root closure links). `cargo build -p <name>` cannot name an excluded
+        // package, so build each one through its own manifest, the way
+        // `examples/app-orders/Cargo.toml` documents.
+        for (pkg, bin_name, dst_rel) in GUEST_PACKAGES {
+            let manifest = match guest_manifest(root, dst_rel) {
+                Some(path) => path,
+                None => {
+                    eprintln!(
+                        "wasm-sync: cannot locate the manifest for {pkg} ({dst_rel}); \
+                         every [[wasm]] artifact must resolve to a crate under examples/ or tooling/"
+                    );
+                    return ExitCode::FAILURE;
+                }
+            };
+            let status = Command::new("cargo")
+                .current_dir(root)
+                .args([
+                    "build",
+                    "--release",
+                    "--target",
+                    "wasm32-wasip1",
+                    "--manifest-path",
+                ])
+                .arg(&manifest)
+                // Share the platform `target/`, so the guest reuses the already
+                // compiled dependency artifacts instead of a nested rebuild.
+                .args(["--target-dir"])
+                .arg(root.join("target"))
+                .status();
+            match status {
+                Ok(s) if s.success() => {}
+                Ok(s) => {
+                    eprintln!("wasm-sync: cargo build for {pkg} failed with {s}");
+                    return ExitCode::FAILURE;
+                }
+                Err(e) => {
+                    eprintln!("wasm-sync: failed to run cargo for {pkg}: {e}");
+                    return ExitCode::FAILURE;
+                }
             }
-            Err(e) => {
-                eprintln!("wasm-sync: failed to run cargo: {e}");
-                return ExitCode::FAILURE;
-            }
-        }
-        for (_, bin_name, dst_rel) in GUEST_PACKAGES {
             let src = root
                 .join("target")
                 .join("wasm32-wasip1")
@@ -110,6 +134,20 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
             }
         }
     }
+}
+
+/// Locate the manifest that builds one guest artifact.
+///
+/// The artifact path (`examples/<crate>/artifact/<file>.wasm` or
+/// `tooling/<crate>/artifact/...`) identifies the crate directory as the
+/// grandparent of `artifact/`. Returning `None` means the [[wasm]] entry points
+/// at a directory with no manifest, which is a real gap in the index rather than
+/// something to skip.
+fn guest_manifest(root: &Path, dst_rel: &str) -> Option<PathBuf> {
+    let dst = root.join(dst_rel);
+    let crate_dir = dst.parent()?.parent()?;
+    let manifest = crate_dir.join("Cargo.toml");
+    manifest.is_file().then_some(manifest)
 }
 
 /// Verifies exact set-equality between `[[wasm]]` paths in `packages.toml` and `.wasm` files under

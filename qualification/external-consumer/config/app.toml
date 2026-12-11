@@ -1,0 +1,21 @@
+# The application's configuration (keel-config, layered load).
+#
+# `PlatformConfig::load` validates the file against keel-config's declared
+# CONFIG_SCHEMA and REFUSES an unknown key rather than ignoring it
+# (GRAPH-CONFIG-SCHEMA), so every key below is a real, declared key:
+#
+#   [app] name | env | listen | key | profile | require_verified_email | debug
+#
+# `env = "dev"` is deliberate: outside dev/test, `PlatformConfig::assert_secrets`
+# refuses boot without a 32-byte, non-placeholder `[auth].jwt_secret` and a
+# generated `[app].key`. A qualification fixture must not need a secret manager
+# to boot, and asserting that a dev boot needs neither is the honest posture.
+#
+# `listen` is only used by `serve()`. The tests never bind a socket: they drive
+# the composed router in-process through `tower::ServiceExt::oneshot`.
+
+[app]
+name = "external-consumer"
+env = "dev"
+listen = "127.0.0.1:8180"
+debug = false

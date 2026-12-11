@@ -534,8 +534,15 @@ mod tests {
             trust_root_sha256: policy.trust_root_sha256.clone(),
             identity_provider_root_sha256: policy.identity_provider_root_sha256.clone(),
             nonce: "e".repeat(32),
+            // The TTL the broker measures is `expires_at - issued_at`, not
+            // `expires_at - now`. Issuing one second in the past therefore made
+            // this challenge 61_000ms long against a 60_000ms
+            // `max_attestation_ttl_ms` cap, so `create_identity_proof` refused
+            // it as stale before any of the behaviour under test ran. The
+            // issued-at is still in the past (that is what makes it a realistic
+            // challenge); the expiry simply honours the declared cap.
             issued_at_unix_ms: now - 1_000,
-            expires_at_unix_ms: now + 60_000,
+            expires_at_unix_ms: now + 59_000,
         };
         let serving_public_key = "12".repeat(32);
         let proof = broker

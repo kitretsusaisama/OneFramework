@@ -1,0 +1,18 @@
+{
+  "lane": "L-CONSUMER",
+  "status": "PASS",
+  "command": "cargo test --offline --manifest-path qualification\\external-consumer\\Cargo.toml --target-dir target\\qualification-consumer",
+  "exit_code": 0,
+  "passed": 14,
+  "failed": 0,
+  "ignored": 0,
+  "duration_s": 26.5,
+  "host": "x86_64-pc-windows-msvc",
+  "toolchain": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+  "commit": "4f97196",
+  "free_gb": 2.16,
+  "captured_at": "2026-12-10T04:33:47+05:30",
+  "note": "Out-of-tree consumer fixture (RFC \u00a761).",
+  "tail": "    |\n600 |     let Ok(format) = time::format_description::parse(\n    |                                                ^^^^^\n    |\n    = note: `#[warn(deprecated)]` on by default\n\nwarning: `keel-http` (lib) generated 1 warning\nwarning: variable does not need to be mutable\n   --> C:\\Users\\Victo\\Downloads\\KELSON_RF08_RF18_Updated_Source\\kelson_kf23_work\\platform\\keel-deployment\\src\\uninstall.rs:433:29\n    |\n433 |     async fn persist(&self, mut journal: UninstallJournal) -> Result<UninstallJournal, AppError> {\n    |                             ----^^^^^^^\n    |                             |\n    |                             help: remove this `mut`\n    |\n    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `keel-deployment` (lib) generated 1 warning (run `cargo fix --lib -p keel-deployment` to apply 1 suggestion)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.49s\n     Running unittests src\\lib.rs (target\\qualification-consumer\\debug\\deps\\keel_external_consumer-0867d2c350f72291.exe)\n     Running unittests src\\main.rs (target\\qualification-consumer\\debug\\deps\\keel_external_consumer-6c248f79c18b18ae.exe)\n     Running tests\\boot.rs (target\\qualification-consumer\\debug\\deps\\boot-b65af6f42c5e54ef.exe)\n     Running tests\\routes.rs (target\\qualification-consumer\\debug\\deps\\routes-2577023266c66712.exe)\n     Running tests\\testkit.rs (target\\qualification-consumer\\debug\\deps\\testkit-00e3f1701a890613.exe)\n   Doc-tests keel_external_consumer",
+  "targets": 6
+}

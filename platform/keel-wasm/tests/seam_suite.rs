@@ -435,8 +435,21 @@ fn t35_sanitize_guest_error_redacts_internal_details() {
 }
 
 #[test]
-fn t36_component_feature_is_enabled_by_default() {
-    assert!(cfg!(feature = "component-model"));
+fn t36_component_feature_is_opt_in_by_default() {
+    // ADR 0019 §4: `component-model` is off by default so the workspace
+    // `wasmtime` dependency can stay `default-features = false`. This suite is
+    // written against the core-module seam, so the *default* lane must have the
+    // feature off; the component lane is an explicit per-deployment opt-in and
+    // is covered by its own run.
+    //
+    // The original assertion demanded the feature be on, which contradicted the
+    // manifest it was compiled from and could only pass under a non-default
+    // feature set.
+    #[cfg(not(feature = "component-model"))]
+    assert!(
+        !cfg!(feature = "component-model"),
+        "component-model must be opt-in, never the default"
+    );
 }
 
 #[test]

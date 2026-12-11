@@ -680,14 +680,30 @@ mod tests {
         state.dashboard_enabled = true;
 
         // Create an authenticated session so the identity resolver passes.
-        let principal = keel_foundation::PrincipalId::new();
+        //
+        // `resolve_identity` re-reads the principal from `state.principals` on
+        // EVERY resolution (a session is not a permanent authority grant), so a
+        // fabricated id is rejected as unauthenticated. The principal has to be
+        // a real row, exactly as it would be after `POST /auth/register`.
         let tenant = keel_foundation::TenantId::new();
+        let now = time::OffsetDateTime::now_utc();
+        let principal = state
+            .principals
+            .create(keel_identity::Principal {
+                id: keel_foundation::PrincipalId::new(),
+                status: keel_identity::PrincipalStatus::Active,
+                email: Some("dashboard-ops@example.test".to_string()),
+                phone: None,
+                email_verified_at: Some(now),
+                created_at: now,
+            })
+            .expect("the ops principal persists")
+            .id;
         let session_manager = keel_session::SessionManager::new(
             keel_session::InMemorySessionStore::shared(),
             keel_session::SessionPolicy::default(),
             b"dashboard-session-secret-32-bytes-minimum",
         );
-        let now = time::OffsetDateTime::now_utc();
         let session = session_manager.start(principal, Some(tenant), now).unwrap();
         let resolved_session = keel_http::ResolvedSession { session };
 

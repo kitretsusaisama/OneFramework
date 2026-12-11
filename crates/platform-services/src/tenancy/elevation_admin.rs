@@ -268,15 +268,26 @@ mod tests {
     }
 
     fn builder_context(plane: SecurityPlane) -> Arc<ExecutionContext> {
+        let tenant = TenantId::new();
         ExecutionContext::builder(ExecutionProfileKind::Command, OffsetDateTime::now_utc())
             .principal(PrincipalContext {
                 id: PrincipalId::new(),
                 display: None,
             })
             .tenant(TenantContext {
-                id: TenantId::new(),
+                id: tenant,
                 slug: "operator-context".into(),
                 plan: "test".into(),
+            })
+            // A tenant-plane *mutation* profile also requires a resolved scope
+            // snapshot. Attaching one lets the test reach the repository gate it
+            // names instead of stopping at the builder. The snapshot is bound to
+            // the same tenant, so it cannot mask a cross-tenant bug.
+            .scope(keel_context::ScopeSnapshot {
+                tenant_id: Some(tenant),
+                nodes: Vec::new(),
+                revision: keel_foundation::AuthorizationRevision::ZERO,
+                computed_at: OffsetDateTime::now_utc(),
             })
             .plane(plane)
             .build()

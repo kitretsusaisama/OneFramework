@@ -134,11 +134,20 @@ pub struct JwtHs256 {
 impl JwtHs256 {
     /// Compatibility constructor for tests and one-key deployments. Strict
     /// issuer/audience validation should use `new_with_keyring`.
-    pub fn new(secret: Vec<u8>) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// Refuses a key shorter than [`MIN_HMAC_KEY_BYTES`], the same rule
+    /// `new_with_keyring` enforces. This used to `.expect(...)` that
+    /// delegation, which turned caller-supplied key material into a panic: an
+    /// embedder wiring a short `KEEL_JWT_SECRET` got a process abort at boot
+    /// (or, on a lazy init path, on the request that first verified a token)
+    /// instead of an attributable error. A constructor that can fail for
+    /// ordinary input returns `Result`, like the `new_with_keyring` it wraps.
+    pub fn new(secret: Vec<u8>) -> Result<Self, AppError> {
         let mut keys = BTreeMap::new();
         keys.insert("default".to_string(), secret);
         Self::new_with_keyring("default", keys, JwtValidationPolicy::default())
-            .expect("JWT HMAC keys must contain at least 32 bytes")
     }
 
     pub fn new_with_keyring(
@@ -430,6 +439,7 @@ mod tests {
 
     fn signer() -> JwtHs256 {
         JwtHs256::new(b"jwt-interop-test-secret-32-bytes-minimum".to_vec())
+            .expect("the fixture key meets the minimum")
     }
 
     fn claims(ttl: Duration) -> JwtClaims {
@@ -468,7 +478,8 @@ mod tests {
     #[test]
     fn wrong_secret_rejected() {
         let token = signer().sign(&claims(Duration::minutes(10)));
-        let other = JwtHs256::new(b"a-different-secret-32-bytes-minimum".to_vec());
+        let other = JwtHs256::new(b"a-different-secret-32-bytes-minimum".to_vec())
+            .expect("the fixture key meets the minimum");
         assert!(other.verify(&token).is_err());
     }
 
@@ -602,6 +613,26 @@ mod tests {
         );
     }
 
+    /// The convenience constructor reports a short key as an error instead of
+    /// panicking. It delegates to `new_with_keyring`, which already refused
+    /// this; the old `.expect(...)` turned that refusal into a process abort,
+    /// so an embedder wiring a short secret was crashed by configuration
+    /// rather than told about it. Both constructors must agree on the rule.
+    #[test]
+    fn the_convenience_constructor_refuses_a_short_key_instead_of_panicking() {
+        let short = JwtHs256::new(b"too-short".to_vec());
+        assert!(
+            short.is_err(),
+            "a key under MIN_HMAC_KEY_BYTES must be a validation error, not a panic"
+        );
+        // Exactly one byte under the floor is still refused: this pins the
+        // boundary rather than "some short key".
+        assert!(JwtHs256::new(vec![b'k'; MIN_HMAC_KEY_BYTES - 1]).is_err());
+        // At the floor it is accepted, so the rule is not accidentally stricter
+        // than `new_with_keyring`.
+        assert!(JwtHs256::new(vec![b'k'; MIN_HMAC_KEY_BYTES]).is_ok());
+    }
+
     #[test]
     fn future_not_before_and_excessive_lifetime_are_rejected() {
         let signer = signer();
@@ -640,6 +671,7 @@ mod tests {
     fn revocation_is_scoped_by_issuer_and_jti() {
         let store = Arc::new(InMemoryJwtRevocationStore::new());
         let signer = JwtHs256::new(b"jwt-interop-test-secret-32-bytes-minimum".to_vec())
+            .expect("the fixture key meets the minimum")
             .with_revocation_store(store.clone());
         let mut first = claims(Duration::minutes(5));
         first.iss = Some("https://issuer-a.example".into());
@@ -680,6 +712,7 @@ mod tests {
             }
         }
         let signer = JwtHs256::new(b"jwt-interop-test-secret-32-bytes-minimum".to_vec())
+            .expect("the fixture key meets the minimum")
             .with_revocation_store(Arc::new(FailingStore));
         let token = signer.sign(&claims(Duration::minutes(5)));
         assert!(signer.verify(&token).is_err());

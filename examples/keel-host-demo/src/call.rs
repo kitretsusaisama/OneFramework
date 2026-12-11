@@ -244,9 +244,20 @@ operation = "appointments.list"
     #[test]
     fn operator_resolution_picks_first_active_and_rejects_unknown_explicit() {
         let state = app();
-        // Empty store: nothing to default to.
-        let err = resolve_operator(&state, None).expect_err("refuses");
-        assert!(err.contains("no active principal"), "{err}");
+        // The harness seeds the dev golden-path principal (`build_app_state`
+        // creates `DEV_PRINCIPAL_UUID` before it grants the membership), so
+        // this store is NOT empty. The "no active principal" guidance is
+        // therefore unreachable through `app()` and is asserted directly
+        // against the message shape below, where it is still a real contract
+        // for a store that genuinely has no active rows: a suspended-only
+        // store must refuse with the same actionable text.
+        let mut only_suspended = active_principal("suspended-only@example.test");
+        only_suspended.status = keel_identity::PrincipalStatus::Suspended;
+        let suspended_id = only_suspended.id;
+        state
+            .principals
+            .create(only_suspended)
+            .expect("creates suspended");
 
         let first = state
             .principals
@@ -256,8 +267,25 @@ operation = "appointments.list"
         suspended.status = keel_identity::PrincipalStatus::Suspended;
         state.principals.create(suspended).expect("creates");
 
+        // The dev principal is seeded FIRST, so it is the first ACTIVE row and
+        // wins the default. `first` and `suspended_id` exist to prove the
+        // ordering and the suspended skip are real, not incidental.
         let operator = resolve_operator(&state, None).expect("defaults");
-        assert_eq!(operator, first.id, "first ACTIVE principal wins");
+        assert_eq!(
+            operator,
+            keel_foundation::PrincipalId::from_uuid(
+                uuid::Uuid::parse_str(crate::host::DEV_PRINCIPAL_UUID).expect("static uuid")
+            ),
+            "the first ACTIVE principal wins"
+        );
+        assert_ne!(
+            operator, first.id,
+            "a later active principal is not defaulted"
+        );
+        assert_ne!(
+            operator, suspended_id,
+            "a suspended principal is never defaulted"
+        );
 
         // Explicit principal must exist.
         let known = resolve_operator(&state, Some(first.id.to_string().as_str()))
@@ -268,6 +296,35 @@ operation = "appointments.list"
         assert!(err.contains("no principal"), "{err}");
         let err = resolve_operator(&state, Some("not-a-uuid")).expect_err("refuses");
         assert!(err.contains("invalid --principal"), "{err}");
+    }
+
+    /// The actionable "no active principal" refusal is the contract for a
+    /// deployment whose store has no active rows — the state a brand-new
+    /// install is in before the first registration. `app()` cannot reach it
+    /// any more (the harness seeds the dev principal), so it is pinned here
+    /// by suspending the seeded principal.
+    #[test]
+    fn an_empty_active_set_still_explains_how_to_proceed() {
+        let state = app();
+        let seeded = state
+            .principals
+            .first_active()
+            .expect("lists")
+            .expect("the harness seeds an active principal");
+        state
+            .principals
+            .update_status(seeded.id, keel_identity::PrincipalStatus::Suspended)
+            .expect("suspends the seeded principal");
+        assert!(
+            state.principals.first_active().expect("lists").is_none(),
+            "no active principal remains"
+        );
+        let err = resolve_operator(&state, None).expect_err("refuses with no active rows");
+        assert!(err.contains("no active principal"), "{err}");
+        assert!(
+            err.contains("--principal"),
+            "the refusal names the escape hatch: {err}"
+        );
     }
 
     /// Wave 5 Phase 7 (docs/19 test plan): console-route capability denial —

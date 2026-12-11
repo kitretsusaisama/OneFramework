@@ -30,9 +30,9 @@ use keel_foundation::{
 };
 #[cfg(test)]
 use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-use keel_module_sdk::UnitReadAudit;
 #[cfg(test)]
 use keel_models::{ModelRuntime, ModelStore, ModelStoreRef, Record, UnauditedReads};
+use keel_module_sdk::UnitReadAudit;
 
 use serde_json::json;
 use uuid::Uuid;
@@ -150,7 +150,10 @@ impl OperationHandler for BookHandler {
             if patient.is_empty() || slot.is_empty() {
                 return Err(AppError::validation("patient and slot are required"));
             }
-            if self.store.has_conflict(tenant, &slot, &mut read_audit(&ctx, unit))? {
+            if self
+                .store
+                .has_conflict(tenant, &slot, &mut read_audit(&ctx, unit))?
+            {
                 return Err(slot_taken(&slot, None));
             }
             // MNC-020: who the booking belongs to. A confined credential can
@@ -267,7 +270,9 @@ impl ShowHandler {
 }
 
 impl OperationHandler for ShowHandler {
-    fn plan(&self) -> &ExecutionPlan { &self.plan }
+    fn plan(&self) -> &ExecutionPlan {
+        &self.plan
+    }
 
     fn handle(
         &self,
@@ -280,7 +285,9 @@ impl OperationHandler for ShowHandler {
             let id = text_field(&input, "id")
                 .parse::<Uuid>()
                 .map_err(|_| AppError::validation("appointment id must be a uuid"))?;
-            let appointment = self.store.get_audited(tenant, id, &mut read_audit(&ctx, unit))?;
+            let appointment = self
+                .store
+                .get_audited(tenant, id, &mut read_audit(&ctx, unit))?;
             if !holds_staff_grant(&ctx, OP_LIST_ALL)
                 && !appointment.belongs_to(acting_principal(&ctx))
             {
@@ -351,7 +358,10 @@ impl OperationHandler for CancelHandler {
                 .and_then(|value| value.get("id"))
                 .and_then(|value| value.get("version"))
                 .and_then(serde_json::Value::as_i64);
-            if input.get("_bindings").and_then(|value| value.get("id")).is_some()
+            if input
+                .get("_bindings")
+                .and_then(|value| value.get("id"))
+                .is_some()
                 && expected_version.is_none()
             {
                 return Err(AppError::new(
@@ -850,11 +860,14 @@ mod tests {
             "cancelling twice is a conflict"
         );
         // Cancelled frees the slot: the conflict filter only sees BOOKED rows.
-        assert!(!store.has_conflict(tenant, "2026-09-01T10:00Z", &mut UnauditedReads).unwrap());
+        assert!(!store
+            .has_conflict(tenant, "2026-09-01T10:00Z", &mut UnauditedReads)
+            .unwrap());
     }
 
     #[tokio::test]
-    async fn conditional_cancel_replays_before_current_revision_check_and_stale_new_key_returns_412() {
+    async fn conditional_cancel_replays_before_current_revision_check_and_stale_new_key_returns_412(
+    ) {
         let (engine, store, principal, tenant) = fixture(&[OP_BOOK, OP_CANCEL]);
         let context = ctx(principal, tenant);
         let booked = book(
@@ -893,7 +906,10 @@ mod tests {
             )
             .await
             .unwrap();
-        assert_eq!(replay.result, first.result, "same key + original ETag must replay before handler CAS");
+        assert_eq!(
+            replay.result, first.result,
+            "same key + original ETag must replay before handler CAS"
+        );
         assert!(replay.receipt.replayed);
 
         let stale = engine
@@ -941,7 +957,11 @@ mod tests {
             error.public_message, "slot 2026-09-01T10:30Z is already booked",
             "the refusal names the slot and never whoever holds it (PHI)"
         );
-        assert_eq!(store.count(tenant, &mut UnauditedReads).unwrap(), 1, "one row, one booking");
+        assert_eq!(
+            store.count(tenant, &mut UnauditedReads).unwrap(),
+            1,
+            "one row, one booking"
+        );
     }
 
     #[tokio::test]
@@ -1031,12 +1051,7 @@ mod tests {
 
         let confined = patient_ctx(principal, tenant, &[OP_LIST]);
         let outcome = engine
-            .execute(
-                confined,
-                &ListHandler::new(store.clone()),
-                json!({}),
-                None,
-            )
+            .execute(confined, &ListHandler::new(store.clone()), json!({}), None)
             .await
             .unwrap();
         let rows = outcome.result["appointments"].as_array().unwrap();
@@ -1105,7 +1120,11 @@ mod tests {
             .await
             .unwrap_err();
         assert_eq!(error.code, codes::DENIED, "{error}");
-        assert_eq!(store.count(tenant, &mut UnauditedReads).unwrap(), 0, "the refusal writes nothing");
+        assert_eq!(
+            store.count(tenant, &mut UnauditedReads).unwrap(),
+            0,
+            "the refusal writes nothing"
+        );
 
         // The same token booking for ITSELF links the owner — so the confined
         // read has something to answer with.
@@ -1249,8 +1268,7 @@ mod tests {
     fn manifest_compiles_into_the_platform_graph() {
         let manifest = keel_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
             .expect("manifest parses");
-        let graph =
-            keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+        let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
         assert_eq!(
             graph.operations.len(),
             4,
@@ -1289,10 +1307,7 @@ mod tests {
             // memory there is nothing at rest to protect across a restart, so
             // the test host binds the process-ephemeral one a RAM backend
             // calls for.
-            r.insert(
-                "security.phi_sealer",
-                Arc::new(PhiSealer::ephemeral()),
-            )?;
+            r.insert("security.phi_sealer", Arc::new(PhiSealer::ephemeral()))?;
             Ok(())
         }
     }
@@ -1314,7 +1329,10 @@ mod tests {
             .registry()
             .get::<AppointmentStore>()
             .expect("store registered");
-        assert!(store.list(TenantId::new(), &mut UnauditedReads).unwrap().is_empty());
+        assert!(store
+            .list(TenantId::new(), &mut UnauditedReads)
+            .unwrap()
+            .is_empty());
         assert!(
             host.registry()
                 .get::<Vec<Arc<dyn OperationHandler>>>()

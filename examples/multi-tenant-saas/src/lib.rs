@@ -15,8 +15,8 @@ use keel_feature_flags::{evaluate, FlagDefinition, FlagInput, FlagState, Rollout
 use keel_framework::{AppError, PrincipalId, TenantId};
 use keel_realtime::BroadcastHub;
 pub use keel_views::{
-    attr_escape, html_escape, ActionRegistry, FieldKind, FieldSchema, MvvcAction,
-    MvvcActionResult, ViewError, ViewModel,
+    attr_escape, html_escape, ActionRegistry, FieldKind, FieldSchema, MvvcAction, MvvcActionResult,
+    ViewError, ViewModel,
 };
 use kernel::domain::{AggregateRoot, DomainEvent, Entity, EventBuffer, GenericDomainEvent};
 use platform_services::events::{ConsumerInbox, ConsumerOutcome};
@@ -190,10 +190,11 @@ impl ClinicDatabase {
     }
 
     pub fn record_audit_log(&self, event_id: Uuid, event_name: &str, details: &str) {
-        self.audit_log
-            .lock()
-            .unwrap()
-            .push((event_id, event_name.to_string(), details.to_string()));
+        self.audit_log.lock().unwrap().push((
+            event_id,
+            event_name.to_string(),
+            details.to_string(),
+        ));
     }
 
     pub fn audit_log_count(&self) -> usize {
@@ -236,7 +237,11 @@ impl ClinicDatabase {
         Ok(())
     }
 
-    pub fn get_appointment(&self, tenant: TenantId, appt_id: Uuid) -> Result<Option<Appointment>, AppError> {
+    pub fn get_appointment(
+        &self,
+        tenant: TenantId,
+        appt_id: Uuid,
+    ) -> Result<Option<Appointment>, AppError> {
         let guard = self.appointments.read().unwrap();
         match guard.get(&appt_id) {
             Some(appt) => {
@@ -328,8 +333,10 @@ impl<'a> OutboxSink for ClinicTxSession<'a> {
             aggregate_id.unwrap_or("none"),
             event_id
         );
-        let payload_json: serde_json::Value = serde_json::from_slice(&payload)
-            .unwrap_or_else(|_| serde_json::Value::String(String::from_utf8_lossy(&payload).into_owned()));
+        let payload_json: serde_json::Value =
+            serde_json::from_slice(&payload).unwrap_or_else(|_| {
+                serde_json::Value::String(String::from_utf8_lossy(&payload).into_owned())
+            });
 
         let now_epoch_ms = OffsetDateTime::now_utc().unix_timestamp() as u64 * 1000;
         let mut record = OutboxRecord::new(
@@ -360,7 +367,8 @@ impl<'a> UnitOfWorkContext for ClinicTxSession<'a> {
                 .and_then(|t| Uuid::parse_str(t).ok())
                 .map(TenantId::from_uuid)
                 .unwrap_or_else(|| TenantId::from_uuid(Uuid::nil()));
-            self.db.record_outbox(tenant, &record.event_type, record.payload.clone());
+            self.db
+                .record_outbox(tenant, &record.event_type, record.payload.clone());
             self.db
                 .outbox_store
                 .enqueue_record(record)
@@ -406,7 +414,9 @@ impl ClinicService {
             },
         );
 
-        let generation_registry = Arc::new(runtime::generation::GenerationRegistry::new("clinic-gen-v1"));
+        let generation_registry = Arc::new(runtime::generation::GenerationRegistry::new(
+            "clinic-gen-v1",
+        ));
         let mut initial_topology = build::graph::ResourceTopologySnapshot::new();
         initial_topology
             .add_resource(kernel::lifecycle::DynamicResourceEnvelope::new(
@@ -473,7 +483,8 @@ impl ClinicService {
         let guard = self.flag_states.read().unwrap();
         let state = guard.get("telehealth_enabled");
         let capabilities = BTreeSet::new();
-        let foundation_tenant = keel_framework::keel_foundation::TenantId::from_uuid(*tenant_id.as_uuid());
+        let foundation_tenant =
+            keel_framework::keel_foundation::TenantId::from_uuid(*tenant_id.as_uuid());
         let flag_input = FlagInput {
             environment: "production",
             tenant: Some(foundation_tenant),
@@ -488,9 +499,12 @@ impl ClinicService {
     pub fn enable_telehealth_for_tenant(&self, tenant_id: TenantId) {
         let mut guard = self.flag_states.write().unwrap();
         if let Some(state) = guard.get_mut("telehealth_enabled") {
-            let foundation_tenant = keel_framework::keel_foundation::TenantId::from_uuid(*tenant_id.as_uuid());
+            let foundation_tenant =
+                keel_framework::keel_foundation::TenantId::from_uuid(*tenant_id.as_uuid());
             state.tenant_stages.retain(|(t, _)| *t != foundation_tenant);
-            state.tenant_stages.push((foundation_tenant, RolloutStage::Percent100));
+            state
+                .tenant_stages
+                .push((foundation_tenant, RolloutStage::Percent100));
         }
     }
 
@@ -551,8 +565,8 @@ impl ClinicService {
             "patient_name": appt.patient_name,
             "scheduled_at": appt.scheduled_at.unix_timestamp()
         });
-        let payload_bytes = serde_json::to_vec(&event_payload)
-            .map_err(|e| AppError::internal(e.to_string()))?;
+        let payload_bytes =
+            serde_json::to_vec(&event_payload).map_err(|e| AppError::internal(e.to_string()))?;
 
         let kernel_tenant = kernel::identity::TenantId::from_uuid(*tenant_id.as_uuid());
         let domain_event = GenericDomainEvent::new(
@@ -566,11 +580,9 @@ impl ClinicService {
 
         // Persist appointment atomically with Outbox record via Unit of Work (P4.2)
         let mut session = self.db.begin_session();
-        TransactionalOutboxCoordinator::persist_with_outbox(
-            &mut agg,
-            &mut session,
-            |a, s| s.save_appointment(a.appt.clone()),
-        )?;
+        TransactionalOutboxCoordinator::persist_with_outbox(&mut agg, &mut session, |a, s| {
+            s.save_appointment(a.appt.clone())
+        })?;
 
         // Broadcast realtime update on tenant channel
         let channel = format!("tenant:{tenant_id}:appointments");
@@ -603,9 +615,9 @@ impl ClinicService {
 
         let mut processed_count = 0;
         for record in records {
-            let lease_token = record.lease_token.ok_or_else(|| {
-                AppError::internal("Claimed record missing lease token")
-            })?;
+            let lease_token = record
+                .lease_token
+                .ok_or_else(|| AppError::internal("Claimed record missing lease token"))?;
 
             let db_clone = self.db.clone();
             let event_id = record.id;
@@ -634,7 +646,11 @@ impl ClinicService {
         Ok(processed_count)
     }
 
-    pub fn confirm_appointment(&self, tenant_id: TenantId, appt_id: Uuid) -> Result<Appointment, AppError> {
+    pub fn confirm_appointment(
+        &self,
+        tenant_id: TenantId,
+        appt_id: Uuid,
+    ) -> Result<Appointment, AppError> {
         let mut appt = self
             .db
             .get_appointment(tenant_id, appt_id)?
@@ -655,7 +671,11 @@ impl ClinicService {
         Ok(appt)
     }
 
-    pub fn complete_appointment(&self, tenant_id: TenantId, appt_id: Uuid) -> Result<Appointment, AppError> {
+    pub fn complete_appointment(
+        &self,
+        tenant_id: TenantId,
+        appt_id: Uuid,
+    ) -> Result<Appointment, AppError> {
         let mut appt = self
             .db
             .get_appointment(tenant_id, appt_id)?
@@ -812,8 +832,10 @@ impl AppointmentController {
         let service_name = form.get("service").cloned().unwrap_or_default();
         let notes = form.get("notes").cloned().unwrap_or_default();
         let doctor_id_str = form.get("doctor_id").cloned().unwrap_or_default();
-        let doctor_id = Uuid::parse_str(&doctor_id_str)
-            .map_err(|_| AppError::validation("invalid doctor_id").with_details(serde_json::json!({ "pointer": "/doctor_id" })))?;
+        let doctor_id = Uuid::parse_str(&doctor_id_str).map_err(|_| {
+            AppError::validation("invalid doctor_id")
+                .with_details(serde_json::json!({ "pointer": "/doctor_id" }))
+        })?;
 
         let scheduled_at = OffsetDateTime::now_utc() + time::Duration::days(1);
         let cmd = BookAppointmentCommand {
@@ -863,9 +885,7 @@ impl ViewModel for AppointmentScheduleViewModel {
     }
 }
 
-pub fn create_appointment_action_registry(
-    service: ClinicService,
-) -> ActionRegistry {
+pub fn create_appointment_action_registry(service: ClinicService) -> ActionRegistry {
     let mut registry = ActionRegistry::new();
     let svc = service.clone();
 
@@ -931,8 +951,14 @@ pub fn create_appointment_action_registry(
                     .get("total_appointments")
                     .and_then(|v| v.as_u64())
                     .unwrap_or(0);
-                obj.insert("total_appointments".to_string(), serde_json::json!(current_total + 1));
-                obj.insert("last_booked_service".to_string(), serde_json::json!(appt.service));
+                obj.insert(
+                    "total_appointments".to_string(),
+                    serde_json::json!(current_total + 1),
+                );
+                obj.insert(
+                    "last_booked_service".to_string(),
+                    serde_json::json!(appt.service),
+                );
             }
 
             Ok(serde_json::json!({ "appointment_id": appt.id }))

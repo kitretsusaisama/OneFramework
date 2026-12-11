@@ -1100,6 +1100,14 @@ mod tests {
                 id: PrincipalId::new(),
                 display: Some("host-authenticated-user".into()),
             })
+            // The builder defaults to the tenant security plane, which requires
+            // a tenant. Without one the failure is the builder's precondition,
+            // not the refresh semantics this test exists to pin.
+            .tenant(TenantContext {
+                id: TenantId::new(),
+                slug: "tenant-a".into(),
+                plan: "standard".into(),
+            })
             .build()
             .unwrap();
 
@@ -1136,6 +1144,13 @@ mod tests {
             .principal(PrincipalContext {
                 id: PrincipalId::new(),
                 display: Some("host-authenticated-user".into()),
+            })
+            // See the sibling test: the tenant plane needs a tenant before the
+            // refresh binding is the thing under test.
+            .tenant(TenantContext {
+                id: TenantId::new(),
+                slug: "tenant-a".into(),
+                plan: "standard".into(),
             })
             .build()
             .unwrap();

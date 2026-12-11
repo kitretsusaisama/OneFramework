@@ -640,11 +640,39 @@ mod tests {
         let principal = session.principal.expect("logged in");
         let tenant = session.tenant.expect("tenant resolved");
 
-        // Downgrade the installed snapshot: only demo.echo remains granted.
-        // The edge is already granted by login; the membership bit is read
-        // back from the store, never fabricated here.
-        crate::auth_routes::install_access_snapshot(&state, principal, tenant)
-            .expect("authoritative access snapshot installs");
+        // Narrow the installed snapshot to `demo.echo` alone, so the next
+        // `run` must be refused.
+        //
+        // This used to call `install_access_snapshot`, whose comment claimed a
+        // downgrade but whose body re-installs `state.granted_capabilities` —
+        // in Dev/Test that catalog is *every* module capability, so the
+        // "downgraded" snapshot granted `appointments.book` and the write
+        // succeeded. The test passed only while `dispatch` was failing closed
+        // for an unrelated reason (the disabled raw-context entry point); once
+        // that was fixed it exposed the missing denial.
+        //
+        // Installing the snapshot directly is what the test means: a principal
+        // whose authoritative snapshot carries one capability must not be able
+        // to run an operation gated on another.
+        let membership_active = state
+            .memberships
+            .active_for(principal, tenant)
+            .expect("membership reads")
+            .is_some();
+        assert!(membership_active, "the dev operator has an edge");
+        state.policy.install_snapshot(keel_policy::AccessSnapshot {
+            principal_id: principal,
+            tenant_id: tenant,
+            membership_active,
+            capabilities: ["demo.echo".to_string()].into_iter().collect(),
+            capability_condition_sets: std::collections::BTreeMap::new(),
+            valid_until: None,
+            scope_paths: std::collections::BTreeSet::new(),
+            authorization_revision: state.policy.revision(),
+            feature_revision: state.policy.current_feature_revision(),
+            module_revision: state.policy.current_module_revision(),
+            computed_at: time::OffsetDateTime::now_utc(),
+        });
 
         let Outcome::Reply(text) = execute_line(
             &state,

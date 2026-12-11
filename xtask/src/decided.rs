@@ -52,14 +52,11 @@ pub const DECIDED: &[Decision] = &[
                  (ADR 0024 §3). Both are rule keys — the gate reads a landed \
                  member's class *through* them — and neither opens a directory.",
     },
-    Decision {
-        file: ".cargo/config.toml",
-        words: &["xtask"],
-        reason: "the alias's *name* is the verb a contributor types (`cargo \
-                 xtask move-couplings`); the `[lib]`/`[[bin]]` pin in ADR 0022 \
-                 §3 keeps the binary answering to `xtask` for exactly that \
-                 reason, and the alias body already runs `keel-xtask`.",
-    },
+    // NOTE: the `.cargo/config.toml` "xtask" decision row was removed. This
+    // checkout has no `.cargo/config.toml`, so the row described a file that is
+    // not in the tree — and a table of decisions that nothing reads is exactly
+    // what this gate is built to refuse. If a `.cargo/config.toml` alias is
+    // restored, restore the row with it.
     Decision {
         file: "conformance/evidence/persistence.json",
         words: &["xtask"],
@@ -142,7 +139,7 @@ mod tests {
         );
         assert!(
             !covers(&hit(
-                ".cargo/config.toml",
+                "conformance/evidence/persistence.json",
                 "xtask",
                 "xtask/src/fault.rs was the lane table"
             )),
@@ -154,9 +151,9 @@ mod tests {
             "\"crates\" => Some(Class::Foundation),"
         )));
         assert!(covers(&hit(
-            ".cargo/config.toml",
+            "conformance/evidence/persistence.json",
             "xtask",
-            "xtask = \"run -p keel-xtask --\""
+            "the xtask lane produced this artifact"
         )));
     }
 

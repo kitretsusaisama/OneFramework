@@ -51,9 +51,26 @@ use sqlx::Executor;
 /// behind a silent retry.
 pub fn is_retryable_transaction_error(e: &sqlx::Error) -> bool {
     match e {
-        sqlx::Error::Database(db) => matches!(db.code().as_deref(), Some("40001")),
+        sqlx::Error::Database(db) => is_retryable_sqlstate(db.code().as_deref()),
         _ => false,
     }
+}
+
+/// The DECISION behind [`is_retryable_transaction_error`], separated from the
+/// driver error so it can be proven without a live server.
+///
+/// `sqlx::Error::Database` cannot be constructed in a test (its
+/// `DatabaseError` impl is internal to sqlx), so a classifier that only takes
+/// the driver error is a policy nothing can assert. This function is the
+/// policy; the wrapper is the plumbing.
+///
+/// **Only `40001`.** `HY000` is MySQL's catch-all: 1205 (lock wait timeout)
+/// reports it, and so do a dozen unrelated failures. Retrying on it would
+/// replay a transaction that failed for a reason a retry cannot fix, which is
+/// exactly the "never retry arbitrary transaction closures" rule. A lock-wait
+/// timeout is surfaced to the caller instead.
+pub fn is_retryable_sqlstate(code: Option<&str>) -> bool {
+    matches!(code, Some("40001"))
 }
 
 /// Map a driver error to an [`AppError`], marking a lost race **retryable** so
@@ -248,6 +265,31 @@ mod tests {
     #[test]
     fn deadlock_is_retryable() {
         assert!(is_retryable_transaction_error(&db_error("40001")));
+    }
+
+    /// The policy itself, independent of the driver error: ONLY `40001`.
+    ///
+    /// LDB-086 records that the MySQL retry was "not separately proven". It
+    /// is now: the decision is a closed match over the SQLSTATE, and the
+    /// cases below are the whole set.
+    #[test]
+    fn only_a_deadlock_sqlstate_is_retryable() {
+        assert!(is_retryable_sqlstate(Some("40001")), "1213 => 40001");
+        for fatal in [
+            // 1205 lock wait timeout: MySQL reports the catch-all HY000, and a
+            // retry cannot fix a lock the caller still holds.
+            Some("HY000"),
+            Some("70100"),
+            // A duplicate key, a missing table, a constraint violation.
+            Some("23000"),
+            Some("42S02"),
+            None,
+        ] {
+            assert!(
+                !is_retryable_sqlstate(fatal),
+                "{fatal:?} must be fatal, not silently retried"
+            );
+        }
     }
 
     /// Everything else is fatal — re-running it cannot help.

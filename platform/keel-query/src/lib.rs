@@ -10,6 +10,7 @@ pub mod delete;
 pub mod dialect;
 pub mod expr;
 pub mod insert;
+pub mod json;
 pub mod select;
 pub mod truncate;
 pub mod update;
@@ -19,6 +20,7 @@ pub use delete::Delete;
 pub use dialect::{CastTarget, Dialect, DialectId, MySqlDialect, PostgresDialect, MYSQL, POSTGRES};
 pub use expr::SqlExpr;
 pub use insert::{ConflictPolicy, Insert};
+pub use json::{JsonPath, Segment};
 pub use select::{
     Aggregate, Clause, CompiledSelect, DatePart, Direction, Ident, Junction, Lock, Operator,
     Select, SqlCondition, Value,
@@ -139,7 +141,7 @@ fn render_clause(
             let mut marks = Vec::with_capacity(values.len());
             for value in values {
                 params.push(value.clone());
-                marks.push(dialect.placeholder(params.len()));
+                marks.push(dialect.render_bind(params.len(), value));
             }
             Ok(format!(
                 "({}) {} ({})",
@@ -154,7 +156,9 @@ fn render_clause(
             value,
         } => {
             params.push(value.clone());
-            let placeholder = dialect.placeholder(params.len());
+            // A date-part comparison binds a non-decimal literal by
+            // construction; `render_bind` keeps the shape engine-owned anyway.
+            let placeholder = dialect.render_bind(params.len(), value);
             Ok(dialect.render_date_part(*part, column.as_str(), &placeholder))
         }
         Clause::Exists { negated, subquery } => {
@@ -194,8 +198,48 @@ fn render_clause(
                 "{} {} {}",
                 aggregate.render(),
                 operator.sql_for(dialect),
-                dialect.placeholder(params.len())
+                dialect.render_bind(params.len(), value)
             ))
+        }
+        Clause::JsonContains {
+            column,
+            path,
+            value,
+        } => {
+            params.push(value.clone());
+            let bind = dialect.render_bind(params.len(), value);
+            Ok(dialect.render_json_contains(column.as_str(), path.as_ref(), &bind))
+        }
+        Clause::JsonLength {
+            column,
+            path,
+            operator,
+            value,
+        } => {
+            if !operator.is_comparison() {
+                return Err(AppError::validation(format!(
+                    "a JSON array length compares with a comparison operator, not {}",
+                    operator.sql()
+                )));
+            }
+            params.push(value.clone());
+            Ok(format!(
+                "{} {} {}",
+                dialect.render_json_length(column.as_str(), path.as_ref()),
+                operator.sql_for(dialect),
+                dialect.render_bind(params.len(), value)
+            ))
+        }
+        Clause::JsonHasKey { column, key } => Ok(dialect.render_json_has_key(column.as_str(), key)),
+        Clause::FullText { columns, query } => {
+            if columns.is_empty() {
+                return Err(AppError::validation(
+                    "a full-text match needs at least one column",
+                ));
+            }
+            params.push(query.clone());
+            let bind = dialect.render_bind(params.len(), query);
+            Ok(dialect.render_full_text(columns, &bind))
         }
     }
 }
@@ -223,7 +267,7 @@ fn render_predicate(
             let mut marks = Vec::with_capacity(cond.values.len());
             for value in &cond.values {
                 params.push(value.clone());
-                marks.push(dialect.placeholder(params.len()));
+                marks.push(dialect.render_bind(params.len(), value));
             }
             Ok(format!(
                 "{} {} ({})",
@@ -243,7 +287,7 @@ fn render_predicate(
             let mut marks = Vec::with_capacity(2);
             for value in &cond.values {
                 params.push(value.clone());
-                marks.push(dialect.placeholder(params.len()));
+                marks.push(dialect.render_bind(params.len(), value));
             }
             Ok(format!(
                 "{} {} {} AND {}",
@@ -265,7 +309,7 @@ fn render_predicate(
                 "{} {} {}",
                 column,
                 other.sql_for(dialect),
-                dialect.placeholder(params.len())
+                dialect.render_bind(params.len(), &cond.values[0])
             ))
         }
     }

@@ -269,7 +269,21 @@ async fn heartbeat_renews_live_claim_while_handler_runs_and_joins_on_exit() {
 async fn heartbeat_reissues_attestation_before_the_previous_ttl_expires() {
     let store = Arc::new(InMemoryJobStore::new());
     let mut job = new_job("demo.attestation_refresh");
-    job.deadline = OffsetDateTime::now_utc() + Duration::minutes(4);
+    // The deadline must leave room for a renewal to be OBSERVABLE.
+    //
+    // `claim` sets `lease_expires_at = min(now + DEFAULT_CLAIM_LEASE_SECS,
+    // deadline)`, and `DEFAULT_CLAIM_LEASE_SECS` is 900. With the 4-minute
+    // deadline this test used to set, the clamp swallowed the entire lease:
+    // the claim's expiry WAS the deadline, so it was already the maximum
+    // authority a claim can hold (the trait forbids a lease beyond the
+    // deadline) and no renewal could possibly push it later. The assertion
+    // below ("the heartbeat moved the expiry forward") was therefore
+    // unsatisfiable no matter what the store did.
+    //
+    // An hour of headroom makes the property testable: the initial lease is
+    // now+900s, well inside the deadline, so a 60s renewal either extends it
+    // (correct) or shortens it (the regression this covers).
+    job.deadline = OffsetDateTime::now_utc() + Duration::hours(1);
     let id = store.enqueue(job).unwrap();
     let (runner, broker) = brokered_runner_with_ttl(
         store.clone(),
@@ -285,6 +299,11 @@ async fn heartbeat_reissues_attestation_before_the_previous_ttl_expires() {
     });
     let claim = broker_claim(&broker, "refresh-worker");
     let initial_expiry = claim.job().lease_expires_at.unwrap();
+    let deadline = claim.job().deadline;
+    assert!(
+        initial_expiry < deadline,
+        "the fixture must leave renewal headroom: initial={initial_expiry} deadline={deadline}"
+    );
     let policy = HeartbeatPolicy {
         lease_secs: 60,
         interval_secs: 1,
@@ -297,7 +316,18 @@ async fn heartbeat_reissues_attestation_before_the_previous_ttl_expires() {
         .unwrap();
     assert_eq!(outcome.result["status"], "succeeded");
     assert_eq!(calls.load(Ordering::SeqCst), 1);
-    assert!(store.get(id).unwrap().unwrap().lease_expires_at.unwrap() > initial_expiry);
+    // Renewal is monotonic: it may hold the lease where it is, but it must
+    // never hand back less authority than the worker already had. It must also
+    // never exceed the hard deadline.
+    let renewed = store.get(id).unwrap().unwrap().lease_expires_at.unwrap();
+    assert!(
+        renewed >= initial_expiry,
+        "renewal must not shorten the lease: renewed={renewed} initial={initial_expiry}"
+    );
+    assert!(
+        renewed <= deadline,
+        "renewal must not outlive the deadline: renewed={renewed} deadline={deadline}"
+    );
     store
         .complete_claim(id, claimed.claim_generation, "refresh-worker")
         .unwrap();

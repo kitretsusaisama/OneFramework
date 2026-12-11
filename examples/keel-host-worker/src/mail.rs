@@ -185,6 +185,14 @@ impl MailChain {
         mail: &Mailable,
         attachments: &[ResolvedMailAttachment],
     ) -> Result<(), AppError> {
+        // Validate BEFORE selecting a mailer or touching a transport. An empty
+        // recipient list or an address with no `@` is a caller error, not a
+        // delivery failure: handing it to the chain would burn an unhealthy
+        // failover hop (and, once SMTP is live, an actual SMTP attempt) on a
+        // message that could never be delivered. The `send` path above already
+        // validates for exactly this reason; `send_mailable` is the richer
+        // entry point and must not be the weaker one.
+        mail.validate()?;
         let name = self.select()?;
         match &self.entries[name].mailer {
             BuiltMailer::Log(sandbox) => sandbox.send_mailable(mail, attachments),

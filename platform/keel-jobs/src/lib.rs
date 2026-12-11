@@ -7,7 +7,11 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod claim_broker;
 pub mod engine_adapter;
+mod panic_boundary;
 pub use engine_adapter::{JobEngineRunner, JobExecutionTrace, SystemJobAuthz};
+// Re-exported flat: the module is private, so `keel_jobs::panic_boundary` names
+// the function callers need rather than a module path they cannot reach.
+pub use panic_boundary::{panic_boundary, PANIC_FAILURE};
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -1070,7 +1074,19 @@ impl JobStore for InMemoryJobStore {
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, None, id, claim_generation, owner, now)?;
         let job = &mut jobs[idx];
-        let expires_at = std::cmp::min(now + Duration::seconds(lease_secs as i64), job.deadline);
+        // A renewal EXTENDS authority; it must never shorten it. The naive
+        // `min(now + lease_secs, deadline)` silently reduced the expiry
+        // whenever the claim already held a later one — which is the normal
+        // case, because `claim` clamps to the deadline while a heartbeat asks
+        // for a shorter lease. Renewing then handed back LESS lease than the
+        // worker already held, so a live worker could be reclaimed early and
+        // run the same job twice. Taking the max against the value already
+        // stored keeps the invariant the trait documents ("must not extend
+        // beyond the job's hard deadline") while making renewal monotonic.
+        let requested = std::cmp::min(now + Duration::seconds(lease_secs as i64), job.deadline);
+        let expires_at = job
+            .lease_expires_at
+            .map_or(requested, |current| std::cmp::max(current, requested));
         if expires_at <= now {
             return Err(AppError::conflict(
                 "job deadline leaves no renewable claim lease",
@@ -1162,7 +1178,13 @@ impl TenantJobStore for InMemoryJobStore {
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, Some(tenant), id, claim_generation, owner, now)?;
         let job = &mut jobs[idx];
-        let expires_at = std::cmp::min(now + Duration::seconds(lease_secs as i64), job.deadline);
+        // Monotonic renewal — see the tenant-less implementation above for why
+        // the bare `min(now + lease_secs, deadline)` silently shortened a live
+        // claim's authority.
+        let requested = std::cmp::min(now + Duration::seconds(lease_secs as i64), job.deadline);
+        let expires_at = job
+            .lease_expires_at
+            .map_or(requested, |current| std::cmp::max(current, requested));
         if expires_at <= now {
             return Err(AppError::conflict(
                 "job deadline leaves no renewable claim lease",
@@ -1263,6 +1285,13 @@ impl JobStoreAdmin for InMemoryJobStore {
             ));
         }
         job.status = JobStatus::Pending;
+        // A requeue is a deliberate operator retry, so it restores the retry
+        // budget: the claim filter requires `attempt < max_attempts`, and a job
+        // that died by exhausting its attempts would otherwise be requeued into
+        // a state no claimer can ever pick up. `claim_generation` stays
+        // monotonic (it is a fencing epoch, never reset); `attempt` is the
+        // budget, and the budget is what the operator is granting.
+        job.attempt = 0;
         job.available_at = OffsetDateTime::now_utc();
         job.claimed_by = None;
         job.claimed_at = None;
@@ -2613,10 +2642,28 @@ mod tests {
         assert_eq!(store.get(id).unwrap().unwrap().status, JobStatus::Succeeded);
     }
 
+    /// A job in the shape `enqueue` accepts.
+    ///
+    /// `job()` above deliberately builds a *running* row, because most of this
+    /// suite drives the claim/complete/retry surface with jobs that are already
+    /// in flight. `enqueue` requires the published invariant
+    /// (`validate_enqueue_state`): pending, no owner, no lease, epoch 0. Asking
+    /// each enqueue test to reset four fields by hand is how three of them ended
+    /// up asserting a panic instead of the behaviour they name.
+    fn queued_job(attempt: u32, max: u32) -> DurableJob {
+        let mut job = job(attempt, max);
+        job.status = JobStatus::Pending;
+        job.claim_generation = 0;
+        job.claimed_by = None;
+        job.claimed_at = None;
+        job.lease_expires_at = None;
+        job
+    }
+
     #[test]
     fn duplicate_job_primary_key_is_rejected_by_in_memory_store() {
         let store = InMemoryJobStore::new();
-        let queued = job(0, 3);
+        let queued = queued_job(0, 3);
         let id = queued.id;
         store.enqueue(queued.clone()).unwrap();
         assert!(store.enqueue(queued).is_err());
@@ -2635,13 +2682,13 @@ mod tests {
     #[test]
     fn queue_scoped_claim_does_not_sweep_other_queues() {
         let store = InMemoryJobStore::new();
-        let mut unrelated_deadline = job(0, 3);
+        let mut unrelated_deadline = queued_job(0, 3);
         unrelated_deadline.queue = "default".to_owned();
         let deadline_id = unrelated_deadline.id;
-        let mut unrelated_exhausted = job(0, 3);
+        let mut unrelated_exhausted = queued_job(0, 3);
         unrelated_exhausted.queue = "default".to_owned();
         let exhausted_id = unrelated_exhausted.id;
-        let mut workflow = job(0, 3);
+        let mut workflow = queued_job(0, 3);
         workflow.queue = "workflow".to_owned();
         let workflow_id = workflow.id;
         store.enqueue(unrelated_deadline).unwrap();
@@ -2688,10 +2735,10 @@ mod tests {
     #[test]
     fn queue_scoped_claim_never_steals_an_unrelated_job() {
         let store = InMemoryJobStore::new();
-        let mut application_job = job(0, 3);
+        let mut application_job = queued_job(0, 3);
         application_job.queue = "default".to_owned();
         let application_id = application_job.id;
-        let mut workflow_job = job(0, 3);
+        let mut workflow_job = queued_job(0, 3);
         workflow_job.queue = "workflow".to_owned();
         let workflow_id = workflow_job.id;
         store.enqueue(application_job).unwrap();

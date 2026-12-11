@@ -131,7 +131,7 @@ impl VerifiedTenantCacheResolver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::ExecutionProfileKind;
+    use keel_foundation::{ExecutionProfileKind, PrincipalId};
     use std::collections::BTreeMap;
     use std::sync::Mutex;
     use time::OffsetDateTime;
@@ -179,8 +179,25 @@ mod tests {
         }
     }
 
+    /// A structurally *valid* tenant-plane context that carries no host
+    /// attestation.
+    ///
+    /// The builder refuses a tenant-plane context with no principal or tenant,
+    /// so omitting them made this fixture fail for the wrong reason: the test
+    /// must reach the resolver's attestation check, not the builder's
+    /// preconditions.
     fn unverified_context() -> Arc<ExecutionContext> {
+        let tenant = TenantId::new();
         ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
+            .principal(keel_context::PrincipalContext {
+                id: PrincipalId::new(),
+                display: Some("test-principal".into()),
+            })
+            .tenant(keel_context::TenantContext {
+                id: tenant,
+                slug: "tenant-a".into(),
+                plan: "standard".into(),
+            })
             .build()
             .expect("unverified test context builds")
     }

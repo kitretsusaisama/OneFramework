@@ -147,11 +147,17 @@ fn test_failure_classifier_and_retry_backoff() {
     );
 
     // 3. Timeout / unknown outcome detection
+    //
+    // An unknown outcome is *not* blindly redelivered: the worker parks the row
+    // `Indeterminate` and reconciles it, because retrying a send whose effect
+    // may already have landed is how duplicate payments happen. The classifier
+    // therefore reports "do not auto-retry", and that is the posture this test
+    // exists to pin.
     let k3 = FailureClassifier::classify("Network timed out waiting for ACK");
     assert_eq!(k3, FailureKind::UnknownOutcome);
     assert!(
-        FailureClassifier::should_retry(&policy, k3, 1),
-        "Timeout must be retried with idempotency"
+        !FailureClassifier::should_retry(&policy, k3, 1),
+        "an unknown outcome must be parked for reconciliation, not auto-retried"
     );
 
     // 4. Exponential backoff progression

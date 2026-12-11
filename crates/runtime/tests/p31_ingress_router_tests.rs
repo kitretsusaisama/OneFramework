@@ -161,6 +161,19 @@ async fn test_p31_inflight_request_pinned_to_generation_during_cutover() {
         })
     });
 
+    // The generation-2 route names `data_handler_v2`, and `publish` refuses a
+    // generation whose handler closure is incomplete. That refusal is the
+    // invariant the plane is supposed to enforce, so the cutover test has to
+    // register the target it publishes rather than trip over the guard.
+    plane.register("data_handler_v2", move |_req, lease, _ctx| {
+        Box::pin(async move {
+            Ok(ServingResponse::json(json!({
+                "status": "ok",
+                "generation": lease.sequence(),
+            })))
+        })
+    });
+
     let plane_clone = Arc::clone(&plane);
     let principal = VerifiedPrincipal::new(TenantId::new(), PrincipalId::new());
 

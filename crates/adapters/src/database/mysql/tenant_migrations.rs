@@ -636,7 +636,11 @@ mod tests {
             Err(_) => panic!("checked-in tenant data-plane shipment must validate"),
         };
         assert_eq!(shipment.profile, "kelson-tenant-data-plane-v2");
-        assert_eq!(shipment.migrations.len(), 2);
+        // Three migrations ship in the tenant data plane: the base tenant
+        // schema, the KF11 idempotency table and its index pass. The manifest
+        // and the checked-in SHA-256s are authoritative — this assertion pins
+        // the *shipment*, not a historical count.
+        assert_eq!(shipment.migrations.len(), 3);
         assert_eq!(shipment.migrations[1].0.version, 2);
         assert_eq!(shipment.migrations[1].0.name, "tenant_business_domains");
         assert_eq!(shipment.digest.len(), 64);

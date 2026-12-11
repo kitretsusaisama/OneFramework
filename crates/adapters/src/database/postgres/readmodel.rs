@@ -32,6 +32,9 @@ use std::future::Future;
 use std::pin::Pin;
 use uuid::Uuid;
 
+// The adapter's single bind table (see `crate::database::postgres::bind`).
+use crate::database::postgres::bind::bind_params;
+
 use keel_models::readmodel::{
     ReadModelDef, ReadModelRefreshResult, ReadModelStaleness, ReadModelState, ReadModelStore,
 };
@@ -96,26 +99,6 @@ impl PostgresReadModelStore {
             ))
         })
     }
-}
-
-/// Bind a compiled builder's parameters, in order, onto a fresh statement.
-fn bind_params<'q>(
-    mut query: sqlx::query::Query<'q, sqlx::Postgres, PgArguments>,
-    params: &'q [Bind],
-) -> sqlx::query::Query<'q, sqlx::Postgres, PgArguments> {
-    for param in params {
-        query = match param {
-            Bind::Null => query.bind(None::<String>),
-            Bind::Bool(b) => query.bind(b),
-            Bind::Int(i) => query.bind(i),
-            Bind::Float(f) => query.bind(f),
-            Bind::Text(t) => query.bind(t),
-            Bind::Uuid(u) => query.bind(u),
-            Bind::Timestamp(ts) => query.bind(ts),
-            Bind::Json(j) => query.bind(j),
-        };
-    }
-    query
 }
 
 /// A validated column name.

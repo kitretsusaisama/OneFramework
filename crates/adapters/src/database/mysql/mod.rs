@@ -25,6 +25,7 @@ pub mod hpke_key_agent;
 
 pub mod authorizationstore;
 pub mod batchledger;
+pub mod bind;
 pub mod bridge;
 pub mod cost;
 pub mod delegationstore;
@@ -118,15 +119,72 @@ use keel_foundation::{AppError, BoxFuture, PrincipalId, TenantId};
 use std::collections::BTreeSet;
 use uuid::Uuid;
 
-/// Explicit driver capability matrix (`P4.3.4`).
-/// MySQL explicitly declares `erasure = false` until a MySQL GDPR erasure
-/// cascade is implemented and conformance-tested.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct DriverCapabilities {
-    pub erasure: bool,
-}
+/// The MySQL driver's capability answer.
+///
+/// This used to be a one-field struct whose only statement was
+/// `erasure = false`; it now re-exports the shared, version-aware registry at
+/// [`crate::database::capabilities`]. The old shape is kept as a type alias so
+/// existing callers (and the erasure refusal below) keep compiling, but there
+/// is ONE capability vocabulary for both engines — a second struct per engine
+/// is how two answers to the same question start to disagree.
+pub use crate::database::capabilities::{DriverCapabilities, EngineKind, ServerVersion};
 
-pub const MYSQL_CAPABILITIES: DriverCapabilities = DriverCapabilities { erasure: false };
+/// The MySQL 8 capability set at the supported floor.
+///
+/// "At the floor" is deliberate: a `const` cannot know the server it will
+/// meet, so it declares the conservative answers. A live pool probes
+/// `version()` and calls [`DriverCapabilities::mysql`] with the result.
+pub const MYSQL_CAPABILITIES: DriverCapabilities = DriverCapabilities {
+    engine: EngineKind::MySql,
+    server_version: None,
+    returning: false,
+    json: true,
+    jsonb: false,
+    json_path: true,
+    native_arrays: false,
+    range_types: false,
+    generated_columns: true,
+    partial_indexes: false,
+    expression_indexes: false,
+    gin_gist_indexes: false,
+    fulltext_match_against: true,
+    recursive_cte: true,
+    window_functions: true,
+    distinct_on: false,
+    intersect_except: false,
+    lateral_joins: false,
+    skip_locked: true,
+    savepoints: true,
+    transactional_ddl: false,
+    row_level_security: false,
+    advisory_locks: true,
+    erasure: false,
+};
+
+/// Probe the connected server and answer what it can actually do.
+///
+/// The declaration is only as good as the version it was computed against, so
+/// this reads `version()` from the live pool rather than trusting a build-time
+/// constant. An unparseable version string is NOT silently floored: it falls
+/// back to the conservative set (which under-promises) and the caller can see
+/// `server_version: None` and say so.
+///
+/// This is a cheap one-statement probe, so it belongs at boot and in
+/// `db:show`/`db:doctor`, not on the request path.
+pub async fn probe_capabilities(pool: &MySqlPool) -> DriverCapabilities {
+    match sqlx::query_scalar::<_, String>("SELECT version()")
+        .fetch_one(pool)
+        .await
+    {
+        Ok(raw) => {
+            let parsed = ServerVersion::parse(&raw).ok();
+            DriverCapabilities::mysql(parsed)
+        }
+        // An unreachable server cannot answer; the conservative set is what a
+        // caller should assume until it can.
+        Err(_) => DriverCapabilities::mysql(None),
+    }
+}
 
 /// Explicit refusal stub for MySQL erasure (`capabilities.erasure = false`).
 #[derive(Debug, Clone, Copy, Default)]

@@ -93,6 +93,15 @@ keel-notifications = { workspace = true, optional = true }
 keel-caching = { workspace = true, optional = true, features = ["tenant-ports"] }
 keel-storage = { workspace = true, optional = true, features = ["tenant-ports"] }
 
+# Four integration suites in `tests/` link these crates directly. They were
+# declared as optional *features* only, so `cargo check --all-targets` (and
+# `cargo test --workspace`) could not build the test targets at all — the suites
+# existed but nothing could run them. Dev-dependencies do not ship: they change
+# neither the fused artifact nor the external budget asserted above.
+[dev-dependencies]
+keel-contracts = { workspace = true }
+keel-jobs = { workspace = true }
+
 [package.metadata.docs.rs]
 all-features = true
 

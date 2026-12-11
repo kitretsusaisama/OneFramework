@@ -1,0 +1,1433 @@
+{
+  "schema": "kelson.dx001.capability-inventory/v1",
+  "generated_by": "tools/dx001/capability_inventory.py",
+  "root": ".",
+  "rule": "VERIFIED requires implementation + evidence + a green test receipt",
+  "statuses": [
+    "VERIFIED",
+    "IMPLEMENTED_UNVERIFIED",
+    "PARTIAL",
+    "DESIGN_ONLY",
+    "NOT_IMPLEMENTED",
+    "BLOCKED",
+    "DEPRECATED",
+    "REJECTED"
+  ],
+  "receipts": {
+    "L-CLI": {
+      "lane": "L-CLI",
+      "status": "PASS",
+      "command": "cargo test -p kelson-cli --offline --target-dir target/k",
+      "exit_code": 0,
+      "passed": 96,
+      "failed": 0,
+      "ignored": 1,
+      "duration_s": 5.8,
+      "host": "x86_64-pc-windows-msvc",
+      "toolchain": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+      "commit": "4f97196",
+      "free_gb": 5.9,
+      "captured_at": "2026-12-10T05:01:38+05:30",
+      "note": "CLI unit + integration tests (fast gate).",
+      "tail": "    |                             ----^^^^^^^\n    |                             |\n    |                             help: remove this `mut`\n    |\n    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `keel-deployment` (lib) generated 1 warning (run `cargo fix --lib -p keel-deployment` to apply 1 suggestion)\nwarning: function `destination_summary` is never used\n   --> tooling\\kelson-cli\\src\\appname.rs:436:15\n    |\n436 | pub(crate) fn destination_summary(\n    |               ^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `kelson-cli` (lib) generated 1 warning\n   Compiling kelson-cli v0.1.0 (C:\\Users\\Victo\\Downloads\\KELSON_RF08_RF18_Updated_Source\\kelson_kf23_work\\tooling\\kelson-cli)\nwarning: `kelson-cli` (lib test) generated 1 warning (1 duplicate)\n    Finished `test` profile [unoptimized] target(s) in 3.07s\n     Running unittests src\\lib.rs (target/k\\debug\\deps\\kelson_cli-76f13b7332387c95.exe)\n     Running unittests src\\main.rs (target/k\\debug\\deps\\kelson-b81f350aae8eb205.exe)\n     Running tests\\cli_hardening_tests.rs (target/k\\debug\\deps\\cli_hardening_tests-002958af221db299.exe)\n     Running tests\\cli_tests.rs (target/k\\debug\\deps\\cli_tests-e355f0e81b84caa2.exe)\n     Running tests\\generated_app.rs (target/k\\debug\\deps\\generated_app-d8ed950fa3e9ff64.exe)\n   Doc-tests kelson_cli",
+      "targets": 6
+    },
+    "L-CONSUMER": {
+      "lane": "L-CONSUMER",
+      "status": "PASS",
+      "command": "cargo test --offline --manifest-path qualification\\external-consumer\\Cargo.toml --target-dir target\\qualification-consumer",
+      "exit_code": 0,
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "duration_s": 26.5,
+      "host": "x86_64-pc-windows-msvc",
+      "toolchain": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+      "commit": "4f97196",
+      "free_gb": 2.16,
+      "captured_at": "2026-12-10T04:33:47+05:30",
+      "note": "Out-of-tree consumer fixture (RFC \u00a761).",
+      "tail": "    |\n600 |     let Ok(format) = time::format_description::parse(\n    |                                                ^^^^^\n    |\n    = note: `#[warn(deprecated)]` on by default\n\nwarning: `keel-http` (lib) generated 1 warning\nwarning: variable does not need to be mutable\n   --> C:\\Users\\Victo\\Downloads\\KELSON_RF08_RF18_Updated_Source\\kelson_kf23_work\\platform\\keel-deployment\\src\\uninstall.rs:433:29\n    |\n433 |     async fn persist(&self, mut journal: UninstallJournal) -> Result<UninstallJournal, AppError> {\n    |                             ----^^^^^^^\n    |                             |\n    |                             help: remove this `mut`\n    |\n    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `keel-deployment` (lib) generated 1 warning (run `cargo fix --lib -p keel-deployment` to apply 1 suggestion)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.49s\n     Running unittests src\\lib.rs (target\\qualification-consumer\\debug\\deps\\keel_external_consumer-0867d2c350f72291.exe)\n     Running unittests src\\main.rs (target\\qualification-consumer\\debug\\deps\\keel_external_consumer-6c248f79c18b18ae.exe)\n     Running tests\\boot.rs (target\\qualification-consumer\\debug\\deps\\boot-b65af6f42c5e54ef.exe)\n     Running tests\\routes.rs (target\\qualification-consumer\\debug\\deps\\routes-2577023266c66712.exe)\n     Running tests\\testkit.rs (target\\qualification-consumer\\debug\\deps\\testkit-00e3f1701a890613.exe)\n   Doc-tests keel_external_consumer",
+      "targets": 6
+    },
+    "L-FACADE": {
+      "lane": "L-FACADE",
+      "status": "PASS",
+      "command": "cargo test -p keel --offline --target-dir target/k",
+      "exit_code": 0,
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "duration_s": 34.8,
+      "host": "x86_64-pc-windows-msvc",
+      "toolchain": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+      "commit": "4f97196",
+      "free_gb": 9.74,
+      "captured_at": "2026-12-10T03:22:17+05:30",
+      "note": "Facade re-export and builder tests.",
+      "tail": "\nwarning: `platform-services` (lib) generated 5 warnings (run `cargo fix --lib -p platform-services` to apply 2 suggestions)\nwarning: use of deprecated function `time::format_description::parse`: use `parse_borrowed` with the appropriate version for clarity\n   --> platform\\keel-http\\src\\ingress.rs:600:48\n    |\n600 |     let Ok(format) = time::format_description::parse(\n    |                                                ^^^^^\n    |\n    = note: `#[warn(deprecated)]` on by default\n\nwarning: `keel-http` (lib) generated 1 warning\nwarning: variable does not need to be mutable\n   --> platform\\keel-deployment\\src\\uninstall.rs:433:29\n    |\n433 |     async fn persist(&self, mut journal: UninstallJournal) -> Result<UninstallJournal, AppError> {\n    |                             ----^^^^^^^\n    |                             |\n    |                             help: remove this `mut`\n    |\n    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `keel-deployment` (lib) generated 1 warning (run `cargo fix --lib -p keel-deployment` to apply 1 suggestion)\n    Finished `test` profile [unoptimized] target(s) in 24.37s\n     Running unittests src\\lib.rs (target/k\\debug\\deps\\keel_framework-ab74cd71af7b15a6.exe)\n   Doc-tests keel_framework",
+      "targets": 2
+    },
+    "L-GEN": {
+      "lane": "L-GEN",
+      "status": "PASS",
+      "command": "cargo test -p kelson-cli --offline --target-dir target/k --test generated_app -- --ignored --nocapture",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "duration_s": 432.8,
+      "host": "x86_64-pc-windows-msvc",
+      "toolchain": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+      "commit": "4f97196",
+      "free_gb": 4.98,
+      "captured_at": "2026-12-10T05:45:53+05:30",
+      "note": "Generated application: build, serve, health check, shutdown (RFC \u00a717.4).",
+      "tail": "\nwarning: `keel-adapter-kit` (lib) generated 1 warning\nwarning: variable does not need to be mutable\n   --> platform\\keel-deployment\\src\\uninstall.rs:433:29\n    |\n433 |     async fn persist(&self, mut journal: UninstallJournal) -> Result<UninstallJournal, AppError> {\n    |                             ----^^^^^^^\n    |                             |\n    |                             help: remove this `mut`\n    |\n    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `keel-deployment` (lib) generated 1 warning (run `cargo fix --lib -p keel-deployment` to apply 1 suggestion)\nwarning: function `destination_summary` is never used\n   --> tooling\\kelson-cli\\src\\appname.rs:436:15\n    |\n436 | pub(crate) fn destination_summary(\n    |               ^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `kelson-cli` (lib) generated 1 warning\n   Compiling kelson-cli v0.1.0 (C:\\Users\\Victo\\Downloads\\KELSON_RF08_RF18_Updated_Source\\kelson_kf23_work\\tooling\\kelson-cli)\n    Finished `test` profile [unoptimized] target(s) in 14.03s\n     Running tests\\generated_app.rs (target/k\\debug\\deps\\generated_app-d8ed950fa3e9ff64.exe)",
+      "targets": 1
+    }
+  },
+  "capabilities": [
+    {
+      "id": "CLI-ABOUT",
+      "title": "kelson about",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-AGENT-LIST",
+      "title": "kelson agent:list",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-CHECK",
+      "title": "kelson check",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-CONFIG-SHOW",
+      "title": "kelson config:show",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-DATA-CATALOG",
+      "title": "kelson data:catalog",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-DATA-PRODUCTS",
+      "title": "kelson data:products",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-DEV",
+      "title": "kelson dev",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-DOCTOR",
+      "title": "kelson doctor",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-EDGE-LIST",
+      "title": "kelson edge:list",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-EVENT-REPLAY",
+      "title": "kelson event:replay",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-EXPLAIN",
+      "title": "kelson explain",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-EXTENSION-INSPECT",
+      "title": "kelson extension:inspect",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-EXTENSION-LIST",
+      "title": "kelson extension:list",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-EXTENSION-PERMISSIONS",
+      "title": "kelson extension:permissions",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-GENERATION-LIST",
+      "title": "kelson generation:list",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-INFRA-INVENTORY",
+      "title": "kelson infra:inventory",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-INFRA-PROVIDERS",
+      "title": "kelson infra:providers",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-LINEAGE-TRACE",
+      "title": "kelson lineage:trace",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-AGENT",
+      "title": "kelson make:agent",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-CONTRACT",
+      "title": "kelson make:contract",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-CONTROLLER",
+      "title": "kelson make:controller",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-EVENT",
+      "title": "kelson make:event",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-FORM",
+      "title": "kelson make:form",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-JOB",
+      "title": "kelson make:job",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-MCP",
+      "title": "kelson make:mcp",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-MIDDLEWARE",
+      "title": "kelson make:middleware",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-MIGRATION",
+      "title": "kelson make:migration",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-MODEL",
+      "title": "kelson make:model",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-MODULE",
+      "title": "kelson make:module",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-POLICY",
+      "title": "kelson make:policy",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-SEEDER",
+      "title": "kelson make:seeder",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-TEST",
+      "title": "kelson make:test",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MAKE-TOOL",
+      "title": "kelson make:tool",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MIGRATE-ROLLBACK",
+      "title": "kelson migrate:rollback",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MIGRATE-STATUS",
+      "title": "kelson migrate:status",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-NEW",
+      "title": "kelson new",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-PLACEMENT-EXPLAIN",
+      "title": "kelson placement:explain",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-QUERY-EXPLAIN",
+      "title": "kelson query:explain",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-QUEUE-WORK",
+      "title": "kelson queue:work",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-RELEASE-INSPECT",
+      "title": "kelson release:inspect",
+      "family": "cli",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-ROLLOUT-ROLLBACK",
+      "title": "kelson rollout:rollback",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-ROLLOUT-STATUS",
+      "title": "kelson rollout:status",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-ROUTE-LIST",
+      "title": "kelson route:list",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-SERVE",
+      "title": "kelson serve",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-TOOL-LIST",
+      "title": "kelson tool:list",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-WORKER-DRAIN",
+      "title": "kelson worker:drain",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-WORKFLOW-LIST",
+      "title": "kelson workflow:list",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [
+        "tooling/kelson-cli/src/catalog.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a79",
+      "reason": "",
+      "blocker": "",
+      "notes": "Status read from the CLI catalogue (`catalog.rs`), which a drift test guards."
+    },
+    {
+      "id": "CLI-MISSING-KELSON-BUILD",
+      "title": "kelson build (\u00a79.4)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a79.4",
+      "reason": "kelson build is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "CLI-MISSING-KELSON-BUILD-RELEASE",
+      "title": "kelson build --release (\u00a79.5)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a79.5",
+      "reason": "kelson build --release is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "CLI-MISSING-KELSON-TEST",
+      "title": "kelson test (\u00a79.4)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a79.4",
+      "reason": "kelson test is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "CLI-MISSING-KELSON-MIGRATE-RUN",
+      "title": "kelson migrate run (\u00a79.4)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a79.4",
+      "reason": "kelson migrate run is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "CLI-MISSING-KELSON-RELEASE-CHECK",
+      "title": "kelson release check (\u00a79.5)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a79.5",
+      "reason": "kelson release check is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "CLI-MISSING-KELSON-RELEASE-BUILD",
+      "title": "kelson release build (\u00a79.5)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a79.5",
+      "reason": "kelson release build is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "CLI-MISSING-KELSON-DEPLOY",
+      "title": "kelson deploy (\u00a79.5)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a79.5",
+      "reason": "kelson deploy is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "CLI-MISSING-KELSON-DOCTOR-PRODUCTION",
+      "title": "kelson doctor --production (\u00a79.5)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a79.5",
+      "reason": "kelson doctor --production is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "CLI-MISSING-KELSON-UPGRADE-CHECK-PLAN-APPLY-VERIFY",
+      "title": "kelson upgrade check|plan|apply|verify (\u00a733.2)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a733.2",
+      "reason": "kelson upgrade check|plan|apply|verify is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "CLI-MISSING-KELSON-VERSION",
+      "title": "kelson --version (\u00a79.1)",
+      "family": "cli",
+      "status": "NOT_IMPLEMENTED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "\u00a79.1",
+      "reason": "kelson --version is not dispatched by tooling/kelson-cli/src/main.rs.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "SDK-FACADE",
+      "title": "Public facade (`keel`) re-export surface",
+      "family": "sdk",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "framework/keel/src/lib.rs",
+        "framework/keel/Cargo.toml"
+      ],
+      "evidence": [
+        "conformance/evidence/sdk-fixture.json"
+      ],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "SDK/facade",
+      "rfc_ref": "RFC \u00a76, \u00a711",
+      "reason": "",
+      "blocker": "",
+      "notes": "61 root `pub use` blocks."
+    },
+    {
+      "id": "SDK-REGISTRY",
+      "title": "API registry with stability tiers",
+      "family": "sdk",
+      "status": "PARTIAL",
+      "implementation": [
+        "platform/keel-contracts/api-registry.toml"
+      ],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Framework architecture",
+      "rfc_ref": "RFC \u00a76",
+      "reason": "Registry carries 58 entries (13 stable); `cargo xtask surface` was not run in this session.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "APP-BOOT",
+      "title": "Application builder and boot path",
+      "family": "application",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "framework/keel/src/builder.rs",
+        "framework/keel/src/lib.rs",
+        "platform/keel-application-host/src/lib.rs"
+      ],
+      "evidence": [
+        "conformance/evidence/host-fixture.json"
+      ],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "SDK/facade",
+      "rfc_ref": "RFC \u00a711.1",
+      "reason": "",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "MOD-RESOLVER",
+      "title": "Module manifest discovery and dependency resolution",
+      "family": "application",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "platform/keel-registry/src/lib.rs",
+        "platform/keel-composition/src/resolver.rs"
+      ],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Application services",
+      "rfc_ref": "RFC \u00a712",
+      "reason": "",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "REL-MANIFEST",
+      "title": "Release/install manifest schemas",
+      "family": "release",
+      "status": "DESIGN_ONLY",
+      "implementation": [
+        "specs/release/install-manifest.schema.json",
+        "specs/release/release-manifest.schema.json",
+        "platform/keel-deployment/src/install.rs"
+      ],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Release engineering",
+      "rfc_ref": "RFC \u00a715.3, \u00a726",
+      "reason": "Schemas and validators exist; no release has ever been produced.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "REL-SIGNING",
+      "title": "Signed release artifacts and signature verification",
+      "family": "release",
+      "status": "BLOCKED",
+      "implementation": [
+        "platform/keel-integrity/src/signature.rs",
+        "install/verify-release-signature.py"
+      ],
+      "evidence": [
+        "conformance/evidence/release-evidence.json"
+      ],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Release engineering",
+      "rfc_ref": "RFC \u00a715.3, DX-028",
+      "reason": "",
+      "blocker": "No release signing key material exists in this tree, and no signing toolchain (`signtool`, `openssl`) is installed on this host.",
+      "notes": ""
+    },
+    {
+      "id": "REL-SBOM",
+      "title": "SBOM generation",
+      "family": "release",
+      "status": "DESIGN_ONLY",
+      "implementation": [
+        "xtask/src/sbom.rs",
+        "tools/generate-sbom.ps1"
+      ],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Release engineering",
+      "rfc_ref": "RFC \u00a715.3, DX-029",
+      "reason": "Generator exists; it has never produced an artifact in this tree.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "REL-PROVENANCE",
+      "title": "Build provenance",
+      "family": "release",
+      "status": "DESIGN_ONLY",
+      "implementation": [
+        "xtask/src/provenance.rs"
+      ],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Release engineering",
+      "rfc_ref": "RFC \u00a715.3, DX-030",
+      "reason": "",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "QUAL-EXTERNAL-CONSUMER",
+      "title": "Out-of-tree consumer fixture (public facade only)",
+      "family": "qualification",
+      "status": "VERIFIED",
+      "implementation": [
+        "qualification/external-consumer/Cargo.toml",
+        "qualification/external-consumer/tests/boot.rs",
+        "qualification/external-consumer/tests/routes.rs",
+        "qualification/external-consumer/tests/testkit.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CONSUMER"
+      ],
+      "tests": [],
+      "owner_domain": "QA/conformance",
+      "rfc_ref": "RFC \u00a761",
+      "reason": "",
+      "blocker": "",
+      "notes": "Passes from outside the workspace with only the two public doors. Wrote the clamp: no internal-crate imports (tools/dx001/check_consumer.py)."
+    },
+    {
+      "id": "QUAL-GENERATED-APP",
+      "title": "Generated application builds and serves",
+      "family": "qualification",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "tooling/kelson-cli/src/scaffold.rs",
+        "tooling/kelson-cli/tests/generated_app.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-GEN"
+      ],
+      "tests": [],
+      "owner_domain": "CLI/tooling",
+      "rfc_ref": "RFC \u00a717.4, DX-005..DX-009",
+      "reason": "",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "PLAT-WINDOWS",
+      "title": "Windows qualification",
+      "family": "platform",
+      "status": "PARTIAL",
+      "implementation": [
+        "tooling/kelson-cli/src/main.rs"
+      ],
+      "evidence": [],
+      "receipts": [
+        "L-CLI"
+      ],
+      "tests": [],
+      "owner_domain": "Platform engineering",
+      "rfc_ref": "RFC \u00a714.2, DX-001, DX-024",
+      "reason": "Builds and tests run on x86_64-pc-windows-msvc. No installer has been produced and no clean-machine installation test exists.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "PLAT-LINUX",
+      "title": "Linux qualification",
+      "family": "platform",
+      "status": "BLOCKED",
+      "implementation": [],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Platform engineering",
+      "rfc_ref": "RFC \u00a714.3, DX-002, DX-025",
+      "reason": "",
+      "blocker": "This host has no Linux execution environment: `wsl --list --quiet` returns no distributions and no Linux runner is available.",
+      "notes": ""
+    },
+    {
+      "id": "PLAT-DATABASE",
+      "title": "Certified database backends",
+      "family": "platform",
+      "status": "BLOCKED",
+      "implementation": [
+        "crates/adapters/src/database/postgres/mod.rs"
+      ],
+      "evidence": [
+        "conformance/evidence/persistence.json"
+      ],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Application services",
+      "rfc_ref": "RFC \u00a711.5, DX-011, DX-012",
+      "reason": "",
+      "blocker": "No PostgreSQL/MySQL server and no Docker on this host; backend certification cannot be executed here.",
+      "notes": ""
+    },
+    {
+      "id": "PLAT-TENANCY",
+      "title": "Adversarial tenant-isolation qualification",
+      "family": "platform",
+      "status": "BLOCKED",
+      "implementation": [
+        "platform/keel-tenancy/src/lib.rs"
+      ],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Security",
+      "rfc_ref": "RFC \u00a711.6, DX-015",
+      "reason": "",
+      "blocker": "Requires a live database with row-level security; no database is available in this environment.",
+      "notes": ""
+    },
+    {
+      "id": "GOV-ACCEPTANCE-MATRIX",
+      "title": "Acceptance gate register with resolvable evidence",
+      "family": "governance",
+      "status": "PARTIAL",
+      "implementation": [
+        "conformance/acceptance-matrix.csv",
+        "tools/dx001/gate_evidence.py"
+      ],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "QA/conformance",
+      "rfc_ref": "RFC \u00a736",
+      "reason": "69 gates, 48 marked PASSED. 21 are open. Enforced by tools/dx001/gate_evidence.py.",
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "GOV-PUBLIC-API-SPECS",
+      "title": "specs/public-api governance artifacts",
+      "family": "governance",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "implementation": [
+        "specs/public-api/"
+      ],
+      "evidence": [],
+      "receipts": [],
+      "tests": [],
+      "owner_domain": "Framework architecture",
+      "rfc_ref": "RFC \u00a76",
+      "reason": "",
+      "blocker": "",
+      "notes": ""
+    }
+  ],
+  "violations": []
+}

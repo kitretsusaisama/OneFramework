@@ -114,17 +114,42 @@ impl AssetManifest {
 /// Root-absolute URL for a `public/` path: `css/app.css` -> `/css/app.css`,
 /// `/css/app.css` stays rooted. Invalid or traversal-bearing paths fail closed
 /// to `/` rather than being silently rewritten to a different asset.
+///
+/// A `?query` suffix is preserved and percent-encoded, not discarded: it is how
+/// a template versions or parameterises one asset (`/logo.svg?v=2`,
+/// `logo.svg?x=1&y=2`), and Laravel's `asset()` — the helper this one is
+/// documented to pair with — passes it through the same way. Refusing it
+/// outright also made the failure silent and destructive: `logo.svg?x=1&y=2`
+/// came back as `/`, so an image quietly rendered with an empty URL instead of
+/// the caller being told the argument was malformed.
+///
+/// The fragment (`#`) and the path portion are still validated: a `#` is
+/// dropped rather than trusted (it never reaches the server, and a fragment in
+/// an asset URL is a template bug, not a routing feature), and the path before
+/// the `?` must pass the same traversal and delimiter checks as before. A path
+/// with a `?` but no path portion (`"?x=1"`) fails closed.
 pub fn asset_url(path: &str) -> String {
     let trimmed = path.strip_prefix('/').unwrap_or(path);
-    if validate_asset_path(trimmed).is_err() {
+    // Split the query off first: it has its own, looser encoding rules and must
+    // not be fed to the path validator (which refuses `?` by design).
+    let (path_part, query_part) = match trimmed.split_once('?') {
+        Some((path, query)) => (path, Some(query)),
+        None => (trimmed, None),
+    };
+    // A fragment is never sent to the server; refuse it rather than emit a URL
+    // that silently means something else.
+    if query_part.is_some_and(|query| query.contains('#')) || path_part.contains('#') {
         return "/".to_string();
     }
-    if trimmed.is_empty() {
+    if validate_asset_path(path_part).is_err() {
+        return "/".to_string();
+    }
+    if path_part.is_empty() {
         return "/".to_string();
     }
     let mut url = String::with_capacity(trimmed.len() + 1);
     url.push('/');
-    for (index, segment) in trimmed.split('/').enumerate() {
+    for (index, segment) in path_part.split('/').enumerate() {
         if index > 0 {
             url.push('/');
         }
@@ -134,6 +159,28 @@ pub fn asset_url(path: &str) -> String {
                     url.push(byte as char);
                 }
                 _ => url.push_str(&format!("%{byte:02X}")),
+            }
+        }
+    }
+    if let Some(query) = query_part {
+        if !query.is_empty() {
+            url.push('?');
+            // `=` and `&` are the query's structural bytes and stay literal;
+            // everything outside the unreserved set is percent-encoded so the
+            // value cannot inject a second directive or a new pair.
+            for byte in query.bytes() {
+                match byte {
+                    b'A'..=b'Z'
+                    | b'a'..=b'z'
+                    | b'0'..=b'9'
+                    | b'-'
+                    | b'.'
+                    | b'_'
+                    | b'~'
+                    | b'='
+                    | b'&' => url.push(byte as char),
+                    _ => url.push_str(&format!("%{byte:02X}")),
+                }
             }
         }
     }
@@ -233,9 +280,34 @@ mod tests {
         assert_eq!(asset_url("../../etc/passwd"), "/");
         assert_eq!(asset_url("/../secret"), "/");
         assert_eq!(asset_url("/a/./b/../c"), "/");
-        assert_eq!(asset_url("app.css?admin=true"), "/");
         assert_eq!(asset_url("assets%2fsecret.css"), "/");
         assert_eq!(asset_url("images/my logo.png"), "/images/my%20logo.png");
+        // A fragment never reaches the server: refuse rather than emit a URL
+        // that silently means something else.
+        assert_eq!(asset_url("app.css#frag"), "/");
+        assert_eq!(asset_url("app.css?v=1#frag"), "/");
+        // A `?` with no path portion has nothing to serve.
+        assert_eq!(asset_url("?x=1"), "/");
+        // The path half is still validated when a query is present: keeping the
+        // query must not smuggle a traversal past the check.
+        assert_eq!(asset_url("../secret?x=1"), "/");
+        assert_eq!(asset_url("a/../../b?x=1"), "/");
+    }
+
+    #[test]
+    fn a_query_string_is_preserved_not_discarded() {
+        // `@asset("logo.svg?x=1&y=2")` is how a template versions or
+        // parameterises one asset. It used to come back as `/`, so the image
+        // silently rendered with an empty URL; Laravel's `asset()` — the helper
+        // this one documents itself as pairing with — keeps the query.
+        assert_eq!(asset_url("logo.svg?x=1&y=2"), "/logo.svg?x=1&y=2");
+        assert_eq!(asset_url("app.css?v=2"), "/app.css?v=2");
+        assert_eq!(asset_url("/app.css?v=2"), "/app.css?v=2");
+        assert_eq!(asset_url("app.css?"), "/app.css");
+        // Structural bytes stay literal; everything else is encoded, so a value
+        // cannot inject a second directive or a fresh pair.
+        assert_eq!(asset_url("a.css?q=a b"), "/a.css?q=a%20b");
+        assert_eq!(asset_url("a.css?q=a<b"), "/a.css?q=a%3Cb");
     }
 
     #[test]

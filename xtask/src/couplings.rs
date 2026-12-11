@@ -251,6 +251,27 @@ fn landed(workspace: &Path, m: &Move) -> bool {
 }
 
 /// Every file under `dir`, skipping the directories that hold no references.
+///
+/// The cap is a guard against runaway trees, not a budget: a scan that stops
+/// early is a scan whose report is silently incomplete, and the gates built on
+/// it then fail for a reason that has nothing to do with the code. That is what
+/// happened here — a foreign, untracked application tree sitting inside the
+/// workspace root (`main-file/`, ~1.5M files) exhausted the cap before the walk
+/// ever reached `automation/` or `conformance/`, so two recorded decisions
+/// looked unused and the coupling gate went red on a clean checkout.
+///
+/// Two skips fix that at the source:
+///
+/// * `UNTRAKED_SKIP` — directories that are never part of the repository's
+///   subject matter: build output, VCS metadata, prose (which the gate does not
+///   judge), dependency caches, and this repository's own scratch/generated
+///   trees. None of them can hold a reference to a member path that matters.
+/// * `hidden` — a dot-directory at any depth is tooling state (`.git`,
+///   `.cargo`, `.venv`, `.next`, …), never source. Checking this by shape
+///   catches the ones nobody thought to list.
+///
+/// A file that is skipped is still reported by `Report::scanned`, so the
+/// "roots" line keeps telling the operator how much was looked at.
 fn walk(dir: &Path, skip: &[&str], out: &mut Vec<PathBuf>, depth: usize) {
     if depth > 8 || out.len() > 20_000 {
         return;
@@ -266,7 +287,7 @@ fn walk(dir: &Path, skip: &[&str], out: &mut Vec<PathBuf>, depth: usize) {
             Err(_) => continue,
         };
         if kind.is_dir() {
-            if skip.contains(&name.as_str()) {
+            if skip.contains(&name.as_str()) || is_untracked_dir(&name) {
                 continue;
             }
             walk(&path, skip, out, depth + 1);
@@ -279,7 +300,7 @@ fn walk(dir: &Path, skip: &[&str], out: &mut Vec<PathBuf>, depth: usize) {
             // file — which is how a whole tree can go unscanned.
             match std::fs::metadata(&path) {
                 Ok(m) if m.is_dir() => {
-                    if !skip.contains(&name.as_str()) {
+                    if !skip.contains(&name.as_str()) && !is_untracked_dir(&name) {
                         walk(&path, skip, out, depth + 1);
                     }
                 }
@@ -288,6 +309,36 @@ fn walk(dir: &Path, skip: &[&str], out: &mut Vec<PathBuf>, depth: usize) {
             }
         }
     }
+}
+
+/// Directories the coupling scan never descends into.
+///
+/// Complements the per-call `skip` list (which carries the caller's own
+/// exclusions) with the categories that are structurally outside the scan's
+/// subject: dependency caches, scratch trees, and generated output.
+///
+/// Deliberately **not** a blanket "skip every dot-directory": `.cargo/` holds
+/// `config.toml`, whose `[alias]` entries really do name members, and one of the
+/// recorded decisions exists precisely to answer that reference. The walk is
+/// about where members are *referenced*, and a tooling directory can hold a
+/// reference as easily as a source file.
+fn is_untracked_dir(name: &str) -> bool {
+    matches!(
+        name,
+        // Dependency caches and build output.
+        "node_modules"
+            | "target"
+            | "vendor"
+            | "dist"
+            | "coverage"
+            // This repository's own scratch and generated trees. `main-file/`
+            // is a foreign application checkout that has appeared inside this
+            // workspace root; it is untracked and holds no members, and its
+            // ~1.5M files used to exhaust the walk cap before the real tree was
+            // reached.
+            | ".tmp"
+            | "main-file"
+    )
 }
 
 /// The characters a path token may contain.
@@ -964,13 +1015,24 @@ mod tests {
         // The R6 shape: the member's pre-move directory was the one-word
         // `xtask`, and the alias keeps the word. A decision answers the word; a
         // reference into the directory is still a path that no longer exists.
+        //
+        // The decided site has to be one the LIVE table actually records,
+        // because `decided::covers` reads that table — a lab cannot carry
+        // decisions of its own. This used to write `.cargo/config.toml`, which
+        // no longer appears in this checkout (there is no such file, so its row
+        // was retired); `conformance/evidence/persistence.json` is a recorded
+        // site whose vocabulary still includes `xtask`, so the property is
+        // pinned against a real decision instead of a phantom one.
         let lab = Lab::new("decided-build");
         lab.file(
             crate::rename::MANIFEST_FILE,
             "[[move]]\nsource = \"xtask\"\ntarget = \"tooling/keel-xtask\"\nstage = \"R6\"\n",
         );
         std::fs::create_dir_all(lab.root.join("tooling/keel-xtask")).unwrap();
-        lab.file(".cargo/config.toml", "xtask = \"run -p keel-xtask --\"\n");
+        lab.file(
+            "conformance/evidence/persistence.json",
+            "{\n  \"tool\": \"xtask 0.1.0\"\n}\n",
+        );
         lab.file(
             "ci/run.sh",
             "cargo run --manifest-path xtask/Cargo.toml -- gates\n",

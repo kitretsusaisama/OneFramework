@@ -6,22 +6,22 @@
 
 use std::sync::Arc;
 
-use kelson::keel_context::ExecutionContext;
-use kelson::keel_execution::{
+use keel_framework::keel_context::ExecutionContext;
+use keel_framework::keel_execution::{
     BoxFuture, ExecutionPlan, ExecutionUnit, MutationRecord, OperationHandler, OutboxMessage,
 };
 // >>> kelson:compliance >>>
-use kelson::keel_execution::{AuditOutcome, AuditRecord};
+use keel_framework::keel_execution::{AuditOutcome, AuditRecord};
 // <<< kelson:compliance <<<
-use kelson::keel_foundation::{AppError, ExecutionProfileKind, OperationId, TenantId};
-use kelson::keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-use kelson::keel_models::{
+use keel_framework::keel_foundation::{AppError, ExecutionProfileKind, OperationId, TenantId};
+use keel_framework::keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+#[cfg(test)]
+use keel_framework::keel_models::InMemoryModelStore;
+use keel_framework::keel_models::{
     FieldDef, FieldType, ModelDef, ModelRuntime, ModelStore, ModelStoreRef, Record,
 };
-#[cfg(test)]
-use kelson::keel_models::InMemoryModelStore;
-use kelson::serde_json::{self, json};
-use kelson::uuid::Uuid;
+use keel_framework::serde_json::{self, json};
+use keel_framework::uuid::Uuid;
 
 pub const OP_CREATE: &str = "__PROJECT_NAME__.create";
 pub const OP_LIST: &str = "__PROJECT_NAME__.list";
@@ -718,16 +718,16 @@ impl OperationHandler for DeleteHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kelson::keel_context::{PrincipalContext, ScopeSnapshot, TenantContext};
-    use kelson::keel_execution::{Engine, InMemoryBackend, InMemoryIdempotency};
-    use kelson::keel_foundation::{
+    use keel_framework::keel_context::{PrincipalContext, ScopeSnapshot, TenantContext};
+    use keel_framework::keel_execution::{Engine, InMemoryBackend, InMemoryIdempotency};
+    use keel_framework::keel_foundation::{
         self, codes, AuthorizationRevision, FeatureRevision, ModuleRevision, PrincipalId,
     };
-    use kelson::keel_identity;
-    use kelson::keel_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
-    use kelson::keel_registry;
-    use kelson::time::OffsetDateTime;
-    use kelson::tokio;
+    use keel_framework::keel_identity;
+    use keel_framework::keel_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
+    use keel_framework::keel_registry;
+    use keel_framework::time::OffsetDateTime;
+    use keel_framework::tokio;
 
     fn fixture(capabilities: &[&str]) -> (Arc<Engine>, Arc<NotesStore>, PrincipalId, TenantId) {
         let principal = PrincipalId::new();
@@ -746,13 +746,10 @@ mod tests {
             },
         )
         .expect("the fixture edge grants");
-        let membership_active = keel_identity::store::MembershipStore::active_for(
-            &memberships,
-            principal,
-            tenant,
-        )
-        .expect("the store answers")
-        .is_some();
+        let membership_active =
+            keel_identity::store::MembershipStore::active_for(&memberships, principal, tenant)
+                .expect("the store answers")
+                .is_some();
         let policies = Arc::new(PolicyEngine::new());
         policies.install_snapshot(AccessSnapshot {
             principal_id: principal,
@@ -772,12 +769,7 @@ mod tests {
             Arc::new(InMemoryBackend::new()),
             Arc::new(InMemoryIdempotency::new()),
         ));
-        (
-            engine,
-            Arc::new(NotesStore::in_memory()),
-            principal,
-            tenant,
-        )
+        (engine, Arc::new(NotesStore::in_memory()), principal, tenant)
     }
 
     fn ctx(principal: PrincipalId, tenant: TenantId) -> Arc<ExecutionContext> {
@@ -935,7 +927,11 @@ mod tests {
         assert_eq!(graph.operations.len(), ALL_OPS.len());
         assert_eq!(graph.modules[0].routes.len(), ALL_OPS.len());
         let url = graph
-            .resolve_url("__PROJECT_NAME__", "notes.list", &std::collections::BTreeMap::new())
+            .resolve_url(
+                "__PROJECT_NAME__",
+                "notes.list",
+                &std::collections::BTreeMap::new(),
+            )
             .expect("named route resolves");
         assert_eq!(url, "/api/v1/__PROJECT_NAME__/notes");
     }
@@ -953,9 +949,7 @@ mod tests {
         fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
             r.insert(
                 "model.store",
-                Arc::new(ModelStoreRef(Arc::new(
-                    InMemoryModelStore::new(),
-                ))),
+                Arc::new(ModelStoreRef(Arc::new(InMemoryModelStore::new()))),
             )?;
             Ok(())
         }
@@ -963,7 +957,7 @@ mod tests {
 
     #[tokio::test]
     async fn provider_boots_with_the_model_store_port() {
-        let mut host = kelson::keel_lifecycle::ApplicationHost::new();
+        let mut host = keel_framework::keel_lifecycle::ApplicationHost::new();
         host.add_provider(Box::new(TestModelStoreProvider));
         host.add_provider(Box::new(ModuleProvider::new()));
         host.boot().await.expect("module boots");

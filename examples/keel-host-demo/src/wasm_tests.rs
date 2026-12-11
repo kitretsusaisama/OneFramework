@@ -11,14 +11,17 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use keel_context::{
-    ExecutionContext, PrincipalContext, ScopeNodeRef, ScopeSnapshot, TenantContext,
+    ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
+    ExecutionContext, InMemoryContextReplayGuard, PrincipalContext, ScopeNodeRef, ScopeSnapshot,
+    TenantContext,
 };
 use keel_execution::{
-    AuthorizationPort, AuthzDecision, AuthzRequest, Engine, InMemoryBackend, InMemoryIdempotency,
+    AuthorizationPort, AuthzDecision, AuthzRequest, Engine, IdempotencyKey, InMemoryBackend,
+    InMemoryIdempotency, OperationOutcome,
 };
 use keel_foundation::{
-    codes, AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId, ScopeNodeId,
-    SecurityPlane, TenantId,
+    codes, AppError, AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId,
+    ScopeNodeId, SecurityPlane, TenantId,
 };
 use keel_registry::{PackageIndex, WasmModuleEntry};
 use serde_json::{json, Value};
@@ -173,12 +176,75 @@ impl AuthorizationPort for DenyAll {
     }
 }
 
+/// The issuer/verifier pair every engine in this suite is pinned to.
+///
+/// `Engine::execute` is deliberately fail-closed (see
+/// `platform/keel-engine/src/engine.rs`), so a dispatch may only reach the real
+/// pipeline through a signed host context. That makes the signing key and the
+/// verification trust root one shared fixture, exactly as the host's
+/// `HostContextSecurity` pins one issuer to one verifier at boot: an engine
+/// built with a verifier that does not trust this issuer rejects the envelope
+/// with "untrusted context issuer key" before the handler ever runs.
+///
+/// The pattern is the one `platform/keel-engine/src/lib.rs`,
+/// `platform/keel-command/src/lib.rs` and `platform/keel-jobs/tests` already
+/// use: a fixed Ed25519 PKCS#8 seed, a single-key trust root derived from the
+/// issuer's own public key, and the process-local replay guard the dev/test
+/// path is qualified for.
+const TEST_ISSUER_ID: &str = "wasm-test-issuer";
+const TEST_KEY_ID: &str = "wasm-test-key";
+const TEST_AUDIENCE: &str = "keel-engine";
+const TEST_TTL_MS: i64 = 30_000;
+
+fn test_issuer() -> Arc<ContextIssuer> {
+    // RFC 8410 Ed25519 PKCS#8 header plus a fixed 32-byte test seed.
+    let mut pkcs8 = vec![
+        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04,
+        0x20,
+    ];
+    pkcs8.extend_from_slice(&[0x42; 32]);
+    Arc::new(
+        ContextIssuer::from_pkcs8_der(
+            TEST_ISSUER_ID,
+            TEST_KEY_ID,
+            TEST_AUDIENCE,
+            TEST_TTL_MS,
+            &pkcs8,
+        )
+        .expect("test signing key"),
+    )
+}
+
+fn test_attestor() -> (Arc<ContextIssuer>, Arc<ContextVerifier>) {
+    let issuer = test_issuer();
+    let trust = ContextTrustRoot {
+        schema_version: ContextTrustRoot::VERSION,
+        keys: vec![ContextTrustKey {
+            issuer_id: TEST_ISSUER_ID.into(),
+            key_id: TEST_KEY_ID.into(),
+            public_key_hex: issuer.public_key_hex(),
+            audiences: vec![TEST_AUDIENCE.into()],
+            max_ttl_ms: TEST_TTL_MS,
+            revoked: false,
+        }],
+    };
+    let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
+    let verifier = Arc::new(
+        ContextVerifier::new_local_for_development(trust, TEST_AUDIENCE, 1_000, replay)
+            .expect("test verifier"),
+    );
+    (issuer, verifier)
+}
+
 fn engine(authz: Arc<dyn AuthorizationPort>) -> Arc<Engine> {
-    Arc::new(Engine::new(
-        authz,
-        Arc::new(InMemoryBackend::new()),
-        Arc::new(InMemoryIdempotency::new()),
-    ))
+    Arc::new(
+        Engine::new(
+            authz,
+            Arc::new(InMemoryBackend::new()),
+            Arc::new(InMemoryIdempotency::new()),
+        )
+        .with_context_verifier(test_attestor().1),
+    )
 }
 
 /// Same engine over a caller-held backend, so tests can assert committed
@@ -187,11 +253,42 @@ fn engine_with(
     backend: Arc<keel_execution::InMemoryBackend>,
     authz: Arc<dyn AuthorizationPort>,
 ) -> Arc<Engine> {
-    Arc::new(Engine::new(
-        authz,
-        backend,
-        Arc::new(InMemoryIdempotency::new()),
-    ))
+    Arc::new(
+        Engine::new(authz, backend, Arc::new(InMemoryIdempotency::new()))
+            .with_context_verifier(test_attestor().1),
+    )
+}
+
+/// Sign a builder-origin context the way host ingress does, then dispatch it
+/// through the supporting attested path.
+///
+/// `CommandBus::dispatch`/`Engine::execute` are the disabled raw-context
+/// entry points and answer every call with AUTH_DENIED by design. A test that
+/// wants to observe the engine's real behaviour — authorization, deltas,
+/// fuel/deadline/memory/lifecycle refusals — has to arrive the way the host
+/// does: sign at ingress, verify against the boot-pinned trust root, then
+/// dispatch the verified capability. `examples/keel-host-demo/src/routes.rs`
+/// (`BootRuntime::dispatch`) is the production spelling of this same pair.
+///
+/// A fresh envelope is signed per call on purpose: verification reserves the
+/// one-time nonce, so replaying one envelope across two dispatches would be
+/// refused as a replay rather than testing what the caller means.
+async fn dispatch_attested(
+    bus: &keel_command::CommandBus,
+    ctx: Arc<ExecutionContext>,
+    operation: &OperationId,
+    input: Value,
+    key: Option<IdempotencyKey>,
+) -> Result<OperationOutcome, AppError> {
+    let signed = test_issuer()
+        .sign_context(ctx.as_ref())
+        .expect("host ingress signs the builder context");
+    let verified = bus
+        .verify_context(signed)
+        .await
+        .expect("the engine trusts the ingress issuer");
+    bus.dispatch_verified(&verified, operation, input, key)
+        .await
 }
 
 /// The loader's boot-refusal gates: absent index, happy path with plan
@@ -341,16 +438,14 @@ async fn wasm_operations_dispatch_through_the_bus() {
         bus.register(handler.clone()).expect("registers");
     }
 
-    let out = bus
-        .dispatch(ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
+    let out = dispatch_attested(&bus, ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
         .await
         .expect("echo dispatches");
     assert_eq!(out.result, json!({"echo": {"msg": "hi"}}));
 
     // The fib plugin parses the decimal digits out of the JSON input and
     // runs an iterated Fibonacci inside the fuel budget: F(10) = 55.
-    let out = bus
-        .dispatch(ctx(), &op("fib.fib"), json!({"n": 10}), None)
+    let out = dispatch_attested(&bus, ctx(), &op("fib.fib"), json!({"n": 10}), None)
         .await
         .expect("fib dispatches");
     assert_eq!(out.result, json!({"fib": 55}));
@@ -370,8 +465,7 @@ async fn wasm_dispatch_denies_before_the_guest_runs() {
         bus.register(handler.clone()).expect("registers");
     }
 
-    let err = bus
-        .dispatch(ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
+    let err = dispatch_attested(&bus, ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
         .await
         .expect_err("denied before dispatch");
     assert_eq!(err.code, codes::DENIED);
@@ -396,7 +490,7 @@ async fn guest_capability_checks_fail_closed_declared_and_scoped() {
         ctx: Arc<ExecutionContext>,
         input: Value,
     ) -> Value {
-        bus.dispatch(ctx, &op("capcheck.probe"), input, None)
+        dispatch_attested(bus, ctx, &op("capcheck.probe"), input, None)
             .await
             .expect("probe dispatches")
             .result
@@ -520,16 +614,16 @@ async fn wasm_write_imports_commit_deltas_through_the_unit() {
         bus.register(handler.clone()).expect("registers");
     }
 
-    let out = bus
-        .dispatch(
-            command_ctx(),
-            &op("mutate.write_all"),
-            json!("write_all"),
-            None,
-        )
-        .await
-        .expect("write dispatches")
-        .result;
+    let out = dispatch_attested(
+        &bus,
+        command_ctx(),
+        &op("mutate.write_all"),
+        json!("write_all"),
+        None,
+    )
+    .await
+    .expect("write dispatches")
+    .result;
     assert_eq!(out, json!({"write": 1, "audit": 1}));
 
     let stones = backend.stones();
@@ -553,15 +647,15 @@ async fn wasm_undeclared_write_and_audit_refuse() {
         bus.register(handler.clone()).expect("registers");
     }
 
-    let err = bus
-        .dispatch(
-            command_ctx(),
-            &op("mutate.write_all"),
-            json!("admin.wipe"),
-            None,
-        )
-        .await
-        .expect_err("refused writes emit no mutations");
+    let err = dispatch_attested(
+        &bus,
+        command_ctx(),
+        &op("mutate.write_all"),
+        json!("admin.wipe"),
+        None,
+    )
+    .await
+    .expect_err("refused writes emit no mutations");
     assert_eq!(err.code, codes::NO_EFFECT);
     assert!(backend.stones().is_empty(), "refused writes commit nothing");
 }
@@ -634,8 +728,7 @@ async fn wasm_fuel_exhaustion_serves_the_pinned_503_envelope() {
     for handler in handlers {
         bus.register(handler).expect("registers");
     }
-    let err = bus
-        .dispatch(ctx(), &op("spin.spin"), json!({}), None)
+    let err = dispatch_attested(&bus, ctx(), &op("spin.spin"), json!({}), None)
         .await
         .expect_err("fuel runs out");
     assert_eq!(err.code, codes::WASM_FUEL);
@@ -694,8 +787,7 @@ async fn wasm_memory_cap_refusal_serves_the_pinned_503_envelope() {
     for handler in handlers {
         bus.register(handler).expect("registers");
     }
-    let err = bus
-        .dispatch(ctx(), &op("hog.hog"), json!({}), None)
+    let err = dispatch_attested(&bus, ctx(), &op("hog.hog"), json!({}), None)
         .await
         .expect_err("the guest's 200 does not escape its sandbox");
     assert_eq!(err.code, codes::WASM_MEMORY);
@@ -880,8 +972,7 @@ async fn a_wall_clock_deadline_interrupts_a_spinning_guest_and_pins_503() {
     }
 
     let started = std::time::Instant::now();
-    let err = bus
-        .dispatch(ctx(), &op("spin.spin"), json!({}), None)
+    let err = dispatch_attested(&bus, ctx(), &op("spin.spin"), json!({}), None)
         .await
         .expect_err("the deadline interrupts the guest");
     let elapsed = started.elapsed();
@@ -951,8 +1042,9 @@ async fn a_slow_guest_dispatch_leaves_the_async_worker_free() {
         })
     };
 
-    let dispatch =
-        tokio::spawn(async move { bus.dispatch(ctx(), &op("spin.spin"), json!({}), None).await });
+    let dispatch = tokio::spawn(async move {
+        dispatch_attested(&bus, ctx(), &op("spin.spin"), json!({}), None).await
+    });
 
     // Sample while the guest is still inside its 250ms deadline.
     let sampled = Arc::new(AtomicUsize::new(0));
@@ -1012,8 +1104,7 @@ async fn wasm_lifecycle_refusal_serves_the_pinned_503_envelope() {
 
     // Now dispatch — the generation is drained, so the call is refused
     // with KSN_WASM_LIFECYCLE at 503.
-    let err = bus
-        .dispatch(ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
+    let err = dispatch_attested(&bus, ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
         .await
         .expect_err("drained generation refuses calls");
 
@@ -1080,10 +1171,31 @@ async fn a_generation_swap_returns_the_superseded_plugin_to_the_drain_path() {
     );
 }
 
+/// A saturated plugin refuses a call *before* a guest is instantiated: the
+/// second caller must not burn a sandbox slot, must not run guest code, and
+/// must see `WASM_SATURATED` rather than `WASM_DEADLINE`.
+///
+/// The holder's sidecar declares a 2 s wall-clock budget rather than the
+/// checked-in fixture's 250 ms. The property under test is "the probe is
+/// refused while the slot is genuinely occupied", and the assertion window is
+/// whatever is left of the holder's budget when the probe runs. At 250 ms a
+/// loaded runner can spend that between `in_flight` becoming non-zero and the
+/// probe dispatch, the holder then expires, and the probe sees a free slot and
+/// runs a guest — reporting `KSN_WASM_DEADLINE`, which this test previously
+/// mis-attributed to a real regression. 2 s is the same remedy `ext_003`
+/// already uses for the same fixture ("the checked-in fixture's 250 ms is too
+/// short to park eight threads at the barrier").
 #[tokio::test]
 async fn a_saturated_plugin_refuses_a_call_before_a_guest_is_instantiated() {
     let root = temp_root("budget-saturated");
-    write_index(&root, vec![fixture_entry_with("spin", "spin_timeout")]);
+    std::fs::write(
+        root.join("spin_long.module.toml"),
+        "[module]\nname = \"spin\"\nversion = \"0.1.0\"\napi = 1\n\n[capabilities.spin]\nprofile = \"READ\"\n\n[budget]\nexecution_timeout_ms = 2000\nmax_concurrency = 1\n",
+    )
+    .expect("long-holder sidecar writes");
+    let mut spin_entry = fixture_entry_with("spin", "spin_timeout");
+    spin_entry.manifest = "spin_long.module.toml".to_string();
+    write_index(&root, vec![spin_entry]);
 
     let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
         .expect("host builds");
@@ -1107,7 +1219,7 @@ async fn a_saturated_plugin_refuses_a_call_before_a_guest_is_instantiated() {
         bus.register(handler).expect("registers");
     }
 
-    // Occupy the plugin's single slot with a call that spins until its 250ms
+    // Occupy the plugin's single slot with a call that spins until its 2s
     // deadline releases it. Driven directly rather than through a second bus
     // because it is the same `WasmPlugin::call` the dispatch edge makes, and a
     // plain thread keeps it running while this thread drives its own Ã¢â‚¬â€ on the
@@ -1136,24 +1248,28 @@ async fn a_saturated_plugin_refuses_a_call_before_a_guest_is_instantiated() {
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
 
-    let started = std::time::Instant::now();
-    let err = bus
-        .dispatch(ctx(), &op("spin.spin"), json!({}), None)
+    let err = dispatch_attested(&bus, ctx(), &op("spin.spin"), json!({}), None)
         .await
         .expect_err("the only slot is occupied");
-    let refused_in = started.elapsed();
 
+    // Refusal, not queueing, and without running a guest. Both halves are
+    // load-independent STATE, so no clock is involved: `WasmError::Saturated`
+    // is returned by `WasmPlugin::call` before the store is opened, the module
+    // compiled or an instance created (a `fetch_add` plus the
+    // `max_concurrency` compare, keel-wasm/src/lib.rs:1618-1646), and a call
+    // that had reached guest code would have bumped the in-flight count (or
+    // reported KSN_WASM_DEADLINE after spinning out the holder's budget).
+    //
+    // An elapsed-time bound used to guard this and was removed: it measured
+    // scheduler latency rather than the property, and under parallel load it
+    // failed by running long, not by observing a guest. G-15 in
+    // hot_reload.rs states the rule this follows — assert the state the
+    // refusal leaves behind, never a wall-clock budget.
     assert_eq!(err.code, codes::WASM_SATURATED);
-    assert!(
-        plugin.in_flight() == 1,
+    assert_eq!(
+        plugin.in_flight(),
+        1,
         "the refused call did not consume a slot of its own"
-    );
-    // Refusal, not queueing, and without running a guest: had a second
-    // instance been created it would have spun to its own deadline, so the
-    // error would be KSN_WASM_DEADLINE and this would have taken ~250ms.
-    assert!(
-        refused_in < std::time::Duration::from_millis(100),
-        "the refusal ran a guest rather than refusing before instantiation: {refused_in:?}"
     );
 
     // The slot is released when the holder ends, so the cap sheds load
@@ -1330,9 +1446,24 @@ fn draining_a_never_committed_generation_is_refused() {
 #[test]
 fn drain_waits_for_in_flight_calls_and_reports_the_wait_it_could_not_finish() {
     let root = temp_root("lifecycle-drain-wait");
-    write_index(&root, vec![fixture_entry_with("spin", "spin_timeout")]);
+    // 2 s wall-clock budget, not the checked-in fixture's 250 ms. The property
+    // under test is "the drain observes a guest still inside the generation",
+    // and that window is whatever is left of the holder's budget when the 20 ms
+    // drain runs. At 250 ms a loaded runner can spend it between `in_flight`
+    // becoming non-zero and the drain call, the holder then expires, and the
+    // drain legitimately SUCCEEDS — so `expect_err` fails for a reason that has
+    // nothing to do with drain waiting. Same remedy the saturation and ext_003
+    // lanes already document for this fixture.
+    std::fs::write(
+        root.join("spin_long.module.toml"),
+        "[module]\nname = \"spin\"\nversion = \"0.1.0\"\napi = 1\n\n[capabilities.spin]\nprofile = \"READ\"\n\n[budget]\nexecution_timeout_ms = 2000\nmax_concurrency = 1\n",
+    )
+    .expect("long-holder sidecar writes");
+    let mut spin_entry = fixture_entry_with("spin", "spin_timeout");
+    spin_entry.manifest = "spin_long.module.toml".to_string();
+    write_index(&root, vec![spin_entry]);
     // Unbounded fuel, so what stops the spinning guest is unambiguously its
-    // 250ms wall-clock budget rather than instruction metering.
+    // wall-clock budget rather than instruction metering.
     let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
         .expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
@@ -1369,7 +1500,7 @@ fn drain_waits_for_in_flight_calls_and_reports_the_wait_it_could_not_finish() {
     }
     assert_eq!(plugin.in_flight(), 1, "the guest is inside the generation");
 
-    // 20ms against a guest spinning for its whole 250ms budget: drain cannot
+    // 20ms against a guest spinning for its whole 2s budget: drain cannot
     // finish, and must name the calls it is still waiting on rather than
     // reporting a completion it never saw.
     let err = plugin
@@ -2417,18 +2548,28 @@ async fn ext_004_activation_through_the_production_path_swaps_serves_and_drains(
     fresh
         .register(published)
         .expect("the published handler registers");
-    let out = fresh
-        .dispatch(ctx(), &op("echo.echo"), json!({"msg": "after"}), None)
-        .await
-        .expect("the new generation serves");
+    let out = dispatch_attested(
+        &fresh,
+        ctx(),
+        &op("echo.echo"),
+        json!({"msg": "after"}),
+        None,
+    )
+    .await
+    .expect("the new generation serves");
     assert_eq!(out.result, json!({"echo": {"msg": "after"}}));
 
     // The pinned incumbent is the mid-drain refusal the row names: 503 with
     // the pinned lifecycle code.
-    let err = pinned
-        .dispatch(ctx(), &op("echo.echo"), json!({"msg": "stale"}), None)
-        .await
-        .expect_err("the retired generation refuses");
+    let err = dispatch_attested(
+        &pinned,
+        ctx(),
+        &op("echo.echo"),
+        json!({"msg": "stale"}),
+        None,
+    )
+    .await
+    .expect_err("the retired generation refuses");
     assert_eq!(err.code, codes::WASM_LIFECYCLE);
     let (status, envelope) = state.error_envelope(&err);
     assert_eq!(status, axum::http::StatusCode::SERVICE_UNAVAILABLE);
@@ -2593,10 +2734,15 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
         .expect("the incumbent is still the published handler");
     let mut fresh = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
     fresh.register(serving).expect("the incumbent registers");
-    let out = fresh
-        .dispatch(ctx(), &op("echo.echo"), json!({"msg": "still"}), None)
-        .await
-        .expect("the incumbent still answers");
+    let out = dispatch_attested(
+        &fresh,
+        ctx(),
+        &op("echo.echo"),
+        json!({"msg": "still"}),
+        None,
+    )
+    .await
+    .expect("the incumbent still answers");
     assert_eq!(out.result, json!({"echo": {"msg": "still"}}));
 
     // (6) Missing module-host services: a deployment that never built the
@@ -2626,7 +2772,21 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
 #[tokio::test]
 async fn ext_004_swap_waits_for_an_in_flight_call_then_refuses_new_ones() {
     let dir = temp_root("ext004-inflight");
-    write_index(&dir, vec![fixture_entry_with("spin", "spin_timeout")]);
+    // 2 s wall-clock budget, not the checked-in fixture's 250 ms. `waited >=
+    // 100ms` below is a real property — the drain must actually wait for the
+    // in-flight call — but it can only be observed if the guest is still inside
+    // its budget when the drain starts. At 250 ms a loaded runner lets the
+    // holder expire first, the drain returns immediately, and `waited` is a few
+    // ms for a reason that has nothing to do with draining. Same remedy the
+    // saturation and ext_003 lanes already document for this fixture.
+    std::fs::write(
+        dir.join("spin_long.module.toml"),
+        "[module]\nname = \"spin\"\nversion = \"0.1.0\"\napi = 1\n\n[capabilities.spin]\nprofile = \"READ\"\n\n[budget]\nexecution_timeout_ms = 2000\nmax_concurrency = 1\n",
+    )
+    .expect("long-holder sidecar writes");
+    let mut spin_entry = fixture_entry_with("spin", "spin_timeout");
+    spin_entry.manifest = "spin_long.module.toml".to_string();
+    write_index(&dir, vec![spin_entry]);
     let (state, _, _) = crate::build_app_state(&dir, false, true);
     let services = activation_services();
     assert!(
@@ -2711,7 +2871,27 @@ async fn ext_004_swap_waits_for_an_in_flight_call_then_refuses_new_ones() {
 #[tokio::test]
 async fn ext_004_a_drain_ceiling_expiry_is_logged_not_a_failed_activation() {
     let dir = temp_root("ext004-ceiling");
-    write_index(&dir, vec![fixture_entry_with("spin", "spin_timeout")]);
+    // 2 s wall-clock budget, not the checked-in fixture's 250 ms: the straggler
+    // has to still be inside its call when the 50 ms drain ceiling expires AND
+    // when the assertions below run. At 250 ms a loaded runner lets the guest's
+    // own deadline fire first, the plugin moves Draining -> Drained, and the
+    // "latched, not reopened" assertion fails for a reason that has nothing to
+    // do with latching. Same remedy ext_003 already documents for this fixture.
+    //
+    // Measured headroom at 2 s (PROBE during the fix, since removed): the whole
+    // `activate_module` call — prepare + commit + publish + the 50 ms drain
+    // ceiling — took 125 ms, and `in_flight` was still 1 immediately after, so
+    // the straggler had ~1.87 s of its budget left when the assertions ran. 2 s
+    // is therefore ~15x the observed work rather than a guess; a runner would
+    // have to be an order of magnitude slower than this one to cross it.
+    std::fs::write(
+        dir.join("spin_long.module.toml"),
+        "[module]\nname = \"spin\"\nversion = \"0.1.0\"\napi = 1\n\n[capabilities.spin]\nprofile = \"READ\"\n\n[budget]\nexecution_timeout_ms = 2000\nmax_concurrency = 1\n",
+    )
+    .expect("long-holder sidecar writes");
+    let mut spin_entry = fixture_entry_with("spin", "spin_timeout");
+    spin_entry.manifest = "spin_long.module.toml".to_string();
+    write_index(&dir, vec![spin_entry]);
     let (mut state, _, _) = crate::build_app_state(&dir, false, true);
     state.wasm = Arc::new(
         crate::wasm_runtime::WasmRuntime::new(dir.clone())
@@ -2881,7 +3061,13 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
             }
             barrier.wait();
             let started = std::time::Instant::now();
-            let result = runtime.block_on(bus.dispatch(ctx(), &op("spin.spin"), json!({}), None));
+            let result = runtime.block_on(dispatch_attested(
+                &bus,
+                ctx(),
+                &op("spin.spin"),
+                json!({}),
+                None,
+            ));
             (result, started.elapsed())
         }));
     }
@@ -2897,8 +3083,7 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
         bystander_bus.register(handler).expect("registers");
     }
     let bystander_started = std::time::Instant::now();
-    let bystander = bystander_bus
-        .dispatch(ctx(), &op("echo.echo"), json!({}), None)
+    let bystander = dispatch_attested(&bystander_bus, ctx(), &op("echo.echo"), json!({}), None)
         .await
         .expect("the bystander module keeps serving under overload");
     let bystander_elapsed = bystander_started.elapsed();
@@ -2915,10 +3100,15 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
             codes::WASM_SATURATED,
             "a shed call is the pinned saturation code: {err}"
         );
-        assert!(
-            elapsed < std::time::Duration::from_millis(100),
-            "the refusal ran a guest rather than shedding before instantiation: {elapsed:?}"
-        );
+        // No elapsed bound here. "Shed before instantiation" is proven by the
+        // CODE plus the in-flight count below: `WasmError::Saturated` comes from
+        // `WasmPlugin::call` before store/compile/instance work
+        // (keel-wasm/src/lib.rs:1618-1646), and a tenant that had reached guest
+        // code would have bumped `in_flight` (asserted == 1 after the burst) or
+        // surfaced KSN_WASM_DEADLINE. A wall-clock window would instead measure
+        // how starved eight tenant threads plus the holder are on a loaded
+        // runner, which is why it flaked. G-15 (hot_reload.rs): assert state,
+        // never a budget. `slowest_refusal` is kept as a diagnostic only.
         if first_refusal.is_none() {
             first_refusal = Some(err);
         }
@@ -3038,10 +3228,15 @@ async fn ext_003_racing_activations_serialize_and_the_stale_stager_is_refused() 
         .expect("the winner's handler is the published aggregate");
     let mut fresh = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
     fresh.register(published).expect("registers");
-    let out = fresh
-        .dispatch(ctx(), &op("echo.echo"), json!({"msg": "race"}), None)
-        .await
-        .expect("the winning generation serves");
+    let out = dispatch_attested(
+        &fresh,
+        ctx(),
+        &op("echo.echo"),
+        json!({"msg": "race"}),
+        None,
+    )
+    .await
+    .expect("the winning generation serves");
     assert_eq!(out.result, json!({"echo": {"msg": "race"}}));
 }
 
@@ -3097,8 +3292,7 @@ async fn compiled_marker_module_loads_and_answers_with_its_build_marker() {
         bus.register(handler.clone()).expect("registers");
     }
 
-    let out = bus
-        .dispatch(ctx(), &op("marker.read"), json!({}), None)
+    let out = dispatch_attested(&bus, ctx(), &op("marker.read"), json!({}), None)
         .await
         .expect("the marker dispatches");
     let expected = option_env!("KELSON_MODULE_MARKER").unwrap_or("v1");

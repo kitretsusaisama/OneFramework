@@ -35,3 +35,11 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# A foreign application checkout (a Laravel tree with its own vendor/ and
+# node_modules/, ~0.9 GB and 148k files) that appeared inside this workspace
+# root. It is not part of the Rust framework, holds no workspace members, and
+# `xtask/src/couplings.rs` already skips it by name so its file count cannot
+# exhaust the walk cap. Ignored here for the same reason: one `git add -A`
+# from a repo rooted here must not stage a PHP application.
+/main-file/

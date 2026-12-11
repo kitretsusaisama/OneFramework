@@ -886,11 +886,19 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
     }
     // Supply-chain budget: the fused crate is where policy v2 D-62's cap on
     // external dependencies finally means something (one artifact, one count).
-    if merged_ext.len() > keel_analyzer::EXTERNAL_CAP {
+    //
+    // Read the cap from the reviewed policy file, not the compile-time literal:
+    // `keel_analyzer::EXTERNAL_CAP` is explicitly documented as the *fallback*
+    // for a workspace with no `deps-policy.toml`, and this workspace has one.
+    // Using the constant meant editing the policy had no effect on the gate —
+    // a control that reports the policy while enforcing a number baked into the
+    // binary.
+    let external_cap = keel_analyzer::fused_external_cap(&ws.root);
+    if merged_ext.len() > external_cap {
         return Err(format!(
             "fused package carries {} external dependencies, over the policy budget of {}",
             merged_ext.len(),
-            keel_analyzer::EXTERNAL_CAP
+            external_cap
         ));
     }
     // Vestigial gates are reported, not fatal (test-skip flags legitimately
@@ -1082,9 +1090,12 @@ fn render_manifest(
     // `kelson release --verify` and `kelson doctor --capabilities` read this
     // to refuse a host that cannot satisfy a feature *before* deploy.
     s.push_str("\n[package.metadata.kelson]\n");
+    // Read the budget from the reviewed policy, matching what `build_package`
+    // enforces. A manifest that advertises a different number than the gate
+    // applies makes the published metadata a guess.
     s.push_str(&format!(
         "external-budget = {}\n",
-        keel_analyzer::EXTERNAL_CAP
+        keel_analyzer::fused_external_cap(&ws.root)
     ));
     s.push_str(&format!("external-used = {}\n", ext.len()));
     let always: Vec<&String> = ext
