@@ -1,6 +1,6 @@
 # The reviewed sidecar for the Stage C marker module. `packages.toml` names
 # this file and the compiled artifact; at boot `WasmHost::prepare` reads the
-# guest's own `kelson_manifest()` and refuses the load (`WasmError::Drift`)
+# guest's own `eghil_manifest()` and refuses the load (`WasmError::Drift`)
 # unless the two normalize to the identical document. The guest constant in
 # `src/lib.rs` is the other half of that comparison -- edit one, edit both.
 #

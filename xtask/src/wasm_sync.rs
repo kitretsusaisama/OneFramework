@@ -9,7 +9,7 @@ use serde_json::json;
 
 const GUEST_PACKAGES: &[(&str, &str, &str)] = &[
     (
-        "keel-module-marker",
+        "eghil-module-marker",
         "eghil_module_marker.wasm",
         "tooling/eghil-module-marker/artifact/eghil_module_marker.wasm",
     ),

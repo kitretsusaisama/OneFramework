@@ -1,6 +1,6 @@
 # EXT-001 fixture: a guest that outgrows its linear-memory cap.
 #
-# Pairs with hog.wat, whose kelson_manifest() declares name "hog", version
+# Pairs with hog.wat, whose eghil_manifest() declares name "hog", version
 # "0.1.0" and the "hog" READ capability and nothing else — so those here must
 # match exactly, or the drift check refuses the load before the budget is ever
 # read. [budget] is the only section the guest does not echo back.

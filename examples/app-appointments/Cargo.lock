@@ -41,18 +41,18 @@ dependencies = [
 name = "app-appointments"
 version = "0.1.0"
 dependencies = [
- "keel-context",
- "keel-core",
- "keel-engine",
- "keel-entities",
- "keel-identity",
- "keel-lifecycle",
- "keel-notifications",
- "keel-policies",
- "keel-query",
- "keel-registry",
- "keel-repo-appointments",
- "keel-sdk",
+ "eghil-context",
+ "eghil-core",
+ "eghil-engine",
+ "eghil-entities",
+ "eghil-identity",
+ "eghil-lifecycle",
+ "eghil-notifications",
+ "eghil-policies",
+ "eghil-query",
+ "eghil-registry",
+ "eghil-repo-appointments",
+ "eghil-sdk",
  "serde",
  "serde_json",
  "time",
@@ -189,6 +189,253 @@ dependencies = [
 ]
 
 [[package]]
+name = "eghil-context"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "eghil-runtime-data-plane",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "toml",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-contract"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "eghil-entities",
+ "eghil-identity",
+ "eghil-tokens",
+ "serde",
+ "serde_json",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-contracts"
+version = "0.1.0"
+dependencies = [
+ "eghil-context",
+ "eghil-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "toml",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-core"
+version = "0.1.0"
+dependencies = [
+ "kernel",
+ "rand",
+ "serde",
+ "serde_json",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-engine"
+version = "0.1.0"
+dependencies = [
+ "eghil-context",
+ "eghil-contracts",
+ "eghil-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-entities"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "eghil-core",
+ "eghil-identity",
+ "eghil-query",
+ "serde",
+ "serde_json",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-identity"
+version = "0.1.0"
+dependencies = [
+ "argon2",
+ "eghil-core",
+ "rand",
+ "serde",
+ "serde_json",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-integrity"
+version = "0.1.0"
+dependencies = [
+ "aes-gcm",
+ "eghil-core",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "toml",
+ "uuid",
+ "zeroize",
+]
+
+[[package]]
+name = "eghil-lifecycle"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "eghil-notifications"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "eghil-storage",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-policies"
+version = "0.1.0"
+dependencies = [
+ "eghil-context",
+ "eghil-contracts",
+ "eghil-core",
+ "eghil-identity",
+ "serde",
+ "serde_json",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-query"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "serde",
+ "serde_json",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-registry"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "eghil-integrity",
+ "eghil-validation",
+ "serde",
+ "serde_json",
+ "sha2",
+ "toml",
+]
+
+[[package]]
+name = "eghil-repo-appointments"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "eghil-entities",
+ "eghil-lifecycle",
+ "eghil-notifications",
+ "eghil-query",
+ "eghil-tokens",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-runtime-data-plane"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "eghil-sdk"
+version = "0.1.0"
+dependencies = [
+ "eghil-context",
+ "eghil-contract",
+ "eghil-core",
+ "eghil-engine",
+ "eghil-entities",
+ "eghil-tokens",
+ "serde",
+ "serde_json",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-storage"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "serde",
+]
+
+[[package]]
+name = "eghil-tokens"
+version = "0.1.0"
+dependencies = [
+ "aes-gcm",
+ "eghil-core",
+ "eghil-identity",
+ "eghil-integrity",
+ "rand",
+ "serde",
+ "sha2",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "eghil-validation"
+version = "0.1.0"
+dependencies = [
+ "eghil-core",
+ "serde_json",
+ "time",
+ "uuid",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -316,253 +563,6 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "keel-context"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "keel-runtime-data-plane",
- "ring",
- "serde",
- "serde_json",
- "sha2",
- "time",
- "toml",
- "uuid",
-]
-
-[[package]]
-name = "keel-contract"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "keel-entities",
- "keel-identity",
- "keel-tokens",
- "serde",
- "serde_json",
- "time",
- "uuid",
-]
-
-[[package]]
-name = "keel-contracts"
-version = "0.1.0"
-dependencies = [
- "keel-context",
- "keel-core",
- "serde",
- "serde_json",
- "sha2",
- "time",
- "toml",
- "uuid",
-]
-
-[[package]]
-name = "keel-core"
-version = "0.1.0"
-dependencies = [
- "kernel",
- "rand",
- "serde",
- "serde_json",
- "time",
- "uuid",
-]
-
-[[package]]
-name = "keel-engine"
-version = "0.1.0"
-dependencies = [
- "keel-context",
- "keel-contracts",
- "keel-core",
- "serde",
- "serde_json",
- "sha2",
- "time",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "keel-entities"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "keel-core",
- "keel-identity",
- "keel-query",
- "serde",
- "serde_json",
- "time",
- "uuid",
-]
-
-[[package]]
-name = "keel-identity"
-version = "0.1.0"
-dependencies = [
- "argon2",
- "keel-core",
- "rand",
- "serde",
- "serde_json",
- "time",
- "uuid",
-]
-
-[[package]]
-name = "keel-integrity"
-version = "0.1.0"
-dependencies = [
- "aes-gcm",
- "keel-core",
- "ring",
- "serde",
- "serde_json",
- "sha2",
- "time",
- "toml",
- "uuid",
- "zeroize",
-]
-
-[[package]]
-name = "keel-lifecycle"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "keel-notifications"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "keel-storage",
- "serde",
- "serde_json",
- "sha2",
- "time",
- "uuid",
-]
-
-[[package]]
-name = "keel-policies"
-version = "0.1.0"
-dependencies = [
- "keel-context",
- "keel-contracts",
- "keel-core",
- "keel-identity",
- "serde",
- "serde_json",
- "time",
- "uuid",
-]
-
-[[package]]
-name = "keel-query"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "serde",
- "serde_json",
- "time",
- "uuid",
-]
-
-[[package]]
-name = "keel-registry"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "keel-integrity",
- "keel-validation",
- "serde",
- "serde_json",
- "sha2",
- "toml",
-]
-
-[[package]]
-name = "keel-repo-appointments"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "keel-entities",
- "keel-lifecycle",
- "keel-notifications",
- "keel-query",
- "keel-tokens",
- "serde",
- "serde_json",
- "uuid",
-]
-
-[[package]]
-name = "keel-runtime-data-plane"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "serde",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "keel-sdk"
-version = "0.1.0"
-dependencies = [
- "keel-context",
- "keel-contract",
- "keel-core",
- "keel-engine",
- "keel-entities",
- "keel-tokens",
- "serde",
- "serde_json",
- "time",
- "uuid",
-]
-
-[[package]]
-name = "keel-storage"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "serde",
-]
-
-[[package]]
-name = "keel-tokens"
-version = "0.1.0"
-dependencies = [
- "aes-gcm",
- "keel-core",
- "keel-identity",
- "keel-integrity",
- "rand",
- "serde",
- "sha2",
- "time",
- "uuid",
-]
-
-[[package]]
-name = "keel-validation"
-version = "0.1.0"
-dependencies = [
- "keel-core",
- "serde_json",
- "time",
- "uuid",
 ]
 
 [[package]]

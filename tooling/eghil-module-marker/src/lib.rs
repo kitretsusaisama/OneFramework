@@ -3,8 +3,8 @@
 //! Kelson already had everything *around* a module runtime. `WasmHost::prepare`
 //! compiles a guest, refuses manifest drift and hands back a staged plugin;
 //! `packages.toml` already declares where an artifact and its reviewed sidecar
-//! live; ADR 0019 §2 fixes the ABI v1 surface (`kelson_manifest`,
-//! `kelson_alloc`, `kelson_call`). What never existed was an artifact to load —
+//! live; ADR 0019 §2 fixes the ABI v1 surface (`eghil_manifest`,
+//! `eghil_alloc`, `eghil_call`). What never existed was an artifact to load —
 //! no `packages.toml` shipped one, so `load_wasm_plugins` returned `Ok(None)`
 //! on every boot and the whole path was dormant.
 //!
@@ -50,7 +50,7 @@ const MANIFEST_JSON: &str = r#"{"module":{"name":"marker","version":"0.1.0","mat
 
 /// Linear memory the host writes one call's operation and input into.
 ///
-/// `kelson_alloc` is called exactly once per dispatch (`dispatch_v1` copies
+/// `eghil_alloc` is called exactly once per dispatch (`dispatch_v1` copies
 /// `op ‖ input` through it), so at most one buffer from this arena is live at a
 /// time — the cursor may therefore wrap and reuse from the start without ever
 /// aliasing a region the host is still writing.
@@ -62,10 +62,10 @@ const ARENA_LEN: usize = 64 * 1024;
 /// pointer without tripping `static_mut_refs`.
 static ARENA: [u8; ARENA_LEN] = [0u8; ARENA_LEN];
 
-/// Cursor into [`ARENA`] for the next [`kelson_alloc`].
+/// Cursor into [`ARENA`] for the next [`eghil_alloc`].
 static mut ARENA_CURSOR: usize = 0;
 
-/// Where [`kelson_call`]'s result is published. The host reads it immediately
+/// Where [`eghil_call`]'s result is published. The host reads it immediately
 /// after the call returns, so one shared buffer serves every call and the
 /// guest never leaks a response.
 const RESPONSE_LEN: usize = 512;
@@ -93,7 +93,7 @@ fn respond(body: &str) -> i64 {
     }
     // SAFETY: `addr_of_mut!` forms the raw pointer without creating a
     // reference to the `static mut`, nothing else holds a pointer into this
-    // buffer, and the host cannot observe it until `kelson_call` returns.
+    // buffer, and the host cannot observe it until `eghil_call` returns.
     unsafe {
         let dst = core::ptr::addr_of_mut!(RESPONSE) as *mut u8;
         core::ptr::copy_nonoverlapping(bytes.as_ptr(), dst, bytes.len());
@@ -101,12 +101,12 @@ fn respond(body: &str) -> i64 {
     }
 }
 
-/// The manifest this guest ships, packed for `kelson_manifest`.
+/// The manifest this guest ships, packed for `eghil_manifest`.
 ///
 /// It lives in the data section, so the pointer stays valid for the life of the
 /// instance and nothing needs to allocate to answer.
 #[no_mangle]
-pub extern "C" fn kelson_manifest() -> i64 {
+pub extern "C" fn eghil_manifest() -> i64 {
     pack(MANIFEST_JSON.as_ptr() as usize, MANIFEST_JSON.len())
 }
 
@@ -117,7 +117,7 @@ pub extern "C" fn kelson_manifest() -> i64 {
 /// treats a non-positive result as out-of-memory and refuses the call, which is
 /// the fail-closed answer for an over-large input.
 #[no_mangle]
-pub extern "C" fn kelson_alloc(len: i32) -> i32 {
+pub extern "C" fn eghil_alloc(len: i32) -> i32 {
     let Ok(len) = usize::try_from(len) else {
         return 0;
     };
@@ -138,9 +138,9 @@ pub extern "C" fn kelson_alloc(len: i32) -> i32 {
     }
 }
 
-/// Read a region the host wrote through [`kelson_alloc`].
+/// Read a region the host wrote through [`eghil_alloc`].
 ///
-/// Empty when the pointer falls outside the arena: only `kelson_alloc` ever
+/// Empty when the pointer falls outside the arena: only `eghil_alloc` ever
 /// hands out addresses, so anything else is a host bug, and answering for
 /// memory we did not receive would hide it behind a wrong answer.
 fn read_input(ptr: i32, len: i32) -> &'static [u8] {
@@ -160,7 +160,7 @@ fn read_input(ptr: i32, len: i32) -> &'static [u8] {
     }
     // SAFETY: bounds-checked above to lie entirely inside the arena, which
     // outlives this call (the arena is a static of the running instance) and
-    // which the host finished writing before `kelson_call` began.
+    // which the host finished writing before `eghil_call` began.
     unsafe { core::slice::from_raw_parts(from as *const u8, to - from) }
 }
 
@@ -168,11 +168,11 @@ fn read_input(ptr: i32, len: i32) -> &'static [u8] {
 ///
 /// The module takes no payload of its own — it reports the build marker, the
 /// operation it was called for, and how many input bytes arrived, so the round
-/// trip through `kelson_alloc` is visible in the answer instead of assumed.
+/// trip through `eghil_alloc` is visible in the answer instead of assumed.
 /// Swapping `MARKER` and rebuilding is the change the runtime-change proof
 /// captures: different artifact bytes, different answer, untouched kernel.
 #[no_mangle]
-pub extern "C" fn kelson_call(op_ptr: i32, op_len: i32, in_ptr: i32, in_len: i32) -> i64 {
+pub extern "C" fn eghil_call(op_ptr: i32, op_len: i32, in_ptr: i32, in_len: i32) -> i64 {
     let Some(op) = core::str::from_utf8(read_input(op_ptr, op_len))
         .ok()
         .filter(|s| !s.is_empty())

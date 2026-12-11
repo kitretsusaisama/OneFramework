@@ -69,7 +69,7 @@ fn default_version() -> String {
 
 /// One indexed WASM plugin (Wave 9 B-30, docs/19): the compiled binary plus
 /// the reviewed sidecar manifest. The sidecar is the same shape as a
-/// `module.toml`, and at boot the guest's own `kelson_manifest()` JSON must
+/// `module.toml`, and at boot the guest's own `eghil_manifest()` JSON must
 /// normalize to the IDENTICAL document (drift refuses the load) — so the
 /// index entry and the reviewed TOML are the two halves of the trust
 /// story: what was reviewed is what runs. Paths resolve like package

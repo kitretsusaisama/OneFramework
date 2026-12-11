@@ -351,7 +351,7 @@ fn wasm_loader_gates_discovery_and_the_guest_abi() {
     assert!(err.contains("manifest parse failed"), "{err}");
 
     // Drift: the sidecar passes every discovery rule but disagrees with the
-    // guest's own kelson_manifest() (inputs declared only on the reviewed
+    // guest's own eghil_manifest() (inputs declared only on the reviewed
     // side) Ã¢â‚¬â€ boot refused with both documents in the message.
     let root = temp_root("drift");
     let sidecar = root.join("drift.toml");
@@ -936,7 +936,7 @@ fn a_budget_asking_for_more_sandbox_than_the_host_refuses_boot() {
 
 #[tokio::test]
 async fn a_wall_clock_deadline_interrupts_a_spinning_guest_and_pins_503() {
-    // `spin.wat`'s kelson_call loops forever. Against a host whose fuel cap
+    // `spin.wat`'s eghil_call loops forever. Against a host whose fuel cap
     // is effectively unbounded, fuel can no longer be what stops it Ã¢â‚¬â€ so the
     // interrupt is unambiguously the epoch deadline, not instruction
     // metering wearing a different hat.
@@ -3269,7 +3269,7 @@ fn marker_entry() -> WasmModuleEntry {
 /// The load alone proves two separate things. The guest links against the
 /// host's hand-rolled `wasi_snapshot_preview1` shim — an import the shim does
 /// not supply fails at `instantiate_pre`, before anything below runs — and the
-/// guest's `kelson_manifest()` JSON normalizes to the identical document as
+/// guest's `eghil_manifest()` JSON normalizes to the identical document as
 /// `module.toml`, since drift refuses the load rather than running one of the
 /// two.
 ///
@@ -3306,7 +3306,7 @@ async fn compiled_marker_module_loads_and_answers_with_its_build_marker() {
     assert_eq!(
         out.result["received"],
         json!(2),
-        "the empty object round-tripped through kelson_alloc: {}",
+        "the empty object round-tripped through eghil_alloc: {}",
         out.result
     );
 }
@@ -3429,7 +3429,7 @@ fn seam_arguments_of_a_positional_array_do_not_decode() {
 /// and hand back their handlers.
 ///
 /// Drift is the failure that only ever shows up here: a route added to
-/// `applications/*/module.toml` and not to the guest's `kelson_manifest()`
+/// `applications/*/module.toml` and not to the guest's `eghil_manifest()`
 /// (or the reverse) is invisible until someone boots. The wall clock below
 /// is what the integration harness would pay per `build_app_state` call if it
 /// re-prepared on every one, which is why that path caches instead.
@@ -3655,7 +3655,7 @@ const HOST_IMPORTS: &[HostImport] = &[
     },
 ];
 
-/// The document a guest's `kelson_manifest()` returns, built from the same
+/// The document a guest's `eghil_manifest()` returns, built from the same
 /// shapes the sidecars use (the drift check compares the two re-serialized
 /// documents, not the source text).
 fn guest_manifest(name: &str, capabilities: &str) -> String {
@@ -3669,7 +3669,7 @@ fn granting_sidecar(name: &str, capabilities: &str) -> eghil_registry::ModuleMan
     eghil_registry::ModuleManifest::from_toml(&raw).expect("sidecar parses")
 }
 
-/// A guest that imports exactly `imports` and answers `kelson_manifest()`
+/// A guest that imports exactly `imports` and answers `eghil_manifest()`
 /// with `manifest`. It exports the full ABI-v1 surface so the SCAN link (the
 /// full linker) instantiates it and reads the manifest — the refusal has to
 /// come from the grant, not from a missing export or a link signature.
@@ -3688,7 +3688,7 @@ fn guest_importing(manifest: &str, imports: &[&HostImport]) -> String {
     }
     let escaped = manifest.replace('\\', "\\\\").replace('"', "\\\"");
     wat.push_str(&format!(
-        "  (memory (export \"memory\") 1)\n  (data (i32.const 1024) \"{escaped}\\00\")\n  (func (export \"kelson_alloc\") (param i32) (result i32) (i32.const 2048))\n  (func (export \"kelson_manifest\") (result i64)\n    (i64.or (i64.shl (i64.extend_i32_u (i32.const 1024)) (i64.const 32))\n            (i64.extend_i32_u (i32.const {}))))\n  (func (export \"kelson_call\") (param i32 i32 i32 i32) (result i64) (i64.const 0)))\n",
+        "  (memory (export \"memory\") 1)\n  (data (i32.const 1024) \"{escaped}\\00\")\n  (func (export \"eghil_alloc\") (param i32) (result i32) (i32.const 2048))\n  (func (export \"eghil_manifest\") (result i64)\n    (i64.or (i64.shl (i64.extend_i32_u (i32.const 1024)) (i64.const 32))\n            (i64.extend_i32_u (i32.const {}))))\n  (func (export \"eghil_call\") (param i32 i32 i32 i32) (result i64) (i64.const 0)))\n",
         manifest.len()
     ));
     wat

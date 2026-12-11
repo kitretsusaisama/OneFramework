@@ -9,7 +9,7 @@
   (data (i32.const 1024)
     "{\"module\":{\"name\":\"spin\",\"version\":\"0.1.0\",\"api\":1},\"capabilities\":{\"spin\":{\"profile\":\"READ\"}}}\00")
 
-  (func $alloc (export "kelson_alloc") (param $n i32) (result i32)
+  (func $alloc (export "eghil_alloc") (param $n i32) (result i32)
     (local $p i32)
     (local.set $p (global.get $heap))
     (global.set $heap
@@ -21,7 +21,7 @@
         (return (i32.const 0))))
     (local.get $p))
 
-  (func (export "kelson_manifest") (result i64)
+  (func (export "eghil_manifest") (result i64)
     (local $p i32)
     (local.set $p (i32.const 1024))
     (block $done
@@ -33,7 +33,7 @@
       (i64.shl (i64.extend_i32_u (i32.const 1024)) (i64.const 32))
       (i64.extend_i32_u (i32.sub (local.get $p) (i32.const 1024)))))
 
-  (func (export "kelson_call")
+  (func (export "eghil_call")
         (param $op i32) (param $op_len i32) (param $in i32) (param $in_len i32)
         (result i64)
     (loop $spin (br $spin))

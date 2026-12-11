@@ -79,7 +79,7 @@ const ARENA_LEN: usize = 256 * 1024;
 const RETURN_LEN: usize = 256 * 1024;
 
 /// Response buffer for the dispatch's own answer, read once after
-/// `kelson_call` returns.
+/// `eghil_call` returns.
 const RESPONSE_LEN: usize = 64 * 1024;
 
 static ARENA: [u8; ARENA_LEN] = [0u8; ARENA_LEN];
@@ -129,8 +129,8 @@ pub fn response_alloc(len: i32) -> i32 {
 ///
 /// `cursor` must point at the arena's own cursor, and no other writer may
 /// touch it. That holds here by construction: one guest thread runs one call
-/// at a time inside its own instance, and `kelson_alloc` /
-/// `kelson_response_alloc` are each called by the host at most once per
+/// at a time inside its own instance, and `eghil_alloc` /
+/// `eghil_response_alloc` are each called by the host at most once per
 /// import.
 unsafe fn arena_alloc(bytes: &[u8], cursor: *mut usize, len: i32) -> i32 {
     let Ok(len) = usize::try_from(len) else {
@@ -197,7 +197,7 @@ fn respond(body: &str) -> i64 {
     }
     // SAFETY: `addr_of_mut!` forms the raw pointer without creating a
     // reference, nothing else holds a pointer into this buffer, and the host
-    // cannot observe it until `kelson_call` returns.
+    // cannot observe it until `eghil_call` returns.
     unsafe {
         let dst = core::ptr::addr_of_mut!(RESPONSE) as *mut u8;
         core::ptr::copy_nonoverlapping(bytes.as_ptr(), dst, bytes.len());
@@ -629,7 +629,7 @@ fn poll(
     }
 }
 
-/// Emit the module's `kelson_call` body: answer the dispatch and encode the
+/// Emit the module's `eghil_call` body: answer the dispatch and encode the
 /// result for the host.
 pub fn encode_call(
     handlers: &[Arc<dyn OperationHandler>],
@@ -662,7 +662,7 @@ pub fn encode_call(
     }
 }
 
-/// Packed pointer to the module's manifest, for `kelson_manifest`.
+/// Packed pointer to the module's manifest, for `eghil_manifest`.
 pub fn manifest_answer(manifest: &'static str) -> i64 {
     pack(manifest.as_ptr() as usize, manifest.len())
 }
@@ -687,26 +687,26 @@ macro_rules! guest_entry {
         /// The manifest this guest declares; `prepare` compares it against
         /// the reviewed sidecar and refuses drift.
         #[no_mangle]
-        pub extern "C" fn kelson_manifest() -> i64 {
+        pub extern "C" fn eghil_manifest() -> i64 {
             $crate::manifest_answer($manifest)
         }
 
         /// Hand the host `len` bytes of this instance's linear memory for one
         /// dispatch's `op ‖ input`.
         #[no_mangle]
-        pub extern "C" fn kelson_alloc(len: i32) -> i32 {
+        pub extern "C" fn eghil_alloc(len: i32) -> i32 {
             $crate::alloc(len)
         }
 
         /// Hand the host `len` bytes for one import's return value.
         #[no_mangle]
-        pub extern "C" fn kelson_response_alloc(len: i32) -> i32 {
+        pub extern "C" fn eghil_response_alloc(len: i32) -> i32 {
             $crate::response_alloc(len)
         }
 
         /// Dispatch one operation: the module's whole behaviour.
         #[no_mangle]
-        pub extern "C" fn kelson_call(
+        pub extern "C" fn eghil_call(
             op_ptr: i32,
             op_len: i32,
             in_ptr: i32,

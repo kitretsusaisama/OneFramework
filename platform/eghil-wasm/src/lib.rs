@@ -12,15 +12,15 @@
 //! at [`WasmHost::load`]; a missing or mistyped export refuses the load):
 //!
 //! * `memory` — the linear memory the host reads/writes through.
-//! * `kelson_manifest() -> i64` — returns the packed `(ptr << 32) | len` of a
+//! * `eghil_manifest() -> i64` — returns the packed `(ptr << 32) | len` of a
 //!   NUL-terminated JSON document shaped like `module.toml`
 //!   (`eghil_registry::ModuleManifest`). It is parsed with
 //!   `ModuleManifest::from_json` and must serialize IDENTICALLY to the
 //!   sidecar TOML the index shipped (a mismatch is [`WasmError::Drift`],
 //!   refusing boot) — the guest cannot smuggle capabilities past review.
-//! * `kelson_alloc(len: i32) -> i32` — host-driven scratch allocation; 0 on
+//! * `eghil_alloc(len: i32) -> i32` — host-driven scratch allocation; 0 on
 //!   out-of-memory (the host treats that as a call error, never a panic).
-//! * `kelson_call(op_ptr, op_len, in_ptr, in_len) -> i64` — dispatch one
+//! * `eghil_call(op_ptr, op_len, in_ptr, in_len) -> i64` — dispatch one
 //!   operation; input/output are UTF-8 JSON strings, returned packed the
 //!   same way as the manifest. Any guest-side failure is a trap: the host
 //!   maps it to an internal error, or to [`WasmError::Fuel`] when the
@@ -421,7 +421,7 @@ impl std::fmt::Display for PluginState {
 pub enum WasmError {
     /// Compile/link/ABI-surface failure (boot refusal).
     Load(String),
-    /// The guest's `kelson_manifest()` output is missing, malformed or not a
+    /// The guest's `eghil_manifest()` output is missing, malformed or not a
     /// valid `module.toml` shape (boot refusal).
     Manifest(String),
     /// The guest manifest and the reviewed sidecar TOML disagree (boot
@@ -451,7 +451,7 @@ pub enum WasmError {
     /// the call was refused BEFORE a guest was instantiated (mapped to
     /// `KSN_WASM_SATURATED`).
     Saturated { limit: u32 },
-    /// A runtime failure inside one `kelson_call`.
+    /// A runtime failure inside one `eghil_call`.
     Call(String),
     /// A staged-lifecycle transition was refused because the plugin is not in
     /// the state the operation requires: dispatching before **commit**,
@@ -508,7 +508,7 @@ fn unpack(packed: i64) -> (u32, u32) {
 /// The mirror of [`unpack`], needed now that the host is the side writing
 /// into guest memory — a seam import allocates a buffer *inside* the guest
 /// and fills it, so the answer travels in the same encoding a guest's own
-/// `kelson_manifest` return uses. Masked rather than assumed: both halves
+/// `eghil_manifest` return uses. Masked rather than assumed: both halves
 /// are 32-bit by construction, and shifting an unmasked `usize` would let a
 /// bogus pointer bleed into the length.
 fn pack(ptr: usize, len: usize) -> i64 {
@@ -689,8 +689,8 @@ impl Drop for EpochTicker {
 /// reinterpreted as the other.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GuestAbi {
-    /// ABI v1 — a core module exporting `kelson_manifest`, `kelson_alloc` and
-    /// `kelson_call`. The contract every module that ships today implements.
+    /// ABI v1 — a core module exporting `eghil_manifest`, `eghil_alloc` and
+    /// `eghil_call`. The contract every module that ships today implements.
     V1,
     /// ABI v2 — a Component Model component exporting the
     /// `kelson:plugin/dispatch` world (`wit/kelson-plugin.wit`).
@@ -730,7 +730,7 @@ impl GuestAbi {
 /// malformed image would mean competing with wasmtime's validator, so the
 /// caller hands those to `Module::new` and takes its `compile:` refusal as
 /// the authoritative one. The *exports* are likewise the load path's business
-/// — v1 needs `kelson_manifest`/`kelson_alloc`/`kelson_call`, v2 needs
+/// — v1 needs `eghil_manifest`/`eghil_alloc`/`eghil_call`, v2 needs
 /// `kelson:plugin/dispatch` — so this never has to guess what is inside.
 fn detect_abi(bytes: &[u8]) -> Option<GuestAbi> {
     const MAGIC: [u8; 4] = [0x00, b'a', b's', b'm'];
@@ -1119,7 +1119,7 @@ impl WasmHost {
         let json = {
             let none_declared = Arc::new(BTreeSet::new());
             // The manifest scan runs under the most restrictive profile:
-            // a guest that calls the write imports from kelson_manifest()
+            // a guest that calls the write imports from eghil_manifest()
             // records into buffers `load` never reads.
             let mut store = Self::new_store(
                 &self.engine,
@@ -1130,7 +1130,7 @@ impl WasmHost {
                 WasmCapabilityProfile::ReadOnly,
                 // No services for the manifest scan: this store exists to
                 // read one export's bytes, and a guest that reached for a
-                // model from `kelson_manifest()` would be refused rather
+                // model from `eghil_manifest()` would be refused rather
                 // than handed a store it was never reviewed to use.
                 ModuleHostServices::default(),
                 &budget,
@@ -1144,34 +1144,34 @@ impl WasmHost {
                         .instantiate(&mut store)
                         .map_err(|e| WasmError::Load(format!("instantiate: {e}")))?;
                     let manifest_fn = instance
-                        .get_typed_func::<(), i64>(&mut store, "kelson_manifest")
-                        .map_err(|e| WasmError::Load(format!("export kelson_manifest: {e}")))?;
+                        .get_typed_func::<(), i64>(&mut store, "eghil_manifest")
+                        .map_err(|e| WasmError::Load(format!("export eghil_manifest: {e}")))?;
                     instance
-                        .get_typed_func::<i32, i32>(&mut store, "kelson_alloc")
-                        .map_err(|e| WasmError::Load(format!("export kelson_alloc: {e}")))?;
+                        .get_typed_func::<i32, i32>(&mut store, "eghil_alloc")
+                        .map_err(|e| WasmError::Load(format!("export eghil_alloc: {e}")))?;
                     instance
-                        .get_typed_func::<(i32, i32, i32, i32), i64>(&mut store, "kelson_call")
-                        .map_err(|e| WasmError::Load(format!("export kelson_call: {e}")))?;
+                        .get_typed_func::<(i32, i32, i32, i32), i64>(&mut store, "eghil_call")
+                        .map_err(|e| WasmError::Load(format!("export eghil_call: {e}")))?;
 
                     let packed = manifest_fn
                         .call(&mut store, ())
-                        .map_err(|e| call_error("kelson_manifest", e))?;
+                        .map_err(|e| call_error("eghil_manifest", e))?;
                     let raw = read_result(
                         &mut store,
                         &instance,
                         packed,
-                        "kelson_manifest",
+                        "eghil_manifest",
                         budget.memory_bytes,
                     )?;
                     String::from_utf8(raw).map_err(|e| {
-                        WasmError::Manifest(format!("kelson_manifest is not UTF-8: {e}"))
+                        WasmError::Manifest(format!("eghil_manifest is not UTF-8: {e}"))
                     })?
                 }
                 // Symmetric with the arm above: `PluginPre::instantiate`
                 // type-checks the world's exports through `indices.load`, so a
                 // component missing `manifest` or `call` refuses at load. The
                 // world's `manifest()` is then the drift source, exactly as
-                // `kelson_manifest()` is for v1.
+                // `eghil_manifest()` is for v1.
                 #[cfg(feature = "component-model")]
                 Guest::V2(pre) => {
                     let plugin = pre
@@ -1406,7 +1406,7 @@ pub struct WasmPlugin {
 /// first call's deltas.
 #[derive(Debug, Clone)]
 pub struct CallOutput {
-    /// The guest's `kelson_call` return value, decoded as UTF-8 JSON text.
+    /// The guest's `eghil_call` return value, decoded as UTF-8 JSON text.
     pub body: String,
     /// Raw mutation deltas from `host.capability_write` (converted to
     /// [`MutationRecord`](eghil_execution::MutationRecord) by the handler).
@@ -1667,7 +1667,7 @@ impl WasmPlugin {
         let body = match &self.guest {
             Guest::V1(pre) => dispatch_v1(&mut store, pre, operation, input_json, budget),
             // A v2 component reaches the guest through the canonical ABI
-            // instead of through `kelson_alloc`: wasmtime lowers `op` and
+            // instead of through `eghil_alloc`: wasmtime lowers `op` and
             // `input` into guest memory itself, bounded by the store's
             // `SandboxLimits`, so the same memory cap holds without the host
             // performing the write.
@@ -1705,7 +1705,7 @@ impl WasmPlugin {
 }
 
 /// Run one ABI **v1** call: resolve the three exports, copy `op` and `input`
-/// through `kelson_alloc`, dispatch, then read the packed result back out.
+/// through `eghil_alloc`, dispatch, then read the packed result back out.
 ///
 /// Split out of [`WasmPlugin::call`] so that function reads as
 /// slot -> store -> dispatch -> drain, and so the v2 generation's dispatch
@@ -1724,11 +1724,11 @@ fn dispatch_v1(
         return Err(WasmError::Call("module does not export memory".to_string()));
     };
     let alloc = instance
-        .get_typed_func::<i32, i32>(&mut *store, "kelson_alloc")
-        .map_err(|e| WasmError::Call(format!("export kelson_alloc: {e}")))?;
-    let kelson_call = instance
-        .get_typed_func::<(i32, i32, i32, i32), i64>(&mut *store, "kelson_call")
-        .map_err(|e| WasmError::Call(format!("export kelson_call: {e}")))?;
+        .get_typed_func::<i32, i32>(&mut *store, "eghil_alloc")
+        .map_err(|e| WasmError::Call(format!("export eghil_alloc: {e}")))?;
+    let eghil_call = instance
+        .get_typed_func::<(i32, i32, i32, i32), i64>(&mut *store, "eghil_call")
+        .map_err(|e| WasmError::Call(format!("export eghil_call: {e}")))?;
 
     let op = operation.as_bytes();
     let input = input_json.as_bytes();
@@ -1744,10 +1744,10 @@ fn dispatch_v1(
     }
     let base = alloc
         .call(&mut *store, total as i32)
-        .map_err(|e| call_error("kelson_alloc", e))?;
+        .map_err(|e| call_error("eghil_alloc", e))?;
     if base <= 0 {
         return Err(WasmError::Call(
-            "kelson_alloc returned null (out of memory)".to_string(),
+            "eghil_alloc returned null (out of memory)".to_string(),
         ));
     }
     let base = base as usize;
@@ -1758,7 +1758,7 @@ fn dispatch_v1(
         .write(&mut *store, base + op.len(), input)
         .map_err(|e| WasmError::Call(format!("write input: {e}")))?;
 
-    let packed = kelson_call
+    let packed = eghil_call
         .call(
             &mut *store,
             (
@@ -1768,12 +1768,12 @@ fn dispatch_v1(
                 input.len() as i32,
             ),
         )
-        .map_err(|e| call_error("kelson_call", e))?;
+        .map_err(|e| call_error("eghil_call", e))?;
     let raw = read_result(
         &mut *store,
         &instance,
         packed,
-        "kelson_call",
+        "eghil_call",
         budget.memory_bytes,
     )?;
     String::from_utf8(raw).map_err(|e| WasmError::Call(format!("output is not UTF-8: {e}")))
@@ -1783,7 +1783,7 @@ fn dispatch_v1(
 /// the generated `kelson:plugin/dispatch` bindings.
 ///
 /// The guest's `op` and `input` strings are lowered into guest memory by the
-/// canonical ABI rather than copied by the host, so there is no `kelson_alloc`
+/// canonical ABI rather than copied by the host, so there is no `eghil_alloc`
 /// step; the memory cap still holds because it is applied as a `StoreLimit`.
 /// Everything else — the concurrency slot, the ready-state gate, the fuel and
 /// deadline, and the effects drain back in [`WasmPlugin::call`] — is shared

@@ -653,8 +653,8 @@ pub struct ModuleManifest {
     /// meaningfully declare, and a field that detection ignores must not be a
     /// field that can fail the drift check.
     ///
-    /// `Some(1)` = core module exporting `kelson_manifest`/`kelson_alloc`/
-    /// `kelson_call`; `Some(2)` = Component Model component exporting
+    /// `Some(1)` = core module exporting `eghil_manifest`/`eghil_alloc`/
+    /// `eghil_call`; `Some(2)` = Component Model component exporting
     /// `kelson:plugin/dispatch`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub abi: Option<u8>,
@@ -857,7 +857,7 @@ impl ModuleManifest {
         Ok(manifest)
     }
 
-    /// Parse a guest-supplied `kelson_manifest()` JSON document (Wave 9 B-30,
+    /// Parse a guest-supplied `eghil_manifest()` JSON document (Wave 9 B-30,
     /// docs/19). Normalization mirrors [`ModuleManifest::from_toml`]
     /// (resource expansion runs) so the drift comparison against the
     /// reviewed sidecar compares like with like. A malformed document is

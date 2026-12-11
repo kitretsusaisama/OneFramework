@@ -93,9 +93,9 @@ fn read_guest_str(
 /// Hand a seam answer back to the guest, returning the packed
 /// `(ptr << 32) | len` the SDK unpacks — or `0` for every failure.
 ///
-/// The guest allocates the buffer through its own `kelson_response_alloc`
+/// The guest allocates the buffer through its own `eghil_response_alloc`
 /// export, which is the only reason an import can answer with a string at
-/// all. ABI v1's `kelson_alloc` contract is *one buffer per dispatch*, and a
+/// all. ABI v1's `eghil_alloc` contract is *one buffer per dispatch*, and a
 /// host that reused it to deliver import results would be writing over the
 /// `op ‖ input` the dispatch is still reading — the marker's no-aliasing
 /// argument would quietly stop holding partway through a call. So the reply
@@ -113,7 +113,7 @@ fn reply(caller: &mut Caller<'_, CallState>, answer: &str) -> i64 {
         return 0;
     }
     let Some(func) = caller
-        .get_export("kelson_response_alloc")
+        .get_export("eghil_response_alloc")
         .and_then(Extern::into_func)
     else {
         return 0;

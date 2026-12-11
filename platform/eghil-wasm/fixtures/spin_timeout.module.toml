@@ -1,11 +1,11 @@
 # Wave M2 fixture: a sidecar that declares both remaining sandbox budgets.
 #
-# Pairs with spin.wat, whose kelson_manifest() declares name "spin" and the
+# Pairs with spin.wat, whose eghil_manifest() declares name "spin" and the
 # spin capability and nothing else — so those here must match exactly, or the
 # drift check would refuse the load before the budget was ever read. [budget]
 # is the only section the guest does not echo back.
 #
-# spin.wat's kelson_call() is an unconditional infinite loop, so the two
+# spin.wat's eghil_call() is an unconditional infinite loop, so the two
 # budgets are the only things that can stop it, and this file hands it both:
 #
 #   * execution_timeout_ms — the wall-clock bound. Used by the deadline test
