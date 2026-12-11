@@ -57,7 +57,7 @@ impl HostContextSecurity {
         let mut private_key_der = match secrets.fetch(&SecretRef::new("file", SIGNING_KEY_FILE)) {
             Ok(secret) => decode_hex(secret.expose().trim())?,
             Err(_error) if !production => {
-                match secrets.fetch(&SecretRef::new("env", "KEEL_CONTEXT_ATTESTATION_KEY_HEX")) {
+                match secrets.fetch(&SecretRef::new("env", "EGHIL_CONTEXT_ATTESTATION_KEY_HEX")) {
                     Ok(secret) => decode_hex(secret.expose().trim())?,
                     Err(_) => {
                         tracing::warn!(
@@ -69,7 +69,7 @@ impl HostContextSecurity {
             }
             Err(error) => {
                 return Err(format!(
-                    "Staging/Production require {SIGNING_KEY_FILE} in KEEL_SECRETS_DIR: {error}"
+                    "Staging/Production require {SIGNING_KEY_FILE} in EGHIL_SECRETS_DIR: {error}"
                 )
                 .into());
             }
@@ -103,7 +103,7 @@ impl HostContextSecurity {
                 .fetch(&SecretRef::new("file", REPLAY_DATABASE_FILE))
                 .map_err(|error| {
                     format!(
-                        "Staging/Production require {REPLAY_DATABASE_FILE} in KEEL_SECRETS_DIR: {error}"
+                        "Staging/Production require {REPLAY_DATABASE_FILE} in EGHIL_SECRETS_DIR: {error}"
                     )
                 })?;
             let url = replay_url.expose().trim();
@@ -283,12 +283,12 @@ fn decode_hex(value: &str) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
 fn require_private_secret_file(name: &str) -> Result<(), Box<dyn std::error::Error>> {
     use std::os::unix::fs::PermissionsExt;
 
-    let requested_root = std::env::var_os("KEEL_SECRETS_DIR")
-        .ok_or("Staging/Production require KEEL_SECRETS_DIR")?;
+    let requested_root = std::env::var_os("EGHIL_SECRETS_DIR")
+        .ok_or("Staging/Production require EGHIL_SECRETS_DIR")?;
     let root = std::fs::canonicalize(requested_root)?;
     let root_metadata = std::fs::metadata(&root)?;
     if root_metadata.permissions().mode() & 0o022 != 0 {
-        return Err("KEEL_SECRETS_DIR must not be group/world writable".into());
+        return Err("EGHIL_SECRETS_DIR must not be group/world writable".into());
     }
     let requested_file = root.join(name);
     let link_metadata = std::fs::symlink_metadata(&requested_file)?;
@@ -297,7 +297,7 @@ fn require_private_secret_file(name: &str) -> Result<(), Box<dyn std::error::Err
     }
     let canonical_file = std::fs::canonicalize(&requested_file)?;
     if !canonical_file.starts_with(&root) {
-        return Err(format!("secret {name} resolves outside KEEL_SECRETS_DIR").into());
+        return Err(format!("secret {name} resolves outside EGHIL_SECRETS_DIR").into());
     }
     let metadata = std::fs::metadata(canonical_file)?;
     if metadata.len() == 0 || metadata.len() > 4096 {

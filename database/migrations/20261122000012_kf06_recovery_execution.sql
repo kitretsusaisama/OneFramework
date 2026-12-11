@@ -38,11 +38,11 @@ CREATE INDEX ix_kf06_recovery_execution_worker
 
 ALTER TABLE platform_workflow_recovery_executions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_recovery_executions ON platform_workflow_recovery_executions
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 
-REVOKE ALL ON TABLE platform_workflow_recovery_executions FROM kelson_platform, kelson_tenant;
-GRANT SELECT, INSERT, UPDATE ON TABLE platform_workflow_recovery_executions TO kelson_platform, kelson_tenant;
+REVOKE ALL ON TABLE platform_workflow_recovery_executions FROM eghil_platform, eghil_tenant;
+GRANT SELECT, INSERT, UPDATE ON TABLE platform_workflow_recovery_executions TO eghil_platform, eghil_tenant;
 
 ALTER TABLE platform_workflow_recovery_audit
     DROP CONSTRAINT platform_workflow_recovery_audit_event_kind_check;
@@ -91,7 +91,7 @@ CREATE INDEX ix_kf06_recovery_attempt_expiry
     ON platform_workflow_recovery_execution_attempts(scope_kind,tenant_scope_id,status,lease_expires_at);
 ALTER TABLE platform_workflow_recovery_execution_attempts ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_recovery_execution_attempts ON platform_workflow_recovery_execution_attempts
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
-REVOKE ALL ON TABLE platform_workflow_recovery_execution_attempts FROM kelson_platform, kelson_tenant;
-GRANT SELECT, INSERT, UPDATE ON TABLE platform_workflow_recovery_execution_attempts TO kelson_platform, kelson_tenant;
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+REVOKE ALL ON TABLE platform_workflow_recovery_execution_attempts FROM eghil_platform, eghil_tenant;
+GRANT SELECT, INSERT, UPDATE ON TABLE platform_workflow_recovery_execution_attempts TO eghil_platform, eghil_tenant;

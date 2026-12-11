@@ -95,7 +95,7 @@ check("Production/staging authorization snapshots fail closed without per-princi
       and "if matches!(env, Environment::Dev | Environment::Test)" in boot
       and "Vec::new()" in boot[boot.find("production/staging capability snapshots are empty")-300:boot.find("let route_inventory")])
 check("Durable staging/production sessions require a stable >=256-bit session secret",
-      "KEEL_SESSION_SECRET is required when sessions are enabled in staging/production" in boot
+      "EGHIL_SESSION_SECRET is required when sessions are enabled in staging/production" in boot
       and "raw.as_bytes().len() < 32" in boot
       and "session_secret(&env, sessions_enabled)" in boot)
 check("Session-secret boot policy has environment-specific Rust tests",
@@ -320,7 +320,7 @@ check("Password-reset and verification requests remain enumeration-safe when quo
       credential_routes.count("let allowed = match credential_throttle_allowed") == 2
       and "if allowed {" in credential_routes)
 check("Production/Staging boot requires the shared Redis rate-limit backend",
-      "Staging/Prod requires KEEL_RATE_LIMIT_REDIS_URL or REDIS_URL" in boot
+      "Staging/Prod requires EGHIL_RATE_LIMIT_REDIS_URL or REDIS_URL" in boot
       and "adapters::RedisRateLimitStore::new(&url).await" in boot)
 check("Admission, named middleware and credential routes share the exact same store Arc",
       "let throttle_store = rate_limit_store.clone();" in boot

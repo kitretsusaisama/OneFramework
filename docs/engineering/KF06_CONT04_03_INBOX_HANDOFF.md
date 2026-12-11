@@ -78,7 +78,7 @@ The host exposes these lifecycle service keys:
 
 Application modules must register every workflow's exact immutable definition/step handler binding before production traffic is admitted. An empty registry leaves workflow jobs pending rather than repeatedly claiming them. Jobs that encounter a temporarily missing exact handler are deferred with the current KF03 `(job_id, claim_generation, owner)` fence.
 
-The PostgreSQL platform-scoped adapter must use a database role with the required platform access (including the repository's `kelson_platform` RLS policy behavior). MySQL has no native RLS; its platform worker credentials and explicit adapter scope must be protected as privileged infrastructure credentials. Do not run this host with tenant credentials and assume `WorkflowAccessScope::Platform` grants database privilege.
+The PostgreSQL platform-scoped adapter must use a database role with the required platform access (including the repository's `eghil_platform` RLS policy behavior). MySQL has no native RLS; its platform worker credentials and explicit adapter scope must be protected as privileged infrastructure credentials. Do not run this host with tenant credentials and assume `WorkflowAccessScope::Platform` grants database privilege.
 
 ## Qualification performed
 

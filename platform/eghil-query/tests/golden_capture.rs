@@ -13,7 +13,7 @@
 //!   cargo test -p keel-query --test golden_capture
 //!
 //! To re-record the fixture after an INTENDED change:
-//!   KELSON_REGEN_GOLDEN=1 cargo test -p keel-query --test golden_capture
+//!   EGHIL_REGEN_GOLDEN=1 cargo test -p keel-query --test golden_capture
 
 use eghil_query::{
     ConflictPolicy, Delete, Ident, Insert, Operator, Select, Truncate, Update, Value, POSTGRES,
@@ -422,14 +422,14 @@ fn the_postgres_rendering_matches_the_golden_catalogue() {
     let fixture =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden_postgres.txt");
 
-    if std::env::var("KELSON_REGEN_GOLDEN").is_ok() {
+    if std::env::var("EGHIL_REGEN_GOLDEN").is_ok() {
         std::fs::write(&fixture, &text).expect("the golden file is written");
         println!("re-recorded the golden catalogue: {} bytes", text.len());
         return;
     }
 
     let expected = std::fs::read_to_string(&fixture).unwrap_or_else(|e| {
-        panic!("the golden fixture is missing ({e}); re-record it with KELSON_REGEN_GOLDEN=1")
+        panic!("the golden fixture is missing ({e}); re-record it with EGHIL_REGEN_GOLDEN=1")
     });
     if expected != text {
         let exp_lines: Vec<&str> = expected.lines().collect();

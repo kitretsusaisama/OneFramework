@@ -156,13 +156,13 @@ FOR EACH ROW EXECUTE FUNCTION kf23_key_lifecycle_event_immutable();
 ALTER TABLE keel_runtime_hpke_key_lifecycle_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_hpke_key_lifecycle_events FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf23_key_lifecycle_verifier_insert ON keel_runtime_hpke_key_lifecycle_events
-  FOR INSERT WITH CHECK (current_user='kelson_trust_verifier');
+  FOR INSERT WITH CHECK (current_user='eghil_trust_verifier');
 CREATE POLICY kf23_key_lifecycle_verifier_read ON keel_runtime_hpke_key_lifecycle_events
-  FOR SELECT USING (current_user IN ('kelson_trust_verifier','kelson_platform'));
-GRANT SELECT,INSERT ON keel_runtime_hpke_key_lifecycle_events TO kelson_trust_verifier;
-GRANT SELECT ON keel_runtime_hpke_key_lifecycle_events TO kelson_platform;
+  FOR SELECT USING (current_user IN ('eghil_trust_verifier','eghil_platform'));
+GRANT SELECT,INSERT ON keel_runtime_hpke_key_lifecycle_events TO eghil_trust_verifier;
+GRANT SELECT ON keel_runtime_hpke_key_lifecycle_events TO eghil_platform;
 -- Trigger functions execute with invoker privileges in PostgreSQL, so the
 -- trust-verifier needs counter DML; the key-agent/platform do not.
-GRANT SELECT,INSERT,UPDATE ON keel_runtime_hpke_credential_epoch_counters TO kelson_trust_verifier;
-REVOKE ALL ON keel_runtime_hpke_credential_epoch_counters FROM PUBLIC,kelson_tenant,kelson_key_agent,kelson_platform;
-REVOKE ALL ON keel_runtime_hpke_key_lifecycle_events FROM PUBLIC,kelson_tenant,kelson_key_agent;
+GRANT SELECT,INSERT,UPDATE ON keel_runtime_hpke_credential_epoch_counters TO eghil_trust_verifier;
+REVOKE ALL ON keel_runtime_hpke_credential_epoch_counters FROM PUBLIC,eghil_tenant,eghil_key_agent,eghil_platform;
+REVOKE ALL ON keel_runtime_hpke_key_lifecycle_events FROM PUBLIC,eghil_tenant,eghil_key_agent;

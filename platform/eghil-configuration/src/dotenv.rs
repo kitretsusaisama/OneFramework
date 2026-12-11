@@ -161,7 +161,7 @@ mod tests {
     fn parses_common_shapes() {
         let raw = "\u{feff}NAME=kelson
 # comment
-export KEEL_FLAG=on
+export EGHIL_FLAG=on
 QUOTED=\"hello world\"
 SINGLE='keep #hash'
 INLINE=value # trailing
@@ -177,7 +177,7 @@ BAD LINE
                 .map(|(_, v)| v.clone())
         };
         assert_eq!(get("NAME").unwrap(), "kelson");
-        assert_eq!(get("KEEL_FLAG").unwrap(), "on");
+        assert_eq!(get("EGHIL_FLAG").unwrap(), "on");
         assert_eq!(get("QUOTED").unwrap(), "hello world");
         assert_eq!(get("SINGLE").unwrap(), "keep #hash");
         assert_eq!(get("INLINE").unwrap(), "value");
@@ -241,7 +241,7 @@ BAD LINE
         resolved.apply_layer(
             Layer::Dotenv,
             [
-                ("KEEL_APP_KEY".into(), "CANARY_RAW_KEY".into()),
+                ("EGHIL_APP_KEY".into(), "CANARY_RAW_KEY".into()),
                 (
                     "DATABASE_URL".into(),
                     "postgres://user:CANARY_DB_PW@localhost/db".into(),
@@ -252,7 +252,7 @@ BAD LINE
         let trace = resolved.redacted_trace().join("\n");
         assert!(!trace.contains("CANARY_RAW_KEY"));
         assert!(!trace.contains("CANARY_DB_PW"));
-        assert!(trace.contains("<redacted:KEEL_APP_KEY>"));
+        assert!(trace.contains("<redacted:EGHIL_APP_KEY>"));
         assert!(trace.contains("postgres://user:[REDACTED]@localhost/db"));
         assert!(trace.contains("APP_NAME=kelson [layer=dotenv]"));
     }

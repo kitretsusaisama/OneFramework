@@ -277,7 +277,7 @@ breaking_version = "1.0"
 [[api.adaptations]]
 id = "DEMO-ADAPT-0001"
 adr = "0021"
-file = "kelson.toml"
+file = "eghil.toml"
 find = "old_key = true"
 replace = "new_key = true"
 
@@ -340,7 +340,7 @@ breaking_version = "1.0"
 [[api.adaptations]]
 id = "DEMO-ADAPT-0001"
 adr = "0021"
-file = "kelson.toml"
+file = "eghil.toml"
 find = "old_key = true"
 replace = "new_key = true"
 dimension = "profile"
@@ -377,13 +377,13 @@ find = "x"
         assert!(err.contains("escapes the project root"), "{err}");
 
         let empty_find = escaping
-            .replace("../outside.toml", "kelson.toml")
+            .replace("../outside.toml", "eghil.toml")
             .replace("find = \"x\"", "find = \"\"");
         let err = parse_registry(&empty_find).unwrap_err();
         assert!(err.contains("empty `find`"), "{err}");
 
         let unknown_dimension = escaping
-            .replace("../outside.toml", "kelson.toml")
+            .replace("../outside.toml", "eghil.toml")
             .replace("find = \"x\"", "find = \"x\"\ndimension = \"everything\"");
         let err = parse_registry(&unknown_dimension).unwrap_err();
         assert!(err.contains("unknown contract dimension"), "{err}");

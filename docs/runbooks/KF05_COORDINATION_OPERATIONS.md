@@ -6,7 +6,7 @@
 
 - Treat `InMemoryDistributedLock`, `InMemoryLeaderElection`, `MemoryUniqueLock`, `MemoryScheduleLock`, and `SingleFlight` as process-local implementations.
 - A multi-node service must use a shared admission backend. Do not silently fall back to process-local locking.
-- The host-worker example supports `KEEL_CLUSTER_MODE=1` as a guard and fails startup while its cache lock backend is process-local. This is a safety stop, not a complete Redis production wiring.
+- The host-worker example supports `EGHIL_CLUSTER_MODE=1` as a guard and fails startup while its cache lock backend is process-local. This is a safety stop, not a complete Redis production wiring.
 - The Redis adapter currently reports `bounded_connection_pool=false` and `durable_resource_fencing=false`. Do not infer otherwise from the fact that it uses multiplexed connections and Lua.
 
 ## 2. Fencing authority rules
@@ -24,8 +24,8 @@
 
 ### PostgreSQL
 
-- Use the `kelson_tenant` role with `kelson.tenant_id` set transaction-locally for tenant scope. The fencing table RLS policy denies absent/mismatched tenant context.
-- Platform-scope fencing requires the dedicated `kelson_platform` role.
+- Use the `eghil_tenant` role with `kelson.tenant_id` set transaction-locally for tenant scope. The fencing table RLS policy denies absent/mismatched tenant context.
+- Platform-scope fencing requires the dedicated `eghil_platform` role.
 - Keep the authority row in the same authoritative database as resource-side checks.
 - Apply migration `20261121000005_kf05_fencing_lease_expiry`. It expires legacy counter-only rows at cutover; workers holding pre-upgrade tokens must reacquire.
 - Use database-clock expiry checks. Do not derive durable lease liveness from application-node clocks.

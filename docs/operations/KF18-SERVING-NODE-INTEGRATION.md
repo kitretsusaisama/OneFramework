@@ -38,7 +38,7 @@ MySQL migration pair:
 
 The single-file mirrors live under `database/migrations/` and `database/migrations-mysql/`.
 
-PostgreSQL adapters require `current_user = 'kelson_platform'`; the migration grants the platform role access to the node projection and lease projection, and read/insert access to immutable node events. `DELETE` is not granted on the lease table; release is an update that expires the lease. MySQL has append-only event triggers but no equivalent role-name check in the adapter; provision a dedicated least-privilege database principal and grant only the operations required by KF17/KF18.
+PostgreSQL adapters require `current_user = 'eghil_platform'`; the migration grants the platform role access to the node projection and lease projection, and read/insert access to immutable node events. `DELETE` is not granted on the lease table; release is an update that expires the lease. MySQL has append-only event triggers but no equivalent role-name check in the adapter; provision a dedicated least-privilege database principal and grant only the operations required by KF17/KF18.
 
 Do not run the application role as a table owner or superuser. PostgreSQL RLS is not a meaningful boundary for a superuser or `BYPASSRLS` role.
 

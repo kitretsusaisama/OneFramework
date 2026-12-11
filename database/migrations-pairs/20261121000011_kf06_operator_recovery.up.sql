@@ -81,21 +81,21 @@ CREATE TABLE platform_workflow_recovery_audit (
 
 ALTER TABLE platform_workflow_recovery_actions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_recovery_actions ON platform_workflow_recovery_actions
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 ALTER TABLE platform_workflow_recovery_approvals ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_recovery_approvals ON platform_workflow_recovery_approvals
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 ALTER TABLE platform_workflow_recovery_audit ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_recovery_audit ON platform_workflow_recovery_audit
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 
 -- Runtime roles can move the current action projection, but cannot alter or delete votes/audit.
-REVOKE ALL ON TABLE platform_workflow_recovery_actions, platform_workflow_recovery_approvals, platform_workflow_recovery_audit FROM kelson_platform, kelson_tenant;
-GRANT SELECT, INSERT, UPDATE ON TABLE platform_workflow_recovery_actions TO kelson_platform, kelson_tenant;
-GRANT SELECT, INSERT ON TABLE platform_workflow_recovery_approvals, platform_workflow_recovery_audit TO kelson_platform, kelson_tenant;
+REVOKE ALL ON TABLE platform_workflow_recovery_actions, platform_workflow_recovery_approvals, platform_workflow_recovery_audit FROM eghil_platform, eghil_tenant;
+GRANT SELECT, INSERT, UPDATE ON TABLE platform_workflow_recovery_actions TO eghil_platform, eghil_tenant;
+GRANT SELECT, INSERT ON TABLE platform_workflow_recovery_approvals, platform_workflow_recovery_audit TO eghil_platform, eghil_tenant;
 CREATE TRIGGER trg_kf06_recovery_approvals_append_only
     BEFORE UPDATE OR DELETE ON platform_workflow_recovery_approvals
     FOR EACH ROW EXECUTE FUNCTION kf06_reject_workflow_history_update();

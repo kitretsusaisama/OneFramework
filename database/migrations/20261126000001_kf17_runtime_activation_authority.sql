@@ -71,22 +71,22 @@ ALTER TABLE keel_runtime_activation_heads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_activation_heads FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf17_runtime_activation_heads_platform_only
     ON keel_runtime_activation_heads FOR ALL
-    USING (current_user = 'kelson_platform')
-    WITH CHECK (current_user = 'kelson_platform');
+    USING (current_user = 'eghil_platform')
+    WITH CHECK (current_user = 'eghil_platform');
 
 ALTER TABLE keel_runtime_activation_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_activation_events FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf17_runtime_activation_events_platform_only
     ON keel_runtime_activation_events FOR ALL
-    USING (current_user = 'kelson_platform')
-    WITH CHECK (current_user = 'kelson_platform');
+    USING (current_user = 'eghil_platform')
+    WITH CHECK (current_user = 'eghil_platform');
 
 REVOKE ALL ON keel_runtime_activation_heads FROM PUBLIC;
 REVOKE ALL ON keel_runtime_activation_events FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE ON keel_runtime_activation_heads TO kelson_platform;
-GRANT SELECT, INSERT ON keel_runtime_activation_events TO kelson_platform;
+GRANT SELECT, INSERT, UPDATE ON keel_runtime_activation_heads TO eghil_platform;
+GRANT SELECT, INSERT ON keel_runtime_activation_events TO eghil_platform;
 REVOKE ALL ON TABLE keel_coordination_fence_counters, keel_resource_fences FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE ON TABLE keel_coordination_fence_counters, keel_resource_fences TO kelson_platform;
+GRANT SELECT, INSERT, UPDATE ON TABLE keel_coordination_fence_counters, keel_resource_fences TO eghil_platform;
 
 CREATE OR REPLACE FUNCTION kf17_reject_runtime_activation_event_mutation() RETURNS trigger
 LANGUAGE plpgsql AS $$

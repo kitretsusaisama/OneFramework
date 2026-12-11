@@ -3,9 +3,9 @@ name: KF21 Native Evidence and Provenance Qualification
 on:
   pull_request:
     paths:
-      - 'platform/keel-contracts/**'
-      - 'platform/keel-runtime-control/**'
-      - 'platform/keel-integrity/**'
+      - 'platform/eghil-contracts/**'
+      - 'platform/eghil-runtime-control/**'
+      - 'platform/eghil-integrity/**'
       - 'crates/adapters/**'
       - 'database/migrations-pairs/**'
       - 'database/migrations/**'
@@ -18,9 +18,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'platform/keel-contracts/**'
-      - 'platform/keel-runtime-control/**'
-      - 'platform/keel-integrity/**'
+      - 'platform/eghil-contracts/**'
+      - 'platform/eghil-runtime-control/**'
+      - 'platform/eghil-integrity/**'
       - 'crates/adapters/**'
       - 'database/migrations-pairs/**'
       - 'database/migrations/**'
@@ -68,13 +68,13 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: keel
+          POSTGRES_DB: eghil
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d keel"
+          --health-cmd "pg_isready -U postgres -d eghil"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
@@ -82,7 +82,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: keel
+          MYSQL_DATABASE: eghil
         ports:
           - 3306:3306
         options: >-
@@ -107,7 +107,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h 127.0.0.1 -U postgres -d keel -v ON_ERROR_STOP=1 \
+          psql -h 127.0.0.1 -U postgres -d eghil -v ON_ERROR_STOP=1 \
             -v owner_password=owner_test_pw \
             -v platform_password=platform_test_pw \
             -v report_password=report_test_pw \
@@ -115,33 +115,33 @@ jobs:
             -v key_agent_password=key_agent_test_pw \
             -f database/roles.sql
       - name: Compile KF21 broker and KF20 trust feature
-        run: cargo check --locked -p keel-contracts -p keel-integrity -p keel-runtime-control --features keel-runtime-control/fleet-attestation-broker
+        run: cargo check --locked -p eghil-contracts -p eghil-integrity -p eghil-runtime-control --features eghil-runtime-control/fleet-attestation-broker
       - name: Contracts, KF20 trust-manager and KF21 broker tests
         run: |
-          cargo test --locked -p keel-contracts
-          cargo test --locked -p keel-runtime-control --features fleet-attestation-broker
+          cargo test --locked -p eghil-contracts
+          cargo test --locked -p eghil-runtime-control --features fleet-attestation-broker
       - name: Compile PostgreSQL and MySQL adapters and integration tests
         run: |
           cargo check --locked -p adapters --features kf23-key-agent-postgres --all-targets
           cargo check --locked -p adapters --features kf23-key-agent-mysql --all-targets
       - name: Clippy broker and PostgreSQL/MySQL adapters
         run: |
-          cargo clippy --locked -p keel-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings
+          cargo clippy --locked -p eghil-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings
           cargo clippy --locked -p adapters --features kf23-key-agent-postgres --all-targets -- -D warnings
           cargo clippy --locked -p adapters --features kf23-key-agent-mysql --all-targets -- -D warnings
 
       - name: Live PostgreSQL migrations and KF21 provenance round-trip/race tests
         env:
-          KF20_MIGRATIONS_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/keel
-          DATABASE_URL: postgres://kelson_platform:platform_test_pw@127.0.0.1:5432/keel
-          KF20_TRUST_DATABASE_URL: postgres://kelson_trust_verifier:verifier_test_pw@127.0.0.1:5432/keel
-          KF23_KEY_AGENT_POSTGRES_URL: postgres://kelson_key_agent:key_agent_test_pw@127.0.0.1:5432/keel
+          KF20_MIGRATIONS_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/eghil
+          DATABASE_URL: postgres://eghil_platform:platform_test_pw@127.0.0.1:5432/eghil
+          KF20_TRUST_DATABASE_URL: postgres://eghil_trust_verifier:verifier_test_pw@127.0.0.1:5432/eghil
+          KF23_KEY_AGENT_POSTGRES_URL: postgres://eghil_key_agent:key_agent_test_pw@127.0.0.1:5432/eghil
         run: cargo test --locked -p adapters --features kf23-key-agent-postgres --test kf20_fleet_trust_tests -- --ignored
       - name: Live MySQL migrations and KF21 provenance round-trip/race tests
         env:
-          KF20_MIGRATIONS_MYSQL_URL: mysql://root:root@127.0.0.1:3306/keel
-          MYSQL_URL: mysql://kelson_platform:kf20_test_platform_only@127.0.0.1:3306/keel
-          KF20_TRUST_MYSQL_URL: mysql://kelson_trust_verifier:kf20_test_verifier_only@127.0.0.1:3306/keel
-          KF23_KEY_AGENT_MYSQL_URL: mysql://kelson_key_agent:key_agent_test_pw@127.0.0.1:3306/keel
+          KF20_MIGRATIONS_MYSQL_URL: mysql://root:root@127.0.0.1:3306/eghil
+          MYSQL_URL: mysql://eghil_platform:kf20_test_platform_only@127.0.0.1:3306/eghil
+          KF20_TRUST_MYSQL_URL: mysql://eghil_trust_verifier:kf20_test_verifier_only@127.0.0.1:3306/eghil
+          KF23_KEY_AGENT_MYSQL_URL: mysql://eghil_key_agent:key_agent_test_pw@127.0.0.1:3306/eghil
           KF23_KEY_AGENT_MYSQL_PASSWORD: key_agent_test_pw
         run: cargo test --locked -p adapters --features kf23-key-agent-mysql --test kf20_fleet_trust_tests -- --ignored

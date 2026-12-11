@@ -73,8 +73,8 @@ def test_database_harness_observes_audit_without_expanding_key_agent_privileges(
     pg_migration = source("database/migrations/20261127000001_kf23_key_agent_durable_grants.sql")
     assert "GRANT INSERT ON `YOUR_DB`.keel_runtime_hpke_key_agent_audit" in mysql_provision
     assert "GRANT SELECT ON `YOUR_DB`.keel_runtime_hpke_key_agent_audit" not in mysql_provision
-    assert "GRANT INSERT ON keel_runtime_hpke_key_agent_audit TO kelson_key_agent" in pg_migration
-    assert "GRANT SELECT ON keel_runtime_hpke_key_agent_audit TO kelson_key_agent" not in pg_migration
+    assert "GRANT INSERT ON keel_runtime_hpke_key_agent_audit TO eghil_key_agent" in pg_migration
+    assert "GRANT SELECT ON keel_runtime_hpke_key_agent_audit TO eghil_key_agent" not in pg_migration
     assert "fetch_one(observer).await.unwrap()" in test
     assert "observer: &PgPool" in test and "observer: &MySqlPool" in test
 

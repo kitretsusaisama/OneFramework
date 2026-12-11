@@ -3,7 +3,7 @@
 **Document class:** Code-verified anchor register + plan correction record
 **Date:** 2026-12-02
 **Status:** VERIFIED (file:line checked against working tree at HEAD 7bf91e31)
-**Base:** `C:\Users\Victo\Downloads\KELSON_RF08_RF18_Updated_Source\kelson_kf23_work`
+**Base:** `C:\Users\Victo\Downloads\EGHIL_RF08_RF18_Updated_Source\kelson_kf23_work`
 **Harness:** [`MNC-GRADE-REFRACTOR-MASTER-PLAN.md`](MNC-GRADE-REFRACTOR-MASTER-PLAN.md)
 **Deep index:** [`DEEP-INDEX.md`](DEEP-INDEX.md)
 **Delta closure:** [`DELTA-CLOSURE-PLAN.md`](DELTA-CLOSURE-PLAN.md)
@@ -86,7 +86,7 @@ No source file was modified. Every anchor below was read from the working tree.
 | Tenancy service | `platform\keel-tenancy\src\lib.rs:260 TenantService`, `:272 authorize_execution`, `:302 authorize`, `:410 TenantScope` | `TenantScope` is a service container, not a transaction |
 | **No TenantTx** | absent | DB paths: `crates\adapters\src\database\postgres\mod.rs:424 TenantGuardedPool`, `:461 with_verified_tenant`, `:488 with_tenant` (DB-login binding check 507-520, `set_config` 530, GUC re-check 539, `DISCARD ALL` 554); `postgres\tx.rs:57 PgUnit`, `:89 PostgresBackend`, `:110 run`, `:168 set_config`, `:188-220` idempotency claim; `postgres\txport.rs:49 PgTxHandle` |
 | MySQL | `crates\adapters\src\database\mysql\tenant_pool.rs:301 pool_for_execution` | per-tenant DB, no GUC/RLS |
-| DB roles | `database\roles.sql:24 kelson_owner`, `:34 kelson_platform`, `:47 kelson_trust_verifier`, `:58 kelson_key_agent`, `:72 kelson_tenant`, `:82 kelson_report` | **names are `kelson_*`, not `keel_*`** |
+| DB roles | `database\roles.sql:24 kelson_owner`, `:34 eghil_platform`, `:47 eghil_trust_verifier`, `:58 eghil_key_agent`, `:72 eghil_tenant`, `:82 kelson_report` | **names are `kelson_*`, not `keel_*`** |
 | Tenant function | `database\migrations\20260819000001_foundation.sql:181` `current_setting('kelson.tenant_id', true)::uuid`; session binding `20261122000005_kf10_tenant_authority_isolation.sql:50 kelson_session_tenant()` | **`kelson_current_tenant` concept, not `keel.current_tenant()`** |
 | RLS | `database\rls\01_tenanted_direct.sql`, `02_tenanted_membership.sql`, `03_platform_only.sql`; deny-unset `20261024000002_rls_deny_unset_tenant.sql`; gate `xtask\src\db_gates.rs:29,914` | — |
 

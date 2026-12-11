@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: keel
       POSTGRES_PASSWORD: keel_dev_only
-      POSTGRES_DB: keel
+      POSTGRES_DB: eghil
     ports: ["5432:5432"]
     volumes: [keel_pg:/var/lib/postgresql/data]
     healthcheck:
@@ -20,7 +20,7 @@ services:
     environment:
       MYSQL_USER: keel
       MYSQL_PASSWORD: keel_dev_only
-      MYSQL_DATABASE: keel
+      MYSQL_DATABASE: eghil
       MYSQL_ROOT_PASSWORD: keel_dev_only
     ports: ["3306:3306"]
     volumes: [keel_mysql:/var/lib/mysql]

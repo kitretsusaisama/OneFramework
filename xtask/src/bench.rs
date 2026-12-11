@@ -734,8 +734,8 @@ fn boot_demo(
     let started = Instant::now();
     let mut child = Command::new(exe)
         .current_dir(root)
-        .env("KEEL_CONFIG", config)
-        .env("KEEL_LISTEN", addr)
+        .env("EGHIL_CONFIG", config)
+        .env("EGHIL_LISTEN", addr)
         .env("RUST_LOG", "warn")
         .stdout(Stdio::from(log))
         .stderr(Stdio::from(log_err))
@@ -757,7 +757,7 @@ fn boot_demo(
                     child,
                     first,
                     format!(
-                        "config/dev.toml + KEEL_LISTEN={addr}; log {}",
+                        "config/dev.toml + EGHIL_LISTEN={addr}; log {}",
                         log_path.display()
                     ),
                 ));

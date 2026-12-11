@@ -38,7 +38,7 @@ The issuer's public key is used to construct the process trust root. The trust r
 
 ### Staging/Production secret files
 
-Set `KEEL_SECRETS_DIR` to a private mounted directory containing:
+Set `EGHIL_SECRETS_DIR` to a private mounted directory containing:
 
 | File | Content | Requirement |
 |---|---|---|
@@ -49,7 +49,7 @@ The host validates both paths before opening secret material. Files must be regu
 
 The replay URL must use `postgres://` or `postgresql://` and contain exactly one lowercase `sslmode=verify-full` query parameter. `require`, `prefer`, duplicate `sslmode` values, uppercase parameter aliases and URLs without TLS verification are refused.
 
-The replay URL must authenticate directly as `kelson_platform`. The startup probe requires both `session_user` and `current_user` to equal `kelson_platform`, and requires `pg_is_in_recovery() = false`. A URL that connects as another role and performs `SET ROLE kelson_platform`, or that points to a read-only standby, is refused.
+The replay URL must authenticate directly as `eghil_platform`. The startup probe requires both `session_user` and `current_user` to equal `eghil_platform`, and requires `pg_is_in_recovery() = false`. A URL that connects as another role and performs `SET ROLE eghil_platform`, or that points to a read-only standby, is refused.
 
 The replay adapter uses a separate PostgreSQL pool from the host's ordinary application pool. Its table is platform-only, FORCE RLS is enabled, and the role must not be superuser or have `BYPASSRLS`. Do not reuse tenant credentials or the general application pool for this table. A host-owned supervisor starts the cleanup worker; the worker waits 30 seconds before its first tick and then prunes expired rows in batches of 10,000, capped at 100,000 rows per pass. Missed ticks are skipped. Worker panic/exit is observed by a `JoinSet` supervisor and restarted with exponential backoff capped at 30 seconds. Aborting the supervisor drops its `JoinSet` and aborts the child; the host aborts and joins the supervisor during shutdown. Database errors are logged and retried on the next tick without making nonce verification depend on cleanup.
 
@@ -121,7 +121,7 @@ A separate increment must compose the worker secret, authenticated broker, tenan
 3. Effect fencing: membership/principal rechecks are not transactionally coupled with every protected side effect. KF05 fencing is required.
 4. Edge-plane endpoint authority: session/credential revocation and edge-specific authority remain owned by route middleware and broader KF09 controls.
 5. Resource coverage: tenant upload/download and graph multipart remain 501; additional model, cache, outbox, event, idempotency, search, audit, analytics and read-replica consumers still require tenant-bound integration.
-6. Operational PostgreSQL: Staging/Production need the migrated primary replay table, dedicated `kelson_platform` credential, protected secrets and verified TLS.
+6. Operational PostgreSQL: Staging/Production need the migrated primary replay table, dedicated `eghil_platform` credential, protected secrets and verified TLS.
 7. Native qualification: Cargo/Rust, psql and mysql clients were unavailable. No live database test or Rust test result is claimed.
 8. Workspace architecture: missing `crates/build` and KF00/KF01 blockers remain; architecture review warnings are not cleared by this increment.
 

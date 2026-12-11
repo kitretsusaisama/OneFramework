@@ -235,7 +235,7 @@ mod contract {
     }
 
     fn dev_journal_root(process_instance: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("kelson-dev-runtime-{process_instance}"));
+        let dir = std::env::temp_dir().join(format!("eghil-dev-runtime-{process_instance}"));
         std::fs::remove_dir_all(&dir).ok();
         dir
     }
@@ -891,7 +891,7 @@ fn spawn_host(root: &Path, config: &Path) -> anyhow::Result<std::process::Child>
     std::process::Command::new("cargo")
         .args(crate::demo_run_args())
         .current_dir(root)
-        .env("KEEL_CONFIG", config)
+        .env("EGHIL_CONFIG", config)
         .spawn()
         .map_err(|e| anyhow::anyhow!("cannot spawn kelson-demo: {e}"))
 }
@@ -902,7 +902,7 @@ mod tests {
     use std::path::PathBuf;
 
     fn fixture_root(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("kelson-dev-{tag}-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-dev-{tag}-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }

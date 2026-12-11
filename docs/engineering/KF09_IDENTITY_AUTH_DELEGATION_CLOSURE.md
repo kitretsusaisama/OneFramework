@@ -38,7 +38,7 @@ The consequence is intentional: membership is no longer treated as blanket appli
 - HTTP session-consuming routes use a live authority middleware that rechecks current principal status and tenant membership before handlers.
 - Stale session state is removed, cookie clearing is attempted, and cleanup/storage failure does not silently downgrade to anonymous success.
 - Login destroys a pre-authentication session and creates a new authenticated session ID.
-- Staging/Prod require a configured stable `KEEL_SESSION_SECRET` of at least 32 bytes when sessions are enabled. Per-boot random secret fallback is limited to Dev/Test or when sessions are disabled.
+- Staging/Prod require a configured stable `EGHIL_SESSION_SECRET` of at least 32 bytes when sessions are enabled. Per-boot random secret fallback is limited to Dev/Test or when sessions are disabled.
 
 ### 1.3 Authorization and tenant boundaries
 
@@ -122,7 +122,7 @@ This is a deliberately narrow local Ed25519 JWS validation profile. It is **not*
 | KF00 workspace audit | **4 blockers, 3 warnings** | Confirms missing `crates/build`, absent Git metadata and unavailable native toolchain |
 | KF06 closure audit | **NOT_ACCEPTED_BLOCKED** | Confirms upstream workflow/runtime blockers remain |
 | KF09 increment patch dry-run against the prior KF09 worktree | **PASS** | Incremental patch applies cleanly to the exact prior snapshot and key output files match byte-for-byte |
-| Rust unit tests added, including rate-limit bucket-dimension properties and Redis concurrency | **Not run** | `cargo`/`rustc` unavailable; the live Redis test is explicitly ignored absent `KEEL_TEST_REDIS_URL` |
+| Rust unit tests added, including rate-limit bucket-dimension properties and Redis concurrency | **Not run** | `cargo`/`rustc` unavailable; the live Redis test is explicitly ignored absent `EGHIL_TEST_REDIS_URL` |
 | PostgreSQL tests | **Not run** | No live PostgreSQL service/client available |
 | MySQL tests | **Not run** | No live MySQL service/client available |
 | Redis live multi-connection test | **Not run** | No Redis server/client available; test remains ignored by default |

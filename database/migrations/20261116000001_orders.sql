@@ -51,18 +51,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_invoices_order ON invoices (order_id);
 CREATE INDEX IF NOT EXISTS ix_invoices_tenant ON invoices (tenant_id);
 
 -- Row-Level Security: tenant isolation enforced at the database boundary, not
--- only in the port layer. Binds kelson_tenant; kelson_platform bypasses.
+-- only in the port layer. Binds eghil_tenant; eghil_platform bypasses.
 ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_orders ON orders;
 CREATE POLICY tenant_isolation_orders ON orders
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 
 ALTER TABLE order_lines ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_order_lines ON order_lines;
 CREATE POLICY tenant_isolation_order_lines ON order_lines
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 
 ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_invoices ON invoices;
 CREATE POLICY tenant_isolation_invoices ON invoices
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');

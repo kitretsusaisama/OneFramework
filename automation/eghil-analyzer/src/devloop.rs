@@ -178,7 +178,7 @@ pub fn classify(root: &Path, raw: &str) -> Classification {
         };
     }
 
-    if path.starts_with("config/") || path == "config.toml" || path == "kelson.toml" {
+    if path.starts_with("config/") || path == "config.toml" || path == "eghil.toml" {
         return cls(
             &path,
             ChangeClass::Config,
@@ -406,7 +406,7 @@ pub const WATCHED_FILES: &[&str] = &[
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
-    "kelson.toml",
+    "eghil.toml",
     "config.toml",
     "flags.json",
     "packages.toml",
@@ -780,7 +780,7 @@ mod tests {
 
     fn fixture_root(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-devloop-{tag}-{}-{}",
+            "eghil-devloop-{tag}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(UNIX_EPOCH)

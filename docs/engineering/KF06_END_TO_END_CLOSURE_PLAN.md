@@ -71,7 +71,7 @@ Run supported native targets and declared WASM guest targets separately. Retain 
 2. Pin supported database versions and SQL modes/time zones. Run migration clean-install, previous-version upgrade, rollback, reapply and mixed-version deployment tests for KF06 migrations 6–12.
 3. Verify query plans and indexes at representative cardinality; review transaction duration, row-lock order, deadlock retry classification and lock timeout behavior.
 4. Prove optimistic transition conflicts, idempotent create/intent, exact lease expiry, append-only event sequence, timer claim turnover, signal/timeout races, approval quorum, compensation ordering and tenant/platform isolation.
-5. Run PostgreSQL with the actual non-owner `kelson_tenant` and `kelson_platform` roles. Verify RLS with missing, forged and cross-tenant settings. MySQL must use the real principal/schema strategy; typed predicates alone are not equivalent to RLS when tenants are adversarial.
+5. Run PostgreSQL with the actual non-owner `eghil_tenant` and `eghil_platform` roles. Verify RLS with missing, forged and cross-tenant settings. MySQL must use the real principal/schema strategy; typed predicates alone are not equivalent to RLS when tenants are adversarial.
 
 **Exit evidence:** live test logs for both engines; migration reports; role/privilege matrix; query-plan snapshots; isolation and race results.
 

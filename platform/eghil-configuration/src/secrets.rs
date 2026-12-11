@@ -14,7 +14,7 @@ use eghil_foundation::Secret;
 
 /// Environment-variable secret provider (`dev`/compat only — see `docs/SECRETS.md`).
 ///
-/// Reads `KEEL_SECRET_<NAME>` or `<NAME>` (uppercase) from process env or an
+/// Reads `EGHIL_SECRET_<NAME>` or `<NAME>` (uppercase) from process env or an
 /// explicit immutable overlay map (never mutating `std::env`).
 #[derive(Debug, Default)]
 pub struct EnvProvider {
@@ -52,7 +52,7 @@ impl EnvProvider {
 impl SecretProvider for EnvProvider {
     fn fetch(&self, r: &SecretRef) -> Result<Secret, SecretError> {
         let key = Self::resolve_key(r)?;
-        let prefixed = format!("KEEL_SECRET_{key}");
+        let prefixed = format!("EGHIL_SECRET_{key}");
         if let Some(v) = self
             .overlay
             .get(&prefixed)
@@ -410,7 +410,7 @@ mod tests {
         .unwrap();
 
         let mut env_map = BTreeMap::new();
-        env_map.insert("KEEL_SECRET_APP_KEY".into(), "env-secret-value".into());
+        env_map.insert("EGHIL_SECRET_APP_KEY".into(), "env-secret-value".into());
         env_map.insert(
             format!("TENANT_{}_API_TOKEN", t1.to_string().replace('-', "_")),
             "t1-env-token".into(),

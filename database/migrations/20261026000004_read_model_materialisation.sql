@@ -29,4 +29,4 @@ ALTER TABLE appointments_daily ENABLE ROW LEVEL SECURITY;
 -- MNC-010 deny migration uses it too) keeps the file re-applicable.
 DROP POLICY IF EXISTS tenant_isolation_appointments_daily ON appointments_daily;
 CREATE POLICY tenant_isolation_appointments_daily ON appointments_daily
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');

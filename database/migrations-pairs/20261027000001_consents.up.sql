@@ -41,4 +41,4 @@ CREATE INDEX IF NOT EXISTS ix_consents_principal
 -- tenant GUC sees nothing; the platform role sees everything it must.
 ALTER TABLE consents ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_consents ON consents
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');

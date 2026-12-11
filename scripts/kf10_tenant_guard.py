@@ -116,13 +116,13 @@ def run_checks() -> dict:
         "FORCE ROW LEVEL SECURITY" in pg_up and "kf10_tenant_registry_identity_guard" in pg_up and "REVOKE ALL PRIVILEGES ON ALL TABLES" in pg_up,
         "RLS forced, tenant registry constrained and default tenant table grants reduced")
     add("postgres_role_is_no_login_and_future_defaults_platform_only",
-        "ALTER ROLE kelson_tenant NOLOGIN" in roles and "REVOKE ALL ON TABLES FROM kelson_tenant" in roles and "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO kelson_platform" in roles,
+        "ALTER ROLE eghil_tenant NOLOGIN" in roles and "REVOKE ALL ON TABLES FROM eghil_tenant" in roles and "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO eghil_platform" in roles,
         "tenant group cannot authenticate directly; new table grants are deny-by-default")
     add("postgres_runtime_requires_tenant_principal_mapping",
         "kelson_session_tenant()" in pg_pool and "ensure_verified_tenant" in pg_pool and "session_user" in pg_up,
         "guarded pool binds verified execution tenant to database principal")
     add("postgres_principal_provisioning_derives_role_name",
-        "kelson_t_" in pg_provision and "GRANT kelson_tenant TO" in pg_provision and "tenant_password" in pg_provision,
+        "kelson_t_" in pg_provision and "GRANT eghil_tenant TO" in pg_provision and "tenant_password" in pg_provision,
         "login name is derived from canonical tenant ID")
     add("mysql_principal_schema_registry_checks_identity_and_grants",
         "CURRENT_USER()" in mysql_pool and "DATABASE()" in mysql_pool and "SHOW GRANTS" in mysql_pool and "WITH GRANT OPTION" in mysql_pool,
@@ -215,7 +215,7 @@ def run_checks() -> dict:
     add("mysql_staging_production_secret_provider_has_no_environment_fallback",
         "Environment::Staging | Environment::Prod" in host_lib
         and 'CompositeProvider::new().register("file"' in host_lib
-        and "KEEL_SECRETS_DIR" in host_lib
+        and "EGHIL_SECRETS_DIR" in host_lib
         and "Environment::Dev | Environment::Test" in host_lib,
         "Staging/Production accept mounted-file secrets only; environment-backed secrets are limited to Dev/Test")
     add("mysql_control_plane_binding_returns_actual_state",
@@ -445,7 +445,7 @@ def run_checks() -> dict:
         and "tenant-only migration contains forbidden server/account operation" in mysql_tenant_migrations,
         "tenant shipment refuses legacy workspace ledgers and server/account-level operations")
     add("mysql_tenant_migration_attempts_are_reconciled_with_ledger",
-        "kelson_tenant_migration_attempts" in mysql_tenant_migrations
+        "eghil_tenant_migration_attempts" in mysql_tenant_migrations
         and "attempted_versions.len() != applied.len()" in mysql_tenant_migrations
         and "ambiguous or inconsistent migration attempt" in mysql_tenant_migrations
         and "GET_LOCK" in mysql_tenant_migrations

@@ -1,7 +1,7 @@
 # KF18 — Distributed Serving Activation
 
 Status: source implementation increment added; **not production-qualified**. See `KF18-IMPLEMENTATION-REPORT.md` and `docs/operations/KF18-SERVING-NODE-INTEGRATION.md` for implementation and deployment limits.
-Baseline: `KELSON_NO_REBUILD_DURABLE_AUTHORITY_INCREMENT.zip` (KF17 durable authority increment).
+Baseline: `EGHIL_NO_REBUILD_DURABLE_AUTHORITY_INCREMENT.zip` (KF17 durable authority increment).
 
 ## 1. Objective
 
@@ -209,7 +209,7 @@ The source implementation is now present in the KF18 increment. This section rec
 - `platform/keel-contracts/src/runtime_serving_node.rs` adds the per-node identity, incarnation, state projection, monotonic transition validator, ledger port, DB admission-lease value and admission authority port.
 - PostgreSQL and MySQL each have node projection, append-only node event and admission lease tables, with paired up/down migrations.
 - Both database adapters transactionally update the projection and append an event, use state-sequence CAS, make transition operation IDs idempotent, and check that current projection matches a contiguous immutable history.
-- PostgreSQL uses RLS and the `kelson_platform` role. MySQL immutable-event triggers are included; production DB grants remain a deployment responsibility.
+- PostgreSQL uses RLS and the `eghil_platform` role. MySQL immutable-event triggers are included; production DB grants remain a deployment responsibility.
 
 ### 13.2 Implemented serving reconciliation
 

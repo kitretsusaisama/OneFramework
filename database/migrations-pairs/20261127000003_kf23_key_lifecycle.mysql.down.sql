@@ -1,9 +1,9 @@
-REVOKE SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events FROM 'kelson_trust_verifier'@'%';
-REVOKE SELECT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events FROM 'kelson_platform'@'%';
-REVOKE SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_peer_certificates FROM 'kelson_trust_verifier'@'%';
-REVOKE UPDATE (status, revoked_at) ON `YOUR_DB`.keel_runtime_hpke_peer_certificates FROM 'kelson_trust_verifier'@'%';
-REVOKE SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_recipient_keys FROM 'kelson_trust_verifier'@'%';
-REVOKE UPDATE (status, revoked_at) ON `YOUR_DB`.keel_runtime_hpke_recipient_keys FROM 'kelson_trust_verifier'@'%';
+REVOKE SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events FROM 'eghil_trust_verifier'@'%';
+REVOKE SELECT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events FROM 'eghil_platform'@'%';
+REVOKE SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_peer_certificates FROM 'eghil_trust_verifier'@'%';
+REVOKE UPDATE (status, revoked_at) ON `YOUR_DB`.keel_runtime_hpke_peer_certificates FROM 'eghil_trust_verifier'@'%';
+REVOKE SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_recipient_keys FROM 'eghil_trust_verifier'@'%';
+REVOKE UPDATE (status, revoked_at) ON `YOUR_DB`.keel_runtime_hpke_recipient_keys FROM 'eghil_trust_verifier'@'%';
 DROP TRIGGER IF EXISTS trg_kf23_key_lifecycle_event_immutable_delete;
 DROP TRIGGER IF EXISTS trg_kf23_key_lifecycle_event_immutable_update;
 DROP TRIGGER IF EXISTS trg_kf23_recipient_key_no_delete;

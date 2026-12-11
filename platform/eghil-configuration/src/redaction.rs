@@ -40,9 +40,9 @@ mod tests {
     #[test]
     fn canary_secret_and_url_userinfo_are_scrubbed() {
         let canary = "CANARY_SECRET_991188";
-        let scrubbed = redact_key_value("KEEL_APP_KEY", canary);
+        let scrubbed = redact_key_value("EGHIL_APP_KEY", canary);
         assert!(!scrubbed.contains(canary));
-        assert_eq!(scrubbed, "<redacted:KEEL_APP_KEY>");
+        assert_eq!(scrubbed, "<redacted:EGHIL_APP_KEY>");
 
         let pg = "postgres://eghil_tenant:CANARY_PW_77@db.internal:5432/keel";
         let scrubbed_url = redact_key_value("DATABASE_URL", pg);

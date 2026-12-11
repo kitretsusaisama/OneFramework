@@ -149,66 +149,66 @@ FOR EACH ROW EXECUTE FUNCTION kf17_reject_runtime_activation_event_mutation();
 -- column is needed by PostgreSQL SELECT ... FOR UPDATE; no UPDATE RLS policy is
 -- granted to this principal, so it cannot change membership rows.
 CREATE POLICY kf20_fleet_members_verifier_read ON keel_runtime_fleet_members FOR SELECT
-  USING(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier');
 CREATE POLICY kf20_serving_leases_verifier_read ON keel_runtime_serving_admission_leases FOR SELECT
-  USING(current_user='kelson_trust_verifier');
-GRANT SELECT, UPDATE (membership_epoch) ON keel_runtime_fleet_members TO kelson_trust_verifier;
-GRANT SELECT ON keel_runtime_serving_admission_leases TO kelson_trust_verifier;
+  USING(current_user='eghil_trust_verifier');
+GRANT SELECT, UPDATE (membership_epoch) ON keel_runtime_fleet_members TO eghil_trust_verifier;
+GRANT SELECT ON keel_runtime_serving_admission_leases TO eghil_trust_verifier;
 
 ALTER TABLE keel_runtime_fleet_trust_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_trust_policies FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf20_trust_policies_read ON keel_runtime_fleet_trust_policies FOR SELECT
-  USING(current_user IN ('kelson_platform','kelson_trust_verifier'));
+  USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
 CREATE POLICY kf20_trust_policies_verifier_insert ON keel_runtime_fleet_trust_policies FOR INSERT
-  WITH CHECK(current_user='kelson_trust_verifier');
+  WITH CHECK(current_user='eghil_trust_verifier');
 CREATE POLICY kf20_trust_policies_verifier_update ON keel_runtime_fleet_trust_policies FOR UPDATE
-  USING(current_user='kelson_trust_verifier') WITH CHECK(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
 
 ALTER TABLE keel_runtime_fleet_trust_policy_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_trust_policy_events FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf20_trust_policy_events_read ON keel_runtime_fleet_trust_policy_events FOR SELECT
-  USING(current_user IN ('kelson_platform','kelson_trust_verifier'));
+  USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
 CREATE POLICY kf20_trust_policy_events_verifier_insert ON keel_runtime_fleet_trust_policy_events FOR INSERT
-  WITH CHECK(current_user='kelson_trust_verifier');
+  WITH CHECK(current_user='eghil_trust_verifier');
 
 ALTER TABLE keel_runtime_fleet_expected_host_identities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_expected_host_identities FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf20_expected_host_identities_read ON keel_runtime_fleet_expected_host_identities FOR SELECT
-  USING(current_user IN ('kelson_platform','kelson_trust_verifier'));
+  USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
 CREATE POLICY kf20_expected_host_identities_verifier_insert ON keel_runtime_fleet_expected_host_identities FOR INSERT
-  WITH CHECK(current_user='kelson_trust_verifier');
+  WITH CHECK(current_user='eghil_trust_verifier');
 CREATE POLICY kf20_expected_host_identities_verifier_update ON keel_runtime_fleet_expected_host_identities FOR UPDATE
-  USING(current_user='kelson_trust_verifier') WITH CHECK(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
 
 ALTER TABLE keel_runtime_fleet_expected_host_identity_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_expected_host_identity_events FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf20_expected_host_identity_events_read ON keel_runtime_fleet_expected_host_identity_events FOR SELECT
-  USING(current_user IN ('kelson_platform','kelson_trust_verifier'));
+  USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
 CREATE POLICY kf20_expected_host_identity_events_verifier_insert ON keel_runtime_fleet_expected_host_identity_events FOR INSERT
-  WITH CHECK(current_user='kelson_trust_verifier');
+  WITH CHECK(current_user='eghil_trust_verifier');
 
 ALTER TABLE keel_runtime_fleet_attestation_challenges ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_attestation_challenges FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf20_challenges_verifier_only ON keel_runtime_fleet_attestation_challenges FOR ALL
-  USING(current_user='kelson_trust_verifier') WITH CHECK(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
 
 ALTER TABLE keel_runtime_fleet_host_attestations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_host_attestations FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf20_host_attestations_read ON keel_runtime_fleet_host_attestations FOR SELECT
-  USING(current_user IN ('kelson_platform','kelson_trust_verifier'));
+  USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
 CREATE POLICY kf20_host_attestations_verifier_insert ON keel_runtime_fleet_host_attestations FOR INSERT
-  WITH CHECK(current_user='kelson_trust_verifier');
+  WITH CHECK(current_user='eghil_trust_verifier');
 
 REVOKE ALL ON keel_runtime_fleet_trust_policies, keel_runtime_fleet_trust_policy_events,
   keel_runtime_fleet_expected_host_identities, keel_runtime_fleet_expected_host_identity_events,
   keel_runtime_fleet_attestation_challenges, keel_runtime_fleet_host_attestations FROM PUBLIC;
 REVOKE ALL ON keel_runtime_fleet_trust_policies, keel_runtime_fleet_trust_policy_events,
   keel_runtime_fleet_expected_host_identities, keel_runtime_fleet_expected_host_identity_events,
-  keel_runtime_fleet_attestation_challenges, keel_runtime_fleet_host_attestations FROM kelson_platform;
+  keel_runtime_fleet_attestation_challenges, keel_runtime_fleet_host_attestations FROM eghil_platform;
 GRANT SELECT ON keel_runtime_fleet_trust_policies, keel_runtime_fleet_trust_policy_events,
   keel_runtime_fleet_expected_host_identities, keel_runtime_fleet_expected_host_identity_events,
-  keel_runtime_fleet_host_attestations TO kelson_platform;
+  keel_runtime_fleet_host_attestations TO eghil_platform;
 GRANT SELECT, INSERT, UPDATE ON keel_runtime_fleet_trust_policies,
-  keel_runtime_fleet_expected_host_identities, keel_runtime_fleet_attestation_challenges TO kelson_trust_verifier;
+  keel_runtime_fleet_expected_host_identities, keel_runtime_fleet_attestation_challenges TO eghil_trust_verifier;
 GRANT SELECT, INSERT ON keel_runtime_fleet_trust_policy_events,
-  keel_runtime_fleet_expected_host_identity_events, keel_runtime_fleet_host_attestations TO kelson_trust_verifier;
+  keel_runtime_fleet_expected_host_identity_events, keel_runtime_fleet_host_attestations TO eghil_trust_verifier;

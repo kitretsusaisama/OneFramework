@@ -1219,7 +1219,7 @@ mod tests {
 
         let signing = key(11);
         let toml = format!(
-            "[policy]\nmode = \"enforce\"\nmin_version = \"0.2.0\"\nrevoked_keys = [\"revoked-1\"]\n\n[[publisher]]\nid = \"kelson-dev\"\nkey_ids = [\"{KEY_ID}\"]\n\n[[key]]\nid = \"{KEY_ID}\"\npublic_key = \"{}\"\n\n[[key]]\nid = \"revoked-1\"\npublic_key = \"{}\"\n",
+            "[policy]\nmode = \"enforce\"\nmin_version = \"0.2.0\"\nrevoked_keys = [\"revoked-1\"]\n\n[[publisher]]\nid = \"eghil-dev\"\nkey_ids = [\"{KEY_ID}\"]\n\n[[key]]\nid = \"{KEY_ID}\"\npublic_key = \"{}\"\n\n[[key]]\nid = \"revoked-1\"\npublic_key = \"{}\"\n",
             signing.public_key_hex(),
             key(12).public_key_hex()
         );

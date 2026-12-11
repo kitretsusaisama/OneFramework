@@ -218,8 +218,8 @@ def run_checks() -> dict:
         and "complete_claim" in job_state_tests
         and "claim_generation" in job_state_tests
         and "lease_expires_at" in job_state_tests
-        and "KEEL_TEST_POSTGRES_PLATFORM_URL" in job_state_tests
-        and "KEEL_TEST_MYSQL_PLATFORM_URL" in job_state_tests,
+        and "EGHIL_TEST_POSTGRES_PLATFORM_URL" in job_state_tests
+        and "EGHIL_TEST_MYSQL_PLATFORM_URL" in job_state_tests,
         "Environment-gated PostgreSQL/MySQL runtime tests are authored for claim, heartbeat, lease expiry/reclaim, generation fencing, attempt exhaustion, deadline expiry and terminal success/dead-letter transitions; native execution is NOT_RUN.",
     )
     add(

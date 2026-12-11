@@ -1,6 +1,6 @@
 //! Live database qualification for the KF-04 durable storage ports.
 //!
-//! Set KEEL_TEST_POSTGRES_PLATFORM_URL / KEEL_TEST_MYSQL_PLATFORM_URL to a
+//! Set EGHIL_TEST_POSTGRES_PLATFORM_URL / EGHIL_TEST_MYSQL_PLATFORM_URL to a
 //! migrated platform-role database to execute the corresponding test. Without
 //! the environment variable, that database test is skipped by returning early.
 
@@ -16,7 +16,7 @@ mod postgres {
     use uuid::Uuid;
 
     async fn setup() -> Option<(sqlx::PgPool, PgOutboxStorage)> {
-        let url = std::env::var("KEEL_TEST_POSTGRES_PLATFORM_URL").ok()?;
+        let url = std::env::var("EGHIL_TEST_POSTGRES_PLATFORM_URL").ok()?;
         let pool = PgPoolOptions::new()
             .max_connections(4)
             .connect(&url)
@@ -415,7 +415,7 @@ mod mysql {
     use uuid::Uuid;
 
     async fn setup() -> Option<(sqlx::MySqlPool, MySqlOutboxStorage)> {
-        let url = std::env::var("KEEL_TEST_MYSQL_PLATFORM_URL").ok()?;
+        let url = std::env::var("EGHIL_TEST_MYSQL_PLATFORM_URL").ok()?;
         let pool = MySqlPoolOptions::new()
             .max_connections(4)
             .connect(&url)

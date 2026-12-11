@@ -1,9 +1,9 @@
 //! Live KF08 SQL-adapter conformance lanes.
 //!
 //! Run with:
-//!   KELSON_TEST_POSTGRES_PLATFORM_URL=...
-//!   KELSON_TEST_POSTGRES_TENANT_URL=...
-//!   KELSON_TEST_MYSQL_URL=...
+//!   EGHIL_TEST_POSTGRES_PLATFORM_URL=...
+//!   EGHIL_TEST_POSTGRES_TENANT_URL=...
+//!   EGHIL_TEST_MYSQL_URL=...
 //!   cargo +1.92.0 test -p adapters --all-features --test kf08_sql_adapter_conformance -- --nocapture
 //!
 //! The PostgreSQL platform URL is used only for migrations and tenant seeding;
@@ -82,11 +82,11 @@ fn transaction_model_and_input(tenant: TenantId) -> (ModelDef, Record) {
 #[cfg(feature = "postgres")]
 #[tokio::test]
 async fn postgres_adapter_runs_the_shared_modelstore_contract() {
-    let Ok(platform_url) = std::env::var("KELSON_TEST_POSTGRES_PLATFORM_URL") else {
-        eprintln!("SKIP: KELSON_TEST_POSTGRES_PLATFORM_URL is not configured");
+    let Ok(platform_url) = std::env::var("EGHIL_TEST_POSTGRES_PLATFORM_URL") else {
+        eprintln!("SKIP: EGHIL_TEST_POSTGRES_PLATFORM_URL is not configured");
         return;
     };
-    let tenant_url = std::env::var("KELSON_TEST_POSTGRES_TENANT_URL")
+    let tenant_url = std::env::var("EGHIL_TEST_POSTGRES_TENANT_URL")
         .expect("a restricted eghil_tenant DSN is required for RLS qualification");
     let root = workspace_root();
     let platform = adapters::database::postgres::create_pool(&platform_url, 4)
@@ -185,8 +185,8 @@ async fn postgres_adapter_runs_the_shared_modelstore_contract() {
 #[cfg(feature = "mysql")]
 #[tokio::test]
 async fn mysql_adapter_runs_the_shared_modelstore_contract() {
-    let Ok(url) = std::env::var("KELSON_TEST_MYSQL_URL") else {
-        eprintln!("SKIP: KELSON_TEST_MYSQL_URL is not configured");
+    let Ok(url) = std::env::var("EGHIL_TEST_MYSQL_URL") else {
+        eprintln!("SKIP: EGHIL_TEST_MYSQL_URL is not configured");
         return;
     };
     let root = workspace_root();

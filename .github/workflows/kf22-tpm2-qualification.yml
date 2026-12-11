@@ -3,9 +3,9 @@ name: KF22 TPM 2.0 Root-of-Trust Qualification
 on:
   pull_request:
     paths:
-      - 'platform/keel-contracts/**'
-      - 'platform/keel-runtime-control/**'
-      - 'platform/keel-integrity/**'
+      - 'platform/eghil-contracts/**'
+      - 'platform/eghil-runtime-control/**'
+      - 'platform/eghil-integrity/**'
       - 'trust/**'
       - 'scripts/kf2*'
       - 'docs/architecture/KF22-*'
@@ -16,9 +16,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'platform/keel-contracts/**'
-      - 'platform/keel-runtime-control/**'
-      - 'platform/keel-integrity/**'
+      - 'platform/eghil-contracts/**'
+      - 'platform/eghil-runtime-control/**'
+      - 'platform/eghil-integrity/**'
       - 'trust/**'
       - 'scripts/kf2*'
       - '.github/workflows/kf22-tpm2-qualification.yml'
@@ -93,11 +93,11 @@ jobs:
       - name: Rust format
         run: cargo fmt --all -- --check
       - name: Compile TPM provider and all targets
-        run: cargo check --locked -p keel-runtime-control --features fleet-attestation-tpm2 --all-targets
+        run: cargo check --locked -p eghil-runtime-control --features fleet-attestation-tpm2 --all-targets
       - name: Unit and integration-test compilation
-        run: cargo test --locked -p keel-runtime-control --features fleet-attestation-tpm2
+        run: cargo test --locked -p eghil-runtime-control --features fleet-attestation-tpm2
       - name: Clippy TPM provider
-        run: cargo clippy --locked -p keel-runtime-control --features fleet-attestation-tpm2 --all-targets -- -D warnings
+        run: cargo clippy --locked -p eghil-runtime-control --features fleet-attestation-tpm2 --all-targets -- -D warnings
       - name: End-to-end software TPM quote qualification
         run: scripts/kf22_tpm2_swtpm_qualification.sh
       - name: EK certificate and ActivateCredential software TPM qualification

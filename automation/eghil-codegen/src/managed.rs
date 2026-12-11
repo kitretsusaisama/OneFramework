@@ -116,7 +116,7 @@ pub fn render(manifest: &ModuleManifest, config: &ManagedConfig) -> Result<Strin
     )
     .expect("writing to a String cannot fail");
     out.push_str("use kelson::ModuleManifest as KelsonModuleManifest;\n\n");
-    out.push_str("const KELSON_MANAGED_MANIFEST: &str = include_str!(concat!(\n");
+    out.push_str("const EGHIL_MANAGED_MANIFEST: &str = include_str!(concat!(\n");
     out.push_str("    env!(\"CARGO_MANIFEST_DIR\"),\n");
     out.push_str("    \"/module.toml\"\n");
     out.push_str("));\n\n");
@@ -132,7 +132,7 @@ pub fn render(manifest: &ModuleManifest, config: &ManagedConfig) -> Result<Strin
         "/// Execute the single managed route against the service's `Default` instance.\n",
     );
     out.push_str("pub fn eghil_run() -> KelsonManagedOutcome {\n");
-    out.push_str("    let manifest = KelsonModuleManifest::from_toml(KELSON_MANAGED_MANIFEST)\n");
+    out.push_str("    let manifest = KelsonModuleManifest::from_toml(EGHIL_MANAGED_MANIFEST)\n");
     out.push_str("        .expect(\"managed module.toml must parse\");\n");
     out.push_str("    let route = manifest\n");
     out.push_str("        .routes\n");
@@ -302,7 +302,7 @@ fn is_keyword(name: &str) -> bool {
 fn is_reserved(name: &str) -> bool {
     matches!(
         name,
-        "KelsonManagedOutcome" | "KelsonModuleManifest" | "KELSON_MANAGED_MANIFEST" | "eghil_run"
+        "KelsonManagedOutcome" | "KelsonModuleManifest" | "EGHIL_MANAGED_MANIFEST" | "eghil_run"
     )
 }
 

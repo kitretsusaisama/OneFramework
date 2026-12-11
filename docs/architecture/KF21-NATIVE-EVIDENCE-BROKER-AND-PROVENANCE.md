@@ -108,4 +108,4 @@ All-null is permitted for historical KF20 v1 receipts. New KF21 v2 receipts must
 
 ## 9. Security boundary
 
-The DB stores provenance and transactionally consumes the challenge; it does not independently re-verify Ed25519 signatures because the verifier service holds the reviewed trust-root material. Only the dedicated `kelson_trust_verifier` DB principal can write attestation receipts. The control plane must expose this path only behind its authenticated verifier service boundary. `consume_verified` is not an untrusted host API.
+The DB stores provenance and transactionally consumes the challenge; it does not independently re-verify Ed25519 signatures because the verifier service holds the reviewed trust-root material. Only the dedicated `eghil_trust_verifier` DB principal can write attestation receipts. The control plane must expose this path only behind its authenticated verifier service boundary. `consume_verified` is not an untrusted host API.

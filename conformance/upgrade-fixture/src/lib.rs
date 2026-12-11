@@ -12,7 +12,7 @@ pub fn appointment_model() -> ModelDef {
 }
 
 pub fn framework_version() -> &'static str {
-    kelson::KELSON_VERSION
+    kelson::EGHIL_VERSION
 }
 
 #[cfg(test)]

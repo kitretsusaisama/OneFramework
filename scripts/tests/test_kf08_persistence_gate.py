@@ -360,9 +360,9 @@ def test_runtime_scanner_validates_both_engine_variants_on_every_boot():
 def test_live_adapter_conformance_lanes_cover_both_sql_stores_and_transaction_sessions():
     tests = source("crates/adapters/tests/kf08_sql_adapter_conformance.rs")
     for marker in (
-        "KELSON_TEST_POSTGRES_PLATFORM_URL",
-        "KELSON_TEST_POSTGRES_TENANT_URL",
-        "KELSON_TEST_MYSQL_URL",
+        "EGHIL_TEST_POSTGRES_PLATFORM_URL",
+        "EGHIL_TEST_POSTGRES_TENANT_URL",
+        "EGHIL_TEST_MYSQL_URL",
         "postgres_adapter_runs_the_shared_modelstore_contract",
         "mysql_adapter_runs_the_shared_modelstore_contract",
         "run_shared_contract(&store",

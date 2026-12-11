@@ -394,9 +394,9 @@ fn a_generated_application_compiles_boots_and_serves_through_the_facade() {
     let log_err = log.try_clone().expect("clone the run log");
     let child = Command::new(&exe)
         .current_dir(&app)
-        // `KEEL_APP_LISTEN` beats config/app.toml, which is the documented
+        // `EGHIL_APP_LISTEN` beats config/app.toml, which is the documented
         // environment-over-file order and keeps the test off a fixed port.
-        .env("KEEL_APP_LISTEN", format!("127.0.0.1:{port}"))
+        .env("EGHIL_APP_LISTEN", format!("127.0.0.1:{port}"))
         .stdout(Stdio::from(log))
         .stderr(Stdio::from(log_err))
         .spawn()
@@ -515,7 +515,7 @@ fn a_generated_application_compiles_boots_and_serves_through_the_facade() {
     std::fs::write(&broken, "[app\nname = broken").expect("write a malformed config");
     let bad_run = Command::new(&exe)
         .current_dir(&app)
-        .env("KEEL_APP_LISTEN", format!("127.0.0.1:{}", ephemeral_port()))
+        .env("EGHIL_APP_LISTEN", format!("127.0.0.1:{}", ephemeral_port()))
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .output()

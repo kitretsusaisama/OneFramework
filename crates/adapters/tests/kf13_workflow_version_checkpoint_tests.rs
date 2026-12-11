@@ -1,6 +1,6 @@
 //! KF13.05 durable workflow-definition pinning and checkpoint restart tests.
 //!
-//! Configure KEEL_TEST_POSTGRES_PLATFORM_URL and/or KEEL_TEST_MYSQL_PLATFORM_URL
+//! Configure EGHIL_TEST_POSTGRES_PLATFORM_URL and/or EGHIL_TEST_MYSQL_PLATFORM_URL
 //! against databases with the complete KF06/KF13 migration set applied. Each test
 //! deliberately creates a new adapter after completion to prove that the pinned
 //! version and checkpoint are persisted rather than retained in process memory.
@@ -271,7 +271,7 @@ mod postgres {
 
     #[tokio::test]
     async fn postgres_pins_workflow_definition_and_restores_checkpoint_after_adapter_reopen() {
-        let Ok(url) = std::env::var("KEEL_TEST_POSTGRES_PLATFORM_URL") else {
+        let Ok(url) = std::env::var("EGHIL_TEST_POSTGRES_PLATFORM_URL") else {
             return;
         };
         let pool = PgPoolOptions::new()
@@ -307,7 +307,7 @@ mod mysql {
 
     #[tokio::test]
     async fn mysql_pins_workflow_definition_and_restores_checkpoint_after_adapter_reopen() {
-        let Ok(url) = std::env::var("KEEL_TEST_MYSQL_PLATFORM_URL") else {
+        let Ok(url) = std::env::var("EGHIL_TEST_MYSQL_PLATFORM_URL") else {
             return;
         };
         let pool = MySqlPoolOptions::new()

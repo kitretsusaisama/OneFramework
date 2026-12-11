@@ -69,4 +69,4 @@ The release process must publish `install-manifest.json.sig` alongside `install-
 
 ## Bootstrap installer configuration
 
-Provision a local `KELSON_RELEASE_TRUST_DIR` out of band. It must be a real directory containing one OpenSSL PEM Ed25519 public key per release-role key, named `<key_id>.pem`. The shell/PowerShell installers do not download trust material and refuse a missing or symlinked trust key. Python 3 and OpenSSL are required for detached signature verification. SLSA provenance is mandatory by default; it may be disabled only for a non-HTTPS staging origin, never a production HTTPS release.
+Provision a local `EGHIL_RELEASE_TRUST_DIR` out of band. It must be a real directory containing one OpenSSL PEM Ed25519 public key per release-role key, named `<key_id>.pem`. The shell/PowerShell installers do not download trust material and refuse a missing or symlinked trust key. Python 3 and OpenSSL are required for detached signature verification. SLSA provenance is mandatory by default; it may be disabled only for a non-HTTPS staging origin, never a production HTTPS release.

@@ -153,9 +153,9 @@ fn main() -> ExitCode {
     // `RUSTC_WRAPPER` at this very executable, because Cargo takes one program
     // path and will not split a command line for it. A batch shim would need
     // `cmd.exe`, which `std::process::Command` does not launch for us, so the
-    // wrapper role has to live here. `KEEL_RUSTC_WRAP_MODE` is set only in that
+    // wrapper role has to live here. `EGHIL_RUSTC_WRAP_MODE` is set only in that
     // lane's environment, so this never shadows a real task name.
-    if std::env::var_os("KEEL_RUSTC_WRAP_MODE").as_deref() == Some(std::ffi::OsStr::new("1")) {
+    if std::env::var_os("EGHIL_RUSTC_WRAP_MODE").as_deref() == Some(std::ffi::OsStr::new("1")) {
         return delta::run_rustc_counter(&args);
     }
     let task = args.first().map(|s| s.as_str()).unwrap_or("help");
@@ -527,7 +527,7 @@ const SANCTIONED_ENV_PATHS: &[&str] = &[
     // every boot-time env read in them as a violation.
     "examples/eghil-host-demo/src/lib.rs",
     "examples/eghil-host-demo/src/shell.rs",
-    // `KEEL_SECRETS_DIR` is resolved here, at boot, to prove the secret root is
+    // `EGHIL_SECRETS_DIR` is resolved here, at boot, to prove the secret root is
     // private before anything is loaded from it. It is a boot-time check in the
     // same host as `lib.rs`, so it belongs on the same sanctioned list.
     "examples/eghil-host-demo/src/context_security.rs",
@@ -550,7 +550,7 @@ const SANCTIONED_ENV_PATHS: &[&str] = &[
     "xtask/src/main.rs",
     // The zero-build tracer's two layers are plumbed through the environment,
     // which is the only way to hand a RUSTC_WRAPPER to Cargo. Both reads are
-    // lane-local: KEEL_RUSTC_COUNTER_LOG names this lane's ledger so it cannot
+    // lane-local: EGHIL_RUSTC_COUNTER_LOG names this lane's ledger so it cannot
     // accumulate over a previous run, and SOURCE_DATE_EPOCH pins the artefact
     // timestamp exactly as sbom.rs does. Like sbom/fault, neither file ships in
     // the fused crate, so no product boot can observe them (ADR 0052 Â§4).
@@ -1237,7 +1237,7 @@ fn bump(new_version: &str) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// Generate a fresh local `KEEL_APP_KEY` (`base64:<44 chars>` = 32 random bytes).
+/// Generate a fresh local `EGHIL_APP_KEY` (`base64:<44 chars>` = 32 random bytes).
 fn gen_key() -> ExitCode {
     if let Ok(out) = std::process::Command::new("openssl")
         .args(["rand", "-base64", "32"])

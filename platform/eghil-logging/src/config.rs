@@ -1,6 +1,6 @@
 //! Telemetry configuration (Sentinel S5 §13): the `[telemetry]` section of
 //! the platform config, deserialized defensively (every field optional with
-//! safe defaults), plus the env overlay (`KEEL_TELEMETRY_*`). The base config
+//! safe defaults), plus the env overlay (`EGHIL_TELEMETRY_*`). The base config
 //! freezes at boot (STAGE-0 §10); only `TelemetryControlState` mutates at
 //! runtime, via the incident control plane.
 
@@ -297,24 +297,24 @@ impl TelemetryConfig {
     /// documented set of knobs is overlayable; structure stays frozen.
     pub fn apply_env(&mut self) {
         let get = |k: &str| std::env::var(k).ok();
-        if let Some(v) = get("KEEL_TELEMETRY_LEVEL") {
+        if let Some(v) = get("EGHIL_TELEMETRY_LEVEL") {
             self.level = v;
         }
-        if let Some(v) = get("KEEL_TELEMETRY_FORMAT") {
+        if let Some(v) = get("EGHIL_TELEMETRY_FORMAT") {
             self.format = v;
         }
-        if let Some(v) = get("KEEL_TELEMETRY_WAL_DIR") {
+        if let Some(v) = get("EGHIL_TELEMETRY_WAL_DIR") {
             self.wal.dir = PathBuf::from(v);
         }
-        if let Some(v) = get("KEEL_TELEMETRY_INCIDENT_DIR") {
+        if let Some(v) = get("EGHIL_TELEMETRY_INCIDENT_DIR") {
             self.paths.incident_dir = PathBuf::from(v);
         }
-        if let Some(v) = get("KEEL_TELEMETRY_CAPACITY") {
+        if let Some(v) = get("EGHIL_TELEMETRY_CAPACITY") {
             if let Ok(n) = v.parse() {
                 self.buffer.capacity = n;
             }
         }
-        if get("KEEL_TELEMETRY_CONSOLE_DISABLED")
+        if get("EGHIL_TELEMETRY_CONSOLE_DISABLED")
             .map(|v| v == "true" || v == "1")
             .unwrap_or(false)
         {
@@ -354,7 +354,7 @@ impl TelemetryConfig {
 mod tests {
     use super::*;
 
-    /// `KEEL_TELEMETRY_*` is process-global: tests that set the vars (or read
+    /// `EGHIL_TELEMETRY_*` is process-global: tests that set the vars (or read
     /// them via `apply_env`) serialize here to avoid parallel-test races.
     static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
@@ -461,14 +461,14 @@ critical = true
     #[test]
     fn env_overlay_applies() {
         let _env = env_guard();
-        std::env::set_var("KEEL_TELEMETRY_LEVEL", "trace-test");
-        std::env::set_var("KEEL_TELEMETRY_CAPACITY", "77");
+        std::env::set_var("EGHIL_TELEMETRY_LEVEL", "trace-test");
+        std::env::set_var("EGHIL_TELEMETRY_CAPACITY", "77");
         let mut cfg = TelemetryConfig::default();
         cfg.apply_env();
         assert_eq!(cfg.level, "trace-test");
         assert_eq!(cfg.buffer.capacity, 77);
-        std::env::remove_var("KEEL_TELEMETRY_LEVEL");
-        std::env::remove_var("KEEL_TELEMETRY_CAPACITY");
+        std::env::remove_var("EGHIL_TELEMETRY_LEVEL");
+        std::env::remove_var("EGHIL_TELEMETRY_CAPACITY");
     }
 
     #[test]

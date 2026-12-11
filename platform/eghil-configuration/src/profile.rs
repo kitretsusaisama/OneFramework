@@ -1,7 +1,7 @@
 //! The declarative profile layer.
 //!
 //! A **profile** is a named, versioned bundle of configuration that a
-//! deployment selects with one variable: `KEEL_APP_PROFILE`. It is the
+//! deployment selects with one variable: `EGHIL_APP_PROFILE`. It is the
 //! deployment's *preset* - the shape of "production" or "tenant-saas" or
 //! "kiosk" - and it is a LAYER, not an override:
 //!
@@ -29,7 +29,7 @@ use eghil_foundation::AppError;
 use crate::{schema_violations, CONFIG_SCHEMA_CODE};
 
 /// The environment variable that selects the profile.
-pub const PROFILE_ENV: &str = "KEEL_APP_PROFILE";
+pub const PROFILE_ENV: &str = "EGHIL_APP_PROFILE";
 
 /// The directory (beside the config file) that holds the profiles.
 pub const PROFILES_DIR: &str = "profiles";

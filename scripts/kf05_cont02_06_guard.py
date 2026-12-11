@@ -58,7 +58,7 @@ def main() -> int:
         "postgres_exact_generation_renew_and_release": "AND last_epoch = $2" in pg and "pub async fn renew_in_transaction" in pg and "pub async fn release_in_transaction" in pg,
         "postgres_resource_check_holds_and_checks_live_authority_row": "FOR SHARE" in pg and "lease_expires_at > clock_timestamp()" in pg and "check_and_advance_resource_fence" in pg,
         "postgres_requires_same_tenant_context": "current_setting('kelson.tenant_id', true)" in pg and "mismatched" in pg,
-        "postgres_platform_scope_requires_platform_role": "role != \"kelson_platform\"" in pg,
+        "postgres_platform_scope_requires_platform_role": "role != \"eghil_platform\"" in pg,
         "postgres_fencing_tables_enable_rls": "ENABLE ROW LEVEL SECURITY" in pg_migration and "tenant_or_platform_fence_counters" in pg_migration,
         "postgres_tenant_rls_derives_from_current_tenant": "kelson_current_tenant()" in pg_migration,
         "mysql_transactional_active_lease_allocation": "INSERT IGNORE INTO keel_coordination_fence_counters" in mysql and "lease_expires_at <= UTC_TIMESTAMP(6)" in mysql,

@@ -51,7 +51,7 @@ This increment provides the required transaction seam, but does **not** yet repl
 
 ### Authorization
 
-- PostgreSQL applies an explicit adapter tenant predicate and database RLS (`kelson_platform` for cross-tenant relay work; tenant roles are anchored to `kelson_current_tenant()`). Adapter-owned transactions set `kelson.tenant_id` transaction-locally and reject a conflicting context; no session-level GUC is left behind. Caller-owned domain transactions must already carry the matching tenant GUC before the domain mutation: the append helper rejects an unset or conflicting context and never retrofits authority after earlier statements. RLS is the final barrier, not a replacement for adapter scoping.
+- PostgreSQL applies an explicit adapter tenant predicate and database RLS (`eghil_platform` for cross-tenant relay work; tenant roles are anchored to `kelson_current_tenant()`). Adapter-owned transactions set `kelson.tenant_id` transaction-locally and reject a conflicting context; no session-level GUC is left behind. Caller-owned domain transactions must already carry the matching tenant GUC before the domain mutation: the append helper rejects an unset or conflicting context and never retrofits authority after earlier statements. RLS is the final barrier, not a replacement for adapter scoping.
 - MySQL has no native RLS. Every adapter must be constructed with `OutboxAccessScope::Platform` or `OutboxAccessScope::Tenant(tenant_uuid)`. Cross-tenant relay workers must use a dedicated platform-authorized pool. Tenant-scope construction rejects nil UUID and every query includes a scope predicate.
 
 Do not share a platform-scoped MySQL adapter with tenant request paths. The Rust scope is a guardrail, not a substitute for distinct DB credentials and service composition.
@@ -81,7 +81,7 @@ Do not share a platform-scoped MySQL adapter with tenant request paths. The Rust
 | High-cardinality `EXPLAIN` / lock contention / crash recovery | NOT RUN |
 | Canonical ExecutionBackend migration to `platform_outbox` | OPEN — routing/topic compatibility is unresolved |
 
-Live tests activate when `KEEL_TEST_POSTGRES_PLATFORM_URL` or `KEEL_TEST_MYSQL_PLATFORM_URL` is set to a migrated platform-role database. A skipped environment-gated test is not evidence of database acceptance.
+Live tests activate when `EGHIL_TEST_POSTGRES_PLATFORM_URL` or `EGHIL_TEST_MYSQL_PLATFORM_URL` is set to a migrated platform-role database. A skipped environment-gated test is not evidence of database acceptance.
 
 ## Remaining CONT-03 exit work
 

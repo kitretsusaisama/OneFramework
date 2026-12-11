@@ -663,7 +663,7 @@ impl RolePrivilegeStatus {
             return Err(AppError::validation(format!(
                 "MNC-P6-2: application runtime must not connect as privileged/owner role '{}' \
                  (rolsuper={}, rolbypassrls={}); use eghil_tenant or eghil_platform via DATABASE_URL \
-                 and reserve eghil_owner for KEEL_MIGRATIONS_URL",
+                 and reserve eghil_owner for EGHIL_MIGRATIONS_URL",
                 self.role_name, self.is_superuser, self.bypass_rls
             )));
         }

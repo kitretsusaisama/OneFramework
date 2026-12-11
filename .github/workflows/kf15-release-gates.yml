@@ -4,8 +4,8 @@ on:
   pull_request:
     paths:
       - 'crates/release/**'
-      - 'platform/keel-deployment/**'
-      - 'platform/keel-integrity/**'
+      - 'platform/eghil-deployment/**'
+      - 'platform/eghil-integrity/**'
       - 'specs/release/**'
       - 'trust/**'
       - 'tools/generate-sbom.*'
@@ -21,8 +21,8 @@ on:
     branches: [main]
     paths:
       - 'crates/release/**'
-      - 'platform/keel-deployment/**'
-      - 'platform/keel-integrity/**'
+      - 'platform/eghil-deployment/**'
+      - 'platform/eghil-integrity/**'
       - 'specs/release/**'
       - 'trust/**'
       - 'tools/generate-sbom.*'
@@ -81,10 +81,10 @@ jobs:
       - name: Verify formatting
         run: cargo fmt --all -- --check
       - name: Compile KF15 crates
-        run: cargo check --locked -p release -p keel-integrity -p keel-deployment --all-targets
+        run: cargo check --locked -p release -p eghil-integrity -p eghil-deployment --all-targets
       - name: Clippy KF15 crates
-        run: cargo clippy --locked -p release -p keel-integrity -p keel-deployment --all-targets -- -D warnings
+        run: cargo clippy --locked -p release -p eghil-integrity -p eghil-deployment --all-targets -- -D warnings
       - name: Test KF15 crates
-        run: cargo test --locked -p release -p keel-integrity -p keel-deployment --all-targets
+        run: cargo test --locked -p release -p eghil-integrity -p eghil-deployment --all-targets
       - name: Signed Unix installer integration
         run: bash install/tests/run.sh

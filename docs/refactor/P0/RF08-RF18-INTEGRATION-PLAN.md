@@ -1,7 +1,7 @@
 # KELSON RF08–RF18 — Integrated Architecture and Runtime Continuation
 
 **Status:** implementation tranche in progress; workstream definitions are newly proposed for this source snapshot. They are not pre-existing ratified requirements.  
-**Basis:** `KELSON_P0_OneShot_Bundle.zip`, source tree `kelson_kf23_work`; no Git metadata or Rust toolchain is available in this execution environment.
+**Basis:** `EGHIL_P0_OneShot_Bundle.zip`, source tree `kelson_kf23_work`; no Git metadata or Rust toolchain is available in this execution environment.
 
 ## Why this tranche exists
 

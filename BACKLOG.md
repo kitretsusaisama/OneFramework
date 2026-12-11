@@ -383,7 +383,7 @@ Provide one explicit coordination contract for cache locks, unique-job admission
 - [x] Deny concurrent active lease allocation; renew/release require exact live generation; expired tokens are rejected even before successor allocation.
 - [x] Add resource-side authority-row locking and same-transaction fence checks for protected mutations.
 - [x] Add forward/reversible expiry migrations; legacy counter rows are expired at cutover.
-- [x] Add PostgreSQL tenant RLS and `kelson_platform`-only platform namespace policy.
+- [x] Add PostgreSQL tenant RLS and `eghil_platform`-only platform namespace policy.
 - [ ] Prove failover durability, MySQL hostile-tenant isolation and token exhaustion against live DBs.
 
 ### CONT-03 — Redis adapter correctness and lifecycle
@@ -754,7 +754,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 - [x] Logout propagates revocation failure; password reset revokes PATs, JWTs and sessions before password replacement (still not one atomic credential transaction).
 - [x] Live principal and tenant membership checks for sessions, PATs and JWTs; malformed present tenant claims fail closed.
 - [x] Session exact-deadline expiry, atomic store APIs, session rotation, live authority middleware and stale-session refusal.
-- [x] Require stable `KEEL_SESSION_SECRET` (minimum 32 bytes) for sessions in Staging/Prod.
+- [x] Require stable `EGHIL_SESSION_SECRET` (minimum 32 bytes) for sessions in Staging/Prod.
 - [x] Scope graph rejects cross-tenant parent/child links and mismatched tenant grants.
 - [x] Ed25519 compact-JWS federation verifier validates signature before claim mapping; claims and mappings are bounded. This is not full OIDC/SAML integration.
 - [x] Durable PostgreSQL/MySQL delegated-grant persistence with tenant-composite parent references, parent-chain validation, attenuation, expiry, revocation tombstones and concurrent ancestor locking.
@@ -939,10 +939,10 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 ### KF10.10 — trusted execution ingress and context attestation
 
 - [x] Add a host-owned Ed25519 `ContextIssuer` and boot-pinned `ContextVerifier`; sign only builder-origin contexts and reject guest snapshots or re-signing of an already verified context.
-- [x] Load the production PKCS#8 signing key from the protected `KEEL_SECRETS_DIR/context-attestation-ed25519.pkcs8.hex` file; development environment/fixed-key fallbacks are restricted to Dev/Test.
+- [x] Load the production PKCS#8 signing key from the protected `EGHIL_SECRETS_DIR/context-attestation-ed25519.pkcs8.hex` file; development environment/fixed-key fallbacks are restricted to Dev/Test.
 - [x] Validate production secret paths before fetch: regular non-symlink files, canonical containment under the secret root, bounded 1..4096-byte file size, no group/other permissions or owner execute, and a non-group/world-writable secret directory.
 - [x] Require a separate PostgreSQL replay URL from `context-replay-database-url`; reject non-PostgreSQL URLs and require exactly one lowercase `sslmode=verify-full` query parameter.
-- [x] Add startup replay-store validation: `session_user` and `current_user` must both be `kelson_platform`; reject read-only standby (`pg_is_in_recovery()`); transactionally exercise INSERT, expired-nonce ON CONFLICT UPDATE and DELETE under forced RLS, then roll back.
+- [x] Add startup replay-store validation: `session_user` and `current_user` must both be `eghil_platform`; reject read-only standby (`pg_is_in_recovery()`); transactionally exercise INSERT, expired-nonce ON CONFLICT UPDATE and DELETE under forced RLS, then roll back.
 - [x] Use a separate replay pool (max 2 connections) from the ordinary application pool; production never falls back to `InMemoryContextReplayGuard`. Dev/Test logs that process-local replay is not multi-replica qualified.
 - [x] Inject the verifier into the production Engine and pin the signer, principal store and membership store in `DispatchBus`.
 - [x] Make `DispatchBus::dispatch` re-read active principal state and exact tenant membership itself immediately before signing. Require a tenant for Tenant-plane work; require tenantless Platform-plane context; validate membership for any tenant-bound Edge context.

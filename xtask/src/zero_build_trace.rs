@@ -5,7 +5,7 @@
 //! reading an enum; the counts here come from the operating system instead.
 //!
 //! **Layer 1 — `RUSTC_WRAPPER`.** `Cargo` is told to launch every compilation
-//! through this executable (see `KEEL_RUSTC_WRAP_MODE` in `main`), which appends one
+//! through this executable (see `EGHIL_RUSTC_WRAP_MODE` in `main`), which appends one
 //! NDJSON record and then execs the real `rustc`. It counts what Cargo dispatches
 //! and nothing else.
 //!
@@ -265,8 +265,8 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         .args(&lane[1..])
         .current_dir(root)
         .env("RUSTC_WRAPPER", &wrapper)
-        .env("KEEL_RUSTC_WRAP_MODE", "1")
-        .env("KEEL_RUSTC_COUNTER_LOG", &log)
+        .env("EGHIL_RUSTC_WRAP_MODE", "1")
+        .env("EGHIL_RUSTC_COUNTER_LOG", &log)
         .output();
 
     let traced = match (session, lane_result) {

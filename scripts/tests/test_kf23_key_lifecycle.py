@@ -92,8 +92,8 @@ def test_credential_epochs_use_transactional_counters_and_safe_mysql_triggers() 
 def test_mysql_provisioning_removes_wide_kf20_update_before_scoped_lifecycle_update() -> None:
     provision = read("database/provisioning/mysql_kf23_key_agent.sql")
     for table in ("keel_runtime_hpke_peer_certificates", "keel_runtime_hpke_recipient_keys"):
-        revoke = f"REVOKE SELECT, INSERT, UPDATE ON `YOUR_DB`.{table} FROM 'kelson_trust_verifier'@'%'"
-        narrow = f"GRANT UPDATE (status, revoked_at) ON `YOUR_DB`.{table} TO 'kelson_trust_verifier'@'%'"
+        revoke = f"REVOKE SELECT, INSERT, UPDATE ON `YOUR_DB`.{table} FROM 'eghil_trust_verifier'@'%'"
+        narrow = f"GRANT UPDATE (status, revoked_at) ON `YOUR_DB`.{table} TO 'eghil_trust_verifier'@'%'"
         assert revoke in provision
         assert narrow in provision
         assert provision.index(revoke) < provision.index(narrow)
@@ -158,8 +158,8 @@ def test_postgres_trust_verifier_has_column_scoped_credential_updates() -> None:
     original_down = read("database/migrations/20261127000001_kf23_key_agent_durable_grants.down.sql")
     up = read("database/migrations/20261127000004_kf23_credential_privilege_narrowing.up.sql")
     down = read("database/migrations/20261127000004_kf23_credential_privilege_narrowing.down.sql")
-    assert "GRANT SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys TO kelson_trust_verifier" in original_up
-    assert "REVOKE SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys FROM kelson_trust_verifier" in original_down
+    assert "GRANT SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys TO eghil_trust_verifier" in original_up
+    assert "REVOKE SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys FROM eghil_trust_verifier" in original_down
     assert "REVOKE UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys" in up
     assert "GRANT UPDATE (status,revoked_at)" in up
     assert "REVOKE UPDATE (status,revoked_at)" in down

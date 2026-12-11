@@ -91,7 +91,7 @@ skip_paths = []
 default_monthly_operations = 100000
 [telemetry]
 # S5 Sentinel runtime (specs/STAGE-SENTINEL-SPEC.md). Frozen at boot like all
-# config (STAGE-0 SS10); env overlay KEEL_TELEMETRY_* still applies. Declare
+# config (STAGE-0 SS10); env overlay EGHIL_TELEMETRY_* still applies. Declare
 # console AND file: the runtime only auto-adds a console exporter when the
 # exporter map is empty.
 level = "info"

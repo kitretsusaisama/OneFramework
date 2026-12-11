@@ -97,7 +97,7 @@ Additional source consistency checks in the same suite verify:
 | C02 — row-lock lifetime | **Source repair applied** | Compile and prove two independent connections block/serialize correctly on both engines. |
 | C03 — raw-query tenant joins | **Source repair applied** | Native adversarial tenant isolation tests under restricted principals. |
 | C04 — unsafe MySQL shadow copy | **Unsafe path disabled** | Implement and qualify safe non-INSTANT migration support; current non-INSTANT ALTER operations intentionally block. |
-| C05 — PostgreSQL tenant GUC | **Source repair applied** | Execute with actual `kelson_tenant`, `kelson_platform` and report roles; verify no pooled GUC leakage. |
+| C05 — PostgreSQL tenant GUC | **Source repair applied** | Execute with actual `eghil_tenant`, `eghil_platform` and report roles; verify no pooled GUC leakage. |
 | C06 — ORM Unit of Work | **Partially repaired** | General cross-adapter transaction interface; integrate `ModelRuntime`, `create_many`, hooks, audit and outbox into one commit boundary. |
 | C07 — MySQL upsert semantics | **Source repair applied** | Native multi-unique and concurrency matrix; verify schema/model unique-target metadata constraints. |
 | C08 — MySQL write/readback | **Source repair applied in helper paths** | Audit every write path and run two-writer race tests; verify returned image semantics. |

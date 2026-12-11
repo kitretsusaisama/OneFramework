@@ -88,7 +88,7 @@ pub struct AppConfig {
     /// secrets are never rendered regardless of this flag.
     #[serde(default)]
     pub debug: bool,
-    /// The active configuration profile (the `KEEL_APP_PROFILE` layer).
+    /// The active configuration profile (the `EGHIL_APP_PROFILE` layer).
     ///
     /// Recorded so an operator can see WHICH preset the instance is
     /// running - a deployment that asked for a profile and silently got the
@@ -172,7 +172,7 @@ pub struct CacheSection {
     #[serde(default)]
     pub driver: CacheDriver,
     /// The shared cache's endpoint (the `redis` driver's URL). The
-    /// environment may override it (`KEEL_CACHE_REDIS_URL`).
+    /// environment may override it (`EGHIL_CACHE_REDIS_URL`).
     #[serde(default)]
     pub redis_url: Option<String>,
 }
@@ -1212,7 +1212,7 @@ impl PlatformConfig {
     /// keys the config file omits.
     pub fn load(path: Option<&std::path::Path>) -> Result<Self, AppError> {
         let app_env_hint = std::env::var("APP_ENV")
-            .or_else(|_| std::env::var("KEEL_APP_ENV"))
+            .or_else(|_| std::env::var("EGHIL_APP_ENV"))
             .unwrap_or_else(|_| "dev".to_string());
         let mut dotenv_overlay = BTreeMap::new();
         if let Some(p) = path {
@@ -1286,17 +1286,17 @@ impl PlatformConfig {
                 });
             }
         }
-        // An unknown KEEL_DATABASE_DRIVER is refused (fail-closed): a typo
+        // An unknown EGHIL_DATABASE_DRIVER is refused (fail-closed): a typo
         // must not silently leave the driver on its default and open the
         // wrong engine.
-        if let Ok(raw) = std::env::var("KEEL_DATABASE_DRIVER") {
+        if let Ok(raw) = std::env::var("EGHIL_DATABASE_DRIVER") {
             let normalized = raw.to_ascii_lowercase();
             if !matches!(
                 normalized.as_str(),
                 "postgres" | "postgresql" | "pg" | "mysql" | "mariadb"
             ) {
                 return Err(AppError::validation(format!(
-                    "KEEL_DATABASE_DRIVER={raw:?} is not a known driver (postgres, mysql)"
+                    "EGHIL_DATABASE_DRIVER={raw:?} is not a known driver (postgres, mysql)"
                 )));
             }
         }
@@ -1311,7 +1311,7 @@ impl PlatformConfig {
         Ok(cfg)
     }
 
-    /// Environment overrides (KEEL_SECTION_KEY). Last writer wins; file values are
+    /// Environment overrides (EGHIL_SECTION_KEY). Last writer wins; file values are
     /// only a middle layer.
     pub fn apply_env(&mut self) {
         self.apply_env_with(|k| std::env::var(k).ok());
@@ -1323,13 +1323,13 @@ impl PlatformConfig {
     where
         F: Fn(&str) -> Option<String>,
     {
-        if let Some(v) = get("KEEL_APP_NAME") {
+        if let Some(v) = get("EGHIL_APP_NAME") {
             self.app.name = v;
         }
-        if let Some(v) = get("KEEL_APP_LISTEN") {
+        if let Some(v) = get("EGHIL_APP_LISTEN") {
             self.app.listen = v;
         }
-        if let Some(v) = get("KEEL_APP_ENV") {
+        if let Some(v) = get("EGHIL_APP_ENV") {
             match v.to_ascii_lowercase().as_str() {
                 "dev" => self.app.env = Environment::Dev,
                 "test" => self.app.env = Environment::Test,
@@ -1338,7 +1338,7 @@ impl PlatformConfig {
                 _ => {}
             }
         }
-        if let Some(v) = get("KEEL_DATABASE_URL") {
+        if let Some(v) = get("EGHIL_DATABASE_URL") {
             match self.database.as_mut() {
                 Some(db) => db.url = v,
                 None => {
@@ -1355,9 +1355,9 @@ impl PlatformConfig {
                 }
             }
         }
-        if let Some(v) = get("KEEL_DATABASE_DRIVER") {
+        if let Some(v) = get("EGHIL_DATABASE_DRIVER") {
             // The driver must be overridable by the environment like the URL
-            // is: without it, a deployment that points `KEEL_DATABASE_URL` at
+            // is: without it, a deployment that points `EGHIL_DATABASE_URL` at
             // MySQL still opens a Postgres pool and fails with an opaque
             // database error. An unknown driver refuses the load
             // (fail-closed), like the typed driver itself.
@@ -1390,26 +1390,26 @@ impl PlatformConfig {
                 }
             }
         }
-        if let Some(v) = get("KEEL_CACHE_REDIS_URL") {
+        if let Some(v) = get("EGHIL_CACHE_REDIS_URL") {
             self.cache.redis_url = Some(v);
         }
-        if let Some(v) = get("KEEL_AUTH_JWT_SECRET") {
+        if let Some(v) = get("EGHIL_AUTH_JWT_SECRET") {
             self.auth.jwt_secret = v;
         }
-        if let Some(v) = get("KEEL_AUTH_JWT_ISSUER") {
+        if let Some(v) = get("EGHIL_AUTH_JWT_ISSUER") {
             self.auth.jwt_issuer = v;
         }
-        if let Some(v) = get("KEEL_AUTH_JWT_AUDIENCE") {
+        if let Some(v) = get("EGHIL_AUTH_JWT_AUDIENCE") {
             self.auth.jwt_audience = v;
         }
-        if let Some(v) = get("KEEL_AUTH_JWT_ACTIVE_KID") {
+        if let Some(v) = get("EGHIL_AUTH_JWT_ACTIVE_KID") {
             self.auth.jwt_active_kid = v;
         }
         // P7.1.1c: resolve app key through SecretProvider (EnvProvider).
         let mut app_key_overlay = BTreeMap::new();
-        if let Some(v) = get("KEEL_SECRET_APP_KEY").or_else(|| get(&["KEEL", "_APP_KEY"].concat()))
+        if let Some(v) = get("EGHIL_SECRET_APP_KEY").or_else(|| get(&["KEEL", "_APP_KEY"].concat()))
         {
-            app_key_overlay.insert("KEEL_SECRET_APP_KEY".to_string(), v);
+            app_key_overlay.insert("EGHIL_SECRET_APP_KEY".to_string(), v);
         }
         let app_key_provider = secrets::CompositeProvider::new().register(
             "env",
@@ -1421,13 +1421,13 @@ impl PlatformConfig {
         ) {
             self.app.key = secret.expose().to_string();
         }
-        if let Some(v) = get("KEEL_OTP_PROVIDER") {
+        if let Some(v) = get("EGHIL_OTP_PROVIDER") {
             self.otp.provider = v;
         }
-        if let Some(v) = get("KEEL_STORAGE_ENDPOINT") {
+        if let Some(v) = get("EGHIL_STORAGE_ENDPOINT") {
             self.storage.endpoint = v;
         }
-        if let Some(v) = get("KEEL_STORAGE_BUCKET") {
+        if let Some(v) = get("EGHIL_STORAGE_BUCKET") {
             self.storage.bucket = v;
         }
     }
@@ -2043,7 +2043,7 @@ mod tests {
     #[test]
     fn env_override_wins_over_file() {
         let mut cfg = PlatformConfig::default();
-        cfg.apply_env_with(|k| (k == "KEEL_APP_LISTEN").then(|| "127.0.0.1:9999".to_string()));
+        cfg.apply_env_with(|k| (k == "EGHIL_APP_LISTEN").then(|| "127.0.0.1:9999".to_string()));
         assert_eq!(cfg.app.listen, "127.0.0.1:9999");
     }
 }
@@ -2200,7 +2200,7 @@ mod phase5_config_schema_tests {
     /// - `load(None)` — no config file at all: the compiled defaults plus the
     ///   environment overlay, with no read attempted.
     /// - `load(Some(missing))` — a path that is not there: **refused**, naming
-    ///   the file. A typo in `KEEL_CONFIG` must never silently boot the
+    ///   the file. A typo in `EGHIL_CONFIG` must never silently boot the
     ///   defaults (that would be a production app running with, say, the dev
     ///   secret).
     #[test]

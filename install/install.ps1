@@ -9,11 +9,11 @@
 #       [-DryRun] [-BaseUrl URL] [-InstallDir DIR] [-NoPathUpdate]
 #
 # Environment:
-#   KELSON_RELEASE_BASE  release download root (default: newest GitHub Release)
-#   KELSON_INSTALL_DIR   install directory (default: %USERPROFILE%\.kelson\bin)
-#   KELSON_REPOSITORY    owner/repo override (default: kitretsusaisama/kelson)
-#   KELSON_RELEASE_TRUST_DIR  out-of-band directory of <key-id>.pem release-role keys
-#   KELSON_REQUIRE_PROVENANCE  defaults to required; explicitly set 0/false/no
+#   EGHIL_RELEASE_BASE  release download root (default: newest GitHub Release)
+#   EGHIL_INSTALL_DIR   install directory (default: %USERPROFILE%\.kelson\bin)
+#   EGHIL_REPOSITORY    owner/repo override (default: kitretsusaisama/kelson)
+#   EGHIL_RELEASE_TRUST_DIR  out-of-band directory of <key-id>.pem release-role keys
+#   EGHIL_REQUIRE_PROVENANCE  defaults to required; explicitly set 0/false/no
 #                        only for non-HTTPS staging (refused for HTTPS origins)
 #
 # Evidence: the manifest signature is always verified before parsing. When
@@ -33,11 +33,11 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$Repo = if ($env:KELSON_REPOSITORY) { $env:KELSON_REPOSITORY } else { 'kitretsusaisama/kelson' }
+$Repo = if ($env:EGHIL_REPOSITORY) { $env:EGHIL_REPOSITORY } else { 'kitretsusaisama/kelson' }
 $DefaultBase = "https://github.com/$Repo/releases/latest/download"
 $RequireProvenance = $true
-if ($env:KELSON_REQUIRE_PROVENANCE) {
-    switch ($env:KELSON_REQUIRE_PROVENANCE.ToLowerInvariant()) {
+if ($env:EGHIL_REQUIRE_PROVENANCE) {
+    switch ($env:EGHIL_REQUIRE_PROVENANCE.ToLowerInvariant()) {
         '1' { $RequireProvenance = $true }
         'true' { $RequireProvenance = $true }
         'yes' { $RequireProvenance = $true }
@@ -45,15 +45,15 @@ if ($env:KELSON_REQUIRE_PROVENANCE) {
         'false' { $RequireProvenance = $false }
         'no' { $RequireProvenance = $false }
         default {
-            Write-Error "install [!!]: KELSON_REQUIRE_PROVENANCE must be 1/true/yes or 0/false/no (got '$($env:KELSON_REQUIRE_PROVENANCE)')"
+            Write-Error "install [!!]: EGHIL_REQUIRE_PROVENANCE must be 1/true/yes or 0/false/no (got '$($env:EGHIL_REQUIRE_PROVENANCE)')"
             exit 1
         }
     }
 }
 $BaseUrlExplicit = $PSBoundParameters.ContainsKey('BaseUrl')
-if (-not $BaseUrl -and $env:KELSON_RELEASE_BASE) { $BaseUrl = $env:KELSON_RELEASE_BASE }
+if (-not $BaseUrl -and $env:EGHIL_RELEASE_BASE) { $BaseUrl = $env:EGHIL_RELEASE_BASE }
 if (-not $InstallDir) {
-    if ($env:KELSON_INSTALL_DIR) { $InstallDir = $env:KELSON_INSTALL_DIR }
+    if ($env:EGHIL_INSTALL_DIR) { $InstallDir = $env:EGHIL_INSTALL_DIR }
     else { $InstallDir = Join-Path $env:USERPROFILE '.kelson\bin' }
 }
 
@@ -64,9 +64,9 @@ if ($Version -and $Version -notmatch '^[0-9A-Za-z.+-]+$') {
     exit 1
 }
 
-if ($env:KELSON_TARGET) {
-    if ($env:KELSON_TARGET -ne 'x86_64-pc-windows-msvc') {
-        Write-Error "install [!!]: KELSON_TARGET '$($env:KELSON_TARGET)' is not a Windows release target"
+if ($env:EGHIL_TARGET) {
+    if ($env:EGHIL_TARGET -ne 'x86_64-pc-windows-msvc') {
+        Write-Error "install [!!]: EGHIL_TARGET '$($env:EGHIL_TARGET)' is not a Windows release target"
         exit 1
     }
     $Target = 'x86_64-pc-windows-msvc'
@@ -97,7 +97,7 @@ if ($BaseUrl -match '^https://' -and -not $RequireProvenance) {
     throw 'refusing to disable required provenance for an HTTPS release origin'
 }
 if ($BaseUrl -notmatch '^https://') {
-    if ($BaseUrl -match '^(http|file)://' -and ($BaseUrlExplicit -or $env:KELSON_RELEASE_BASE)) {
+    if ($BaseUrl -match '^(http|file)://' -and ($BaseUrlExplicit -or $env:EGHIL_RELEASE_BASE)) {
         Say "warning: non-HTTPS release base (staging only): $BaseUrl"
     } else {
         Write-Error "install [!!]: base URL must be https:// (got '$BaseUrl')"
@@ -122,8 +122,8 @@ function Fetch-File([string]$Url, [string]$OutFile) {
 }
 
 function Verify-ReleaseSignature([string]$SignaturePath, [string]$PayloadPath, [string]$Label, [string]$SlsaManifestPath = '', [switch]$ValidateInstallManifest) {
-    if (-not $env:KELSON_RELEASE_TRUST_DIR) {
-        throw 'KELSON_RELEASE_TRUST_DIR must point to out-of-band pinned release-role PEM keys'
+    if (-not $env:EGHIL_RELEASE_TRUST_DIR) {
+        throw 'EGHIL_RELEASE_TRUST_DIR must point to out-of-band pinned release-role PEM keys'
     }
     $Verifier = Join-Path $PSScriptRoot 'verify-release-signature.py'
     $Python = Get-Command 'python3' -ErrorAction SilentlyContinue
@@ -136,7 +136,7 @@ function Verify-ReleaseSignature([string]$SignaturePath, [string]$PayloadPath, [
     if (-not $Python) { throw 'Python 3 is required for strict Ed25519 release-signature verification' }
     $PythonArgs = @($PythonPrefix) + @(
         $Verifier, '--signature', $SignaturePath, '--payload', $PayloadPath,
-        '--trust-dir', $env:KELSON_RELEASE_TRUST_DIR
+        '--trust-dir', $env:EGHIL_RELEASE_TRUST_DIR
     )
     if ($SlsaManifestPath) { $PythonArgs += @('--slsa-manifest', $SlsaManifestPath) }
     if ($ValidateInstallManifest) { $PythonArgs += @('--validate-install-manifest') }
@@ -188,7 +188,7 @@ try {
     }
     $ProvenanceFile = "kelson-$($Manifest.version).intoto.json"
     if ($RequireProvenance -and -not $SbomFile) {
-        throw "KELSON_REQUIRE_PROVENANCE=1 but the manifest declares no SBOM evidence to chain"
+        throw "EGHIL_REQUIRE_PROVENANCE=1 but the manifest declares no SBOM evidence to chain"
     }
 
     Say "release $($Manifest.version) for $Target (min $($Asset.min_os))"

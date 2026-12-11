@@ -21,7 +21,7 @@
 //!
 //! ```text
 //! cargo build --release --target wasm32-wasip1 -p keel-module-marker
-//! KELSON_MODULE_MARKER=v2 cargo build --release --target wasm32-wasip1 -p keel-module-marker
+//! EGHIL_MODULE_MARKER=v2 cargo build --release --target wasm32-wasip1 -p keel-module-marker
 //! ```
 //!
 //! The correct target is `wasm32-wasip1`, not `wasm32-unknown-unknown`: the
@@ -31,7 +31,7 @@
 
 /// The marker this build embeds. Resolved at compile time, so it is part of the
 /// artifact's bytes and not something a request can influence.
-const MARKER: &str = match option_env!("KELSON_MODULE_MARKER") {
+const MARKER: &str = match option_env!("EGHIL_MODULE_MARKER") {
     Some(value) => value,
     None => "v1",
 };

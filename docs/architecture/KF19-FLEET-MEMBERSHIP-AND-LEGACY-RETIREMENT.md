@@ -82,7 +82,7 @@ Membership transitions and KF17 commit serialize on the fleet head row. Lease ac
 
 ## 6. Persistence and adapter parity
 
-PostgreSQL uses platform-only RLS (`kelson_platform`) and immutable-event triggers. MySQL uses InnoDB transactional tables and immutable-event triggers; its effective authorization boundary is the restricted database account/privilege set and service deployment configuration. Both adapters:
+PostgreSQL uses platform-only RLS (`eghil_platform`) and immutable-event triggers. MySQL uses InnoDB transactional tables and immutable-event triggers; its effective authorization boundary is the restricted database account/privilege set and service deployment configuration. Both adapters:
 
 - validate state transitions in the contract layer;
 - lock the fleet head before a membership write;

@@ -48,14 +48,14 @@ printf 'NOTE: This does not qualify external HSM/KMS, physical TPM, PostgreSQL/M
 
 if [[ "${KF23_RUN_DB_TESTS:-0}" == "1" ]]; then
   : "${KF20_MIGRATIONS_POSTGRES_URL:?Set isolated PostgreSQL migration-owner URL}"
-  : "${DATABASE_URL:?Set kelson_platform PostgreSQL URL}"
-  : "${KF20_TRUST_DATABASE_URL:?Set kelson_trust_verifier PostgreSQL URL}"
-  : "${KF23_KEY_AGENT_POSTGRES_URL:?Set kelson_key_agent PostgreSQL URL}"
+  : "${DATABASE_URL:?Set eghil_platform PostgreSQL URL}"
+  : "${KF20_TRUST_DATABASE_URL:?Set eghil_trust_verifier PostgreSQL URL}"
+  : "${KF23_KEY_AGENT_POSTGRES_URL:?Set eghil_key_agent PostgreSQL URL}"
   cargo test --locked -p adapters --features kf23-key-agent-postgres --test kf20_fleet_trust_tests -- --ignored
   : "${KF20_MIGRATIONS_MYSQL_URL:?Set isolated MySQL migration-admin URL}"
-  : "${MYSQL_URL:?Set kelson_platform MySQL URL}"
-  : "${KF20_TRUST_MYSQL_URL:?Set kelson_trust_verifier MySQL URL}"
-  : "${KF23_KEY_AGENT_MYSQL_URL:?Set kelson_key_agent MySQL URL}"
+  : "${MYSQL_URL:?Set eghil_platform MySQL URL}"
+  : "${KF20_TRUST_MYSQL_URL:?Set eghil_trust_verifier MySQL URL}"
+  : "${KF23_KEY_AGENT_MYSQL_URL:?Set eghil_key_agent MySQL URL}"
   : "${KF23_KEY_AGENT_MYSQL_PASSWORD:?Set MySQL key-agent password for isolated test DB}"
   cargo test --locked -p adapters --features kf23-key-agent-mysql --test kf20_fleet_trust_tests -- --ignored
 else

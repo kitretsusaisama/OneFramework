@@ -12,7 +12,7 @@
 //!   access-snapshot install). There is no authorization bypass: every `run`
 //!   goes through the engine's PolicyAuthz against the installed snapshot, so
 //!   capability denial behaves identically to the HTTP edge (tested).
-//! - Dev/test tool: refused in prod unless `KEEL_SHELL_ALLOW=1`.
+//! - Dev/test tool: refused in prod unless `EGHIL_SHELL_ALLOW=1`.
 
 use std::io::Write;
 use std::sync::Arc;
@@ -376,11 +376,11 @@ fn json_unbalanced(s: &str) -> bool {
 /// silent pump otherwise so scripts can pipe commands).
 pub async fn run(state: AppState, graph: &PlatformGraph) -> Result<(), Box<dyn std::error::Error>> {
     if state.env.is_prod()
-        && !std::env::var("KEEL_SHELL_ALLOW")
+        && !std::env::var("EGHIL_SHELL_ALLOW")
             .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
             .unwrap_or(false)
     {
-        return Err("kelson shell is disabled in prod (set KEEL_SHELL_ALLOW=1 to override)".into());
+        return Err("kelson shell is disabled in prod (set EGHIL_SHELL_ALLOW=1 to override)".into());
     }
     println!(
         "kelson shell (B-29) — env {} | {} module(s), {} operation(s) | type `help`",

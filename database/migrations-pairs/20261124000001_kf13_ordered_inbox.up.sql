@@ -22,7 +22,7 @@ CREATE INDEX ix_platform_inbox_cursor_updated
 ALTER TABLE platform_inbox_aggregate_cursors ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_inbox_aggregate_cursors
     ON platform_inbox_aggregate_cursors
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
-REVOKE ALL ON TABLE platform_inbox_aggregate_cursors FROM kelson_platform, kelson_tenant;
-GRANT SELECT, INSERT, UPDATE ON TABLE platform_inbox_aggregate_cursors TO kelson_platform, kelson_tenant;
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+REVOKE ALL ON TABLE platform_inbox_aggregate_cursors FROM eghil_platform, eghil_tenant;
+GRANT SELECT, INSERT, UPDATE ON TABLE platform_inbox_aggregate_cursors TO eghil_platform, eghil_tenant;

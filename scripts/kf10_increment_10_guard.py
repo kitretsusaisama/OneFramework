@@ -59,7 +59,7 @@ def run_checks() -> dict:
         "production_signer_is_loaded_only_from_protected_file",
         'SecretRef::new("file", SIGNING_KEY_FILE)' in security
         and "if !production" in security
-        and "KEEL_CONTEXT_ATTESTATION_KEY_HEX" in security
+        and "EGHIL_CONTEXT_ATTESTATION_KEY_HEX" in security
         and "using fixed development-only context attestation key" in security,
         "environment and deterministic development key fallbacks are explicitly non-production only",
     )
@@ -97,8 +97,8 @@ def run_checks() -> dict:
         "SELECT session_user" in replay
         and "SELECT current_user" in replay
         and "SELECT pg_is_in_recovery()" in replay
-        and 'session_role != "kelson_platform"' in replay
-        and 'active_role != "kelson_platform"' in replay
+        and 'session_role != "eghil_platform"' in replay
+        and 'active_role != "eghil_platform"' in replay
         and "now() - interval '1 second'" in replay
         and "ON CONFLICT (issuer_id, nonce) DO UPDATE" in replay
         and "let replay_update_ok = matches!(replay_update.as_ref(), Some(Ok(Some(1))))" in replay
@@ -132,7 +132,7 @@ def run_checks() -> dict:
     add(
         "replay_table_is_platform_only_and_role_is_not_superuser_or_bypassrls",
         "FORCE ROW LEVEL SECURITY" in migration
-        and "current_user = 'kelson_platform'" in migration
+        and "current_user = 'eghil_platform'" in migration
         and "GRANT SELECT, INSERT, UPDATE, DELETE" in migration
         and "LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS" in roles,
         "global replay relation is force-RLS restricted and the dedicated role has no RLS bypass",
@@ -206,11 +206,11 @@ def run_checks() -> dict:
 
     blockers = [
         "Worker ingress is still disabled: the host does not yet bootstrap a production WorkerAuthenticator and JobClaimBroker with a tenant-scoped job-effect binding. The existing worker remains fail-closed.",
-        "Execution-context replay uses a dedicated PostgreSQL kelson_platform pool and a bounded supervised expiry pruner. Key rotation/overlap and independent trust-root distribution are not implemented; operational rotation procedure and secret-manager integration remain open.",
+        "Execution-context replay uses a dedicated PostgreSQL eghil_platform pool and a bounded supervised expiry pruner. Key rotation/overlap and independent trust-root distribution are not implemented; operational rotation procedure and secret-manager integration remain open.",
         "Membership and principal state are re-read immediately before attestation, but this check is not atomically fenced with every protected database effect. KF05 transactional authorization/revocation fencing remains required to close the revocation race.",
         "Edge callers with tenantless contexts receive only active-principal validation; endpoint-specific edge/session authority must remain enforced by route middleware and its own live session checks.",
         "Functional tenant upload/download, multipart, search, event/outbox, idempotency, audit and other data-plane consumers remain incomplete or explicitly fail-closed from KF10.09.",
-        "Staging/Production require a deployed primary PostgreSQL replay database, a kelson_platform credential, migrated replay table, protected 0600 secret files and matching signing key; no live deployment was available to qualify this.",
+        "Staging/Production require a deployed primary PostgreSQL replay database, a eghil_platform credential, migrated replay table, protected 0600 secret files and matching signing key; no live deployment was available to qualify this.",
         "No Rust compiler, Cargo toolchain, psql or mysql client is available here. Native compilation, formatter, migration execution and cross-replica adversarial verification are not run.",
         "Repository-wide KF00/KF01 blockers and 181 architecture review warnings remain from the missing crates/build target and pre-existing policy/ownership issues.",
     ]

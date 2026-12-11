@@ -10,7 +10,7 @@
   "implemented": [
     "Host-owned Ed25519 execution-context issuer and boot-pinned verifier",
     "Production signing key loaded only from protected file SecretProvider and bounded private-file validation",
-    "Separate PostgreSQL replay pool with exact kelson_platform session/current role and writable-primary startup checks",
+    "Separate PostgreSQL replay pool with exact eghil_platform session/current role and writable-primary startup checks",
     "Replay startup probe exercises INSERT, expired-nonce ON CONFLICT UPDATE, DELETE, and transaction rollback",
     "Cluster-wide atomic nonce reservation using PostgreSQL upsert under forced RLS",
     "Bounded JoinSet-owned replay-pruner supervisor with worker restart backoff capped at 30 seconds",

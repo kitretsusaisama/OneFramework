@@ -231,8 +231,8 @@ CREATE TRIGGER trg_kf06_workflow_definitions_immutable
 CREATE TRIGGER trg_kf06_workflow_events_append_only
     BEFORE UPDATE ON platform_workflow_events
     FOR EACH ROW EXECUTE FUNCTION kf06_reject_workflow_history_update();
-REVOKE UPDATE, DELETE ON TABLE platform_workflow_definitions, platform_workflow_events FROM kelson_platform, kelson_tenant;
-GRANT SELECT, INSERT ON TABLE platform_workflow_definitions, platform_workflow_events TO kelson_platform, kelson_tenant;
+REVOKE UPDATE, DELETE ON TABLE platform_workflow_definitions, platform_workflow_events FROM eghil_platform, eghil_tenant;
+GRANT SELECT, INSERT ON TABLE platform_workflow_definitions, platform_workflow_events TO eghil_platform, eghil_tenant;
 
 -- Tenant roles only see their own tenant rows. Platform runtime roles may operate
 -- across tenant/platform scope; table ownership remains with the migration owner.
@@ -244,6 +244,6 @@ BEGIN
     'platform_workflow_checkpoints','platform_workflow_compensations','platform_workflow_approval_gates','platform_workflow_approvals','platform_workflow_timers']
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
-    EXECUTE format('CREATE POLICY tenant_isolation_%I ON %I USING (tenant_id = kelson_current_tenant() OR current_user = ''kelson_platform'') WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = ''kelson_platform'')', t, t);
+    EXECUTE format('CREATE POLICY tenant_isolation_%I ON %I USING (tenant_id = kelson_current_tenant() OR current_user = ''eghil_platform'') WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = ''eghil_platform'')', t, t);
   END LOOP;
 END $$;

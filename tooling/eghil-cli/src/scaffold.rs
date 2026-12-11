@@ -339,12 +339,12 @@ use eghil_framework::tokio;
 /// The **file**, not the directory: `.configuration("config")` is documented as
 /// accepting a directory, but the loader calls `read_to_string` on it and fails
 /// with `config read config: Access is denied (os error 5)`. Override with
-/// `KEEL_CONFIG_PATH` in tests and deployments.
+/// `EGHIL_CONFIG_PATH` in tests and deployments.
 const CONFIG: &str = "config/app.toml";
 
 #[tokio::main]
 async fn main() -> Result<(), AppError> {
-    let config = std::env::var("KEEL_CONFIG_PATH").unwrap_or_else(|_| CONFIG.to_string());
+    let config = std::env::var("EGHIL_CONFIG_PATH").unwrap_or_else(|_| CONFIG.to_string());
 
     Kelson::app("{{app_id}}")
         .configuration(config)
@@ -477,14 +477,14 @@ async fn the_router_composes_the_application_and_host_routes() {
 # a typo here fails the build the first time the app boots.
 #
 # Boot order: defaults <- package defaults <- profile <- this file <- .env <-
-# environment. `KEEL_APP_LISTEN` and friends therefore override this file.
+# environment. `EGHIL_APP_LISTEN` and friends therefore override this file.
 
 [app]
 name = "{{app_id}}"
 env = "dev"
 # 8080 is a commonly occupied port (other services, another checkout, a
 # container). If `cargo run` fails to bind, override it WITHOUT editing this
-# file: `KEEL_APP_LISTEN=127.0.0.1:19080 cargo run` — the environment beats the
+# file: `EGHIL_APP_LISTEN=127.0.0.1:19080 cargo run` — the environment beats the
 # file, which is the documented boot order.
 listen = "127.0.0.1:8080"
 debug = true
@@ -514,18 +514,18 @@ cache_dir = "storage/framework/views"
 # operator reaches for first. Environment beats the config file, always.
 
 # Where the HTTP listener binds (overrides [app].listen in config/app.toml).
-# KEEL_APP_LISTEN=127.0.0.1:8080
+# EGHIL_APP_LISTEN=127.0.0.1:8080
 
 # dev | test | staging | prod. Non-dev environments refuse to boot on a
 # placeholder app key or a weak JWT secret -- that is deliberate.
-# KEEL_APP_ENV=dev
+# EGHIL_APP_ENV=dev
 
 # Generate with `kelson key:generate`. Required in prod.
-# KEEL_APP_KEY=
+# EGHIL_APP_KEY=
 
 # The database is optional: without it the app boots and /readyz reports the
 # degraded posture rather than pretending to be durable.
-# KEEL_DATABASE_URL=postgres://user:pass@localhost:5432/app
+# EGHIL_DATABASE_URL=postgres://user:pass@localhost:5432/app
 "#
         .to_string(),
     ));
@@ -592,7 +592,7 @@ cargo run
 
 Then open <http://127.0.0.1:8080/>.
 
-The port comes from `config/app.toml` (`[app].listen`). Set `KEEL_APP_LISTEN` to
+The port comes from `config/app.toml` (`[app].listen`). Set `EGHIL_APP_LISTEN` to
 override it without editing the file.
 
 ## Test

@@ -86,20 +86,20 @@ CREATE INDEX ix_kf18_admission_activation_expiry
 ALTER TABLE keel_runtime_serving_nodes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_serving_nodes FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf18_serving_nodes_platform_only ON keel_runtime_serving_nodes FOR ALL
-    USING (current_user = 'kelson_platform') WITH CHECK (current_user = 'kelson_platform');
+    USING (current_user = 'eghil_platform') WITH CHECK (current_user = 'eghil_platform');
 ALTER TABLE keel_runtime_serving_node_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_serving_node_events FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf18_serving_node_events_platform_only ON keel_runtime_serving_node_events FOR ALL
-    USING (current_user = 'kelson_platform') WITH CHECK (current_user = 'kelson_platform');
+    USING (current_user = 'eghil_platform') WITH CHECK (current_user = 'eghil_platform');
 ALTER TABLE keel_runtime_serving_admission_leases ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_serving_admission_leases FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf18_admission_leases_platform_only ON keel_runtime_serving_admission_leases FOR ALL
-    USING (current_user = 'kelson_platform') WITH CHECK (current_user = 'kelson_platform');
+    USING (current_user = 'eghil_platform') WITH CHECK (current_user = 'eghil_platform');
 
 REVOKE ALL ON keel_runtime_serving_nodes, keel_runtime_serving_node_events, keel_runtime_serving_admission_leases FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE ON keel_runtime_serving_nodes TO kelson_platform;
-GRANT SELECT, INSERT ON keel_runtime_serving_node_events TO kelson_platform;
-GRANT SELECT, INSERT, UPDATE ON keel_runtime_serving_admission_leases TO kelson_platform;
+GRANT SELECT, INSERT, UPDATE ON keel_runtime_serving_nodes TO eghil_platform;
+GRANT SELECT, INSERT ON keel_runtime_serving_node_events TO eghil_platform;
+GRANT SELECT, INSERT, UPDATE ON keel_runtime_serving_admission_leases TO eghil_platform;
 
 CREATE TRIGGER trg_kf18_serving_node_events_immutable
     BEFORE UPDATE OR DELETE ON keel_runtime_serving_node_events

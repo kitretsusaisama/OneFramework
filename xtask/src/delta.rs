@@ -769,9 +769,9 @@ pub fn run_rustc_counter(args: &[String]) -> ExitCode {
     // The log is per lane, not per machine. It used to be one fixed temp path
     // appended to by every run, so a second lane reported the first lane's
     // compilers - which is exactly backwards for a counter whose whole job is to
-    // say "zero". `KEEL_RUSTC_COUNTER_LOG` lets the caller pin the file and
+    // say "zero". `EGHIL_RUSTC_COUNTER_LOG` lets the caller pin the file and
     // truncate it before the lane starts.
-    let log_path = std::env::var_os("KEEL_RUSTC_COUNTER_LOG")
+    let log_path = std::env::var_os("EGHIL_RUSTC_COUNTER_LOG")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| std::env::temp_dir().join("keel-rustc-counter.ndjson"));
     let crate_name = rustc_args

@@ -145,7 +145,7 @@ A real production deployment will need an approved sequence along these lines:
 2. Establish HSM/KMS/TEE ownership, partitions/objects, authentication and audit.
 3. Enroll recipient public keys and bind them to `(authority_key, node_id, recipient_key_id)`.
 4. Enroll host peer certificates and bind certificate digests to current host identity epochs.
-5. Set up dedicated `kelson_key_agent` database principal/role and TLS CA/certificate rotation.
+5. Set up dedicated `eghil_key_agent` database principal/role and TLS CA/certificate rotation.
 6. Apply and verify DB migrations with the migration owner.
 7. Configure the trusted release issuer and evidence verifier chain.
 8. Publish signed encrypted descriptors and ciphertext into an immutable registry.

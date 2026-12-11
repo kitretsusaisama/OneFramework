@@ -11,7 +11,7 @@
 - Tenant-scoped claim expiry sweeps remain tenant-scoped.
 - Legacy ID-only `complete`, `fail`, `complete_for`, `fail_for` and `defer` methods fail closed. Tenant-scoped completion/failure helpers require the claimed `DurableJob` and delegate to fenced APIs.
 - Unfenced administrative `kill` is restricted to unclaimed `pending`/`failed` work. Running work requires `kill_claim` with the live fence.
-- The `KEEL_JOBS_ENGINE_PATH=0` direct-handler bypass was removed from the worker example. Without a trusted issuer, the engine path denies execution rather than bypassing verification.
+- The `EGHIL_JOBS_ENGINE_PATH=0` direct-handler bypass was removed from the worker example. Without a trusted issuer, the engine path denies execution rather than bypassing verification.
 - Static guard and regression fixtures were extended for the deadline and compatibility mutation invariants.
 
 ## Verification performed

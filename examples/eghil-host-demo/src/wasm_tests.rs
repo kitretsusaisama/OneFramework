@@ -3274,7 +3274,7 @@ fn marker_entry() -> WasmModuleEntry {
 /// two.
 ///
 /// The marker asserted is the one THIS test was built with: rebuild the
-/// artifact as `KELSON_MODULE_MARKER=v2` and build the test with the same
+/// artifact as `EGHIL_MODULE_MARKER=v2` and build the test with the same
 /// variable, and the assertion follows it. A fixture moved to v2 while the
 /// tree still builds the test as v1 fails loudly instead of quietly serving
 /// bytes nobody reviewed.
@@ -3295,7 +3295,7 @@ async fn compiled_marker_module_loads_and_answers_with_its_build_marker() {
     let out = dispatch_attested(&bus, ctx(), &op("marker.read"), json!({}), None)
         .await
         .expect("the marker dispatches");
-    let expected = option_env!("KELSON_MODULE_MARKER").unwrap_or("v1");
+    let expected = option_env!("EGHIL_MODULE_MARKER").unwrap_or("v1");
     assert_eq!(out.result["marker"], json!(expected), "{}", out.result);
     assert_eq!(
         out.result["operation"],

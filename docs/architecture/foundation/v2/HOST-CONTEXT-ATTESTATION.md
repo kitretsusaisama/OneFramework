@@ -47,7 +47,7 @@ See `trust/context-signing.example.toml` for configuration shape only. Its all-z
 9. one-time nonce reservation using `ContextReplayGuard`;
 10. conversion to a privately constructed `VerifiedHost` context.
 
-The replay interface must implement atomic insert-if-absent across all replicas accepting the same issuer. Its key is `(issuer_id, nonce)` and the record remains until expiry. The bounded `InMemoryContextReplayGuard` is only for tests or one-process development. A PostgreSQL adapter now performs atomic reservation using a uniqueness constraint and forced platform-only RLS; production bootstrap still must wire every verifier replica to the primary database through the dedicated `kelson_platform` pool and pass cross-replica race tests. MySQL has no equivalent adapter yet. Storage errors and capacity exhaustion fail closed.
+The replay interface must implement atomic insert-if-absent across all replicas accepting the same issuer. Its key is `(issuer_id, nonce)` and the record remains until expiry. The bounded `InMemoryContextReplayGuard` is only for tests or one-process development. A PostgreSQL adapter now performs atomic reservation using a uniqueness constraint and forced platform-only RLS; production bootstrap still must wire every verifier replica to the primary database through the dedicated `eghil_platform` pool and pass cross-replica race tests. MySQL has no equivalent adapter yet. Storage errors and capacity exhaustion fail closed.
 
 ## 4. Authority immutability
 
@@ -68,7 +68,7 @@ The public `ContextBuilder` remains a local construction API and is explicitly *
 ## 6. Explicit limitations
 
 1. External HTTP/CLI ingress still needs full end-to-end authentication, membership and scope resolution before it receives signer access; the internal agent/job/command adapters are not proof that every external dispatch boundary is migrated.
-2. A PostgreSQL cluster-wide replay adapter and platform-only RLS migration exist, but production bootstrap has not demonstrated that every verifier replica uses the primary database through the dedicated `kelson_platform` pool. MySQL has no equivalent shared replay adapter.
+2. A PostgreSQL cluster-wide replay adapter and platform-only RLS migration exist, but production bootstrap has not demonstrated that every verifier replica uses the primary database through the dedicated `eghil_platform` pool. MySQL has no equivalent shared replay adapter.
 3. Key storage, rotation rollout, HSM/KMS integration and emergency revocation propagation are not implemented.
 4. Job attestation binds the complete current `DurableJob` record, but `DurableJob` does not contain an independently verifiable monotonically increasing lease-fencing generation/token. The context deadline is capped by the earlier of the durable job deadline and System-profile timeout, but this does not replace a store-issued lease fence. `JobEngineRunner` also retains a convenience local-signing path; production must isolate signer access behind an authenticated claim broker and bind the store-issued fence before execution. Until then, stale-lease prevention is not fully attested.
 5. Signer isolation from plugins and handlers is an application deployment responsibility and has no compile-time capability barrier yet.
@@ -94,7 +94,7 @@ atomic reservation using one `INSERT .. ON CONFLICT .. DO UPDATE .. WHERE ..
 RETURNING` statement. The migration `20261119000001_context_attestation_replay.sql`
 creates the global nonce table with a primary key on `(issuer_id, nonce)`, an
 expiry index, forced RLS and a platform-only policy. Its pool must authenticate
-as `kelson_platform` and target the primary database. It must not use a tenant
+as `eghil_platform` and target the primary database. It must not use a tenant
 pool or an asynchronously replicated read replica. Expired rows are removed by
 the bounded `prune_expired` maintenance method; cleanup failure does not make
 verification accept a duplicate nonce.

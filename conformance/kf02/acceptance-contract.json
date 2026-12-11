@@ -72,7 +72,7 @@
       ],
       "remaining": [
         "authenticated external HTTP/CLI ingress and signer isolation behind membership/scope resolution are not demonstrated end-to-end",
-        "production bootstrap has not proven every replica uses PgContextReplayGuard against the primary database through a dedicated kelson_platform pool; MySQL replay adapter is absent",
+        "production bootstrap has not proven every replica uses PgContextReplayGuard against the primary database through a dedicated eghil_platform pool; MySQL replay adapter is absent",
         "signing-key provisioning, HSM/KMS integration, rotation and revocation propagation remain incomplete",
         "monotonic claim_generation, 900-second lease-liveness checks and hard-deadline predicates are implemented in source; qualify PostgreSQL/MySQL migrations and adapter behavior against live databases",
         "JobEngineRunner still has a convenience signing path that can sign a caller-supplied DurableJob; remove it and isolate signing behind an authenticated broker that reloads and validates the live store claim",

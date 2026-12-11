@@ -34,17 +34,17 @@ The current sources use environment-specific values in addition to the typed fil
 
 | Variable | Use | Notes |
 |---|---|---|
-| `KEEL_CONFIG` | Path to config file in `your-app/apps/api` | Defaults to `config/dev.toml` in that example |
-| `KEEL_TENANT_DATABASE_URL` | Tenant database URL | Example falls back to `[database].url` in development; production should separate identity/permissions |
-| `KEEL_PLATFORM_DATABASE_URL` | Platform DB URL | Same development fallback caveat |
+| `EGHIL_CONFIG` | Path to config file in `your-app/apps/api` | Defaults to `config/dev.toml` in that example |
+| `EGHIL_TENANT_DATABASE_URL` | Tenant database URL | Example falls back to `[database].url` in development; production should separate identity/permissions |
+| `EGHIL_PLATFORM_DATABASE_URL` | Platform DB URL | Same development fallback caveat |
 | `RUST_LOG` | Telemetry/log-level override | Application applies this to telemetry config |
-| `KEEL_MIGRATIONS_URL` | Migration owner connection in DB bootstrap/runbooks | Must use dedicated owner credential |
-| `KEEL_BOOTSTRAP_URL` | PostgreSQL role bootstrap connection | Privileged bootstrap only; do not expose to app process |
-| `KEEL_OWNER_PASSWORD` | `kelson_owner` bootstrap password | Supplied as a protected psql variable |
-| `KEEL_PLATFORM_PASSWORD` | platform runtime password | Separate from tenant and verifier identities |
-| `KEEL_REPORT_PASSWORD` | reporting password | Read-only role |
-| `KEEL_TRUST_VERIFIER_PASSWORD` | verifier role password | Must not be shared with normal API runtime |
-| `KEEL_KEY_AGENT_PASSWORD` | key-agent role password | Dedicated least-privilege key-agent service only |
+| `EGHIL_MIGRATIONS_URL` | Migration owner connection in DB bootstrap/runbooks | Must use dedicated owner credential |
+| `EGHIL_BOOTSTRAP_URL` | PostgreSQL role bootstrap connection | Privileged bootstrap only; do not expose to app process |
+| `EGHIL_OWNER_PASSWORD` | `kelson_owner` bootstrap password | Supplied as a protected psql variable |
+| `EGHIL_PLATFORM_PASSWORD` | platform runtime password | Separate from tenant and verifier identities |
+| `EGHIL_REPORT_PASSWORD` | reporting password | Read-only role |
+| `EGHIL_TRUST_VERIFIER_PASSWORD` | verifier role password | Must not be shared with normal API runtime |
+| `EGHIL_KEY_AGENT_PASSWORD` | key-agent role password | Dedicated least-privilege key-agent service only |
 
 This table lists variables evidenced by checked-in code and SQL. It is not a complete global environment-variable registry; confirm every consumer before deployment.
 
@@ -55,7 +55,7 @@ For local `docker-compose.yml`:
 - PostgreSQL: `postgres://keel:keel_dev_only@localhost:5432/keel`;
 - MySQL: `mysql://keel:keel_dev_only@localhost:3306/keel`.
 
-The `your-app` sample can split tenant and platform URLs through `KEEL_TENANT_DATABASE_URL` and `KEEL_PLATFORM_DATABASE_URL`, but its dev fallback uses one URL. A production deployment must use dedicated database users/roles and exact connection grants.
+The `your-app` sample can split tenant and platform URLs through `EGHIL_TENANT_DATABASE_URL` and `EGHIL_PLATFORM_DATABASE_URL`, but its dev fallback uses one URL. A production deployment must use dedicated database users/roles and exact connection grants.
 
 ## 19.6 Security-sensitive configuration review
 

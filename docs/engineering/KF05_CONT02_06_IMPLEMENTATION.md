@@ -23,7 +23,7 @@ This is not a release claim. The repository cannot currently be compiled from th
 - Allocation is denied while the current durable lease is live. An expired lease is advanced to a new epoch under the same row lock; renew/release require the exact current epoch and a still-live lease.
 - Protected-resource helpers lock and validate both the authoritative epoch and its live expiry, then hold a shared lock on the authority row through the business transaction's commit. A successor allocator/renewer/releaser must wait for that transaction; after expiry, the old token is denied even before a successor has been allocated.
 - Migration `20261121000005_kf05_fencing_lease_expiry` expires any legacy counter-only rows at cutover so pre-upgrade tokens do not silently retain authority.
-- PostgreSQL fencing tables use RLS. Tenant operations require the transaction-local `kelson.tenant_id` to match the typed UUID scope; platform namespace operations require `kelson_platform`.
+- PostgreSQL fencing tables use RLS. Tenant operations require the transaction-local `kelson.tenant_id` to match the typed UUID scope; platform namespace operations require `eghil_platform`.
 - PostgreSQL reversible migration pair added under `database/migrations-pairs/`.
 
 ### Contract boundary
@@ -68,7 +68,7 @@ The authority namespace must be stable for every writer of the same protected re
 - `UniqueMiddleware` associates lease metadata with the durable job ID rather than shared middleware state.
 - Worker cache adapters convert the cache token to/from the opaque unique-job and scheduler handles and release using compare-token cache release.
 - Scheduler one-server and overlap locks return exact `ScheduleLockLease` handles; stale handles cannot release successors.
-- Worker startup rejects `KEEL_CLUSTER_MODE=1` when only the process-local cache lock backend is configured.
+- Worker startup rejects `EGHIL_CLUSTER_MODE=1` when only the process-local cache lock backend is configured.
 
 ### Limitations
 

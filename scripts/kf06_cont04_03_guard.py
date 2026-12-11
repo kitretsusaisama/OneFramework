@@ -75,7 +75,7 @@ def run_checks(root: Path) -> dict[str, Any]:
         "platform_scope_is_explicit_for_host_workers": "WorkflowAccessScope::Platform" in host,
         "host_depends_on_platform_workflow_contracts": "platform-services = { workspace = true }" in host_cargo,
         "backlog_records_cont04_03_source_and_runtime_gates": "CONT-04-03" in backlog and ("transactional inbox-to-job handoff" in backlog or "inbox-to-job transactional handoff" in backlog) and "runtime" in backlog.lower(),
-        "runbook_distinguishes_source_from_live_acceptance": "have not been executed in this environment" in runbook and "kelson_platform" in runbook,
+        "runbook_distinguishes_source_from_live_acceptance": "have not been executed in this environment" in runbook and "eghil_platform" in runbook,
         "architecture_doc_exists_and_marks_runtime_gates": bool(architecture) and "NOT_RUN" in architecture,
     }
     passed = sum(checks.values())

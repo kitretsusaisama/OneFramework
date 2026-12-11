@@ -148,149 +148,149 @@ FOR EACH ROW EXECUTE FUNCTION kf23_key_agent_audit_immutable();
 -- Dedicated runtime identity. It can read only trust/activation projections,
 -- consume pre-registered grants, and append secret-free audit events.
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='kelson_key_agent') THEN
-    RAISE EXCEPTION 'Create kelson_key_agent via database/roles.sql before applying KF23 migration';
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='eghil_key_agent') THEN
+    RAISE EXCEPTION 'Create eghil_key_agent via database/roles.sql before applying KF23 migration';
   END IF;
 END $$;
 
 CREATE POLICY kf23_key_agent_activation_read ON keel_runtime_activation_heads FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_trust_verifier_activation_read ON keel_runtime_activation_heads FOR SELECT
-  USING(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier');
 CREATE POLICY kf23_key_agent_activation_events_read ON keel_runtime_activation_events FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_trust_verifier_activation_events_read ON keel_runtime_activation_events FOR SELECT
-  USING(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier');
 CREATE POLICY kf23_key_agent_fleet_heads_read ON keel_runtime_fleet_heads FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_trust_verifier_fleet_heads_read ON keel_runtime_fleet_heads FOR SELECT
-  USING(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier');
 CREATE POLICY kf23_key_agent_fleet_head_events_read ON keel_runtime_fleet_head_events FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_trust_verifier_fleet_head_events_read ON keel_runtime_fleet_head_events FOR SELECT
-  USING(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier');
 CREATE POLICY kf23_key_agent_fleet_member_events_read ON keel_runtime_fleet_member_events FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_trust_verifier_fleet_member_events_read ON keel_runtime_fleet_member_events FOR SELECT
-  USING(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier');
 CREATE POLICY kf23_key_agent_serving_node_events_read ON keel_runtime_serving_node_events FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_trust_verifier_serving_node_events_read ON keel_runtime_serving_node_events FOR SELECT
-  USING(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier');
 CREATE POLICY kf23_key_agent_fleet_members_read ON keel_runtime_fleet_members FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_key_agent_serving_nodes_read ON keel_runtime_serving_nodes FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_trust_verifier_serving_nodes_read ON keel_runtime_serving_nodes FOR SELECT
-  USING(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier');
 CREATE POLICY kf23_key_agent_admission_leases_read ON keel_runtime_serving_admission_leases FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_key_agent_trust_policies_read ON keel_runtime_fleet_trust_policies FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_key_agent_expected_identity_read ON keel_runtime_fleet_expected_host_identities FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_key_agent_attestations_read ON keel_runtime_fleet_host_attestations FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 CREATE POLICY kf23_key_agent_consumed_challenge_read ON keel_runtime_fleet_attestation_challenges FOR SELECT
-  USING(current_user='kelson_key_agent');
+  USING(current_user='eghil_key_agent');
 GRANT SELECT (authority_key,node_id,challenge_id,consumed_at)
-  ON keel_runtime_fleet_attestation_challenges TO kelson_key_agent;
+  ON keel_runtime_fleet_attestation_challenges TO eghil_key_agent;
 
 ALTER TABLE keel_runtime_hpke_peer_certificates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_hpke_peer_certificates FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf23_peer_certificate_read ON keel_runtime_hpke_peer_certificates FOR SELECT
-  USING(current_user IN ('kelson_trust_verifier','kelson_key_agent'));
+  USING(current_user IN ('eghil_trust_verifier','eghil_key_agent'));
 CREATE POLICY kf23_peer_certificate_verifier_write ON keel_runtime_hpke_peer_certificates FOR ALL
-  USING(current_user='kelson_trust_verifier') WITH CHECK(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
 ALTER TABLE keel_runtime_hpke_recipient_keys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_hpke_recipient_keys FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf23_recipient_key_read ON keel_runtime_hpke_recipient_keys FOR SELECT
-  USING(current_user IN ('kelson_trust_verifier','kelson_key_agent'));
+  USING(current_user IN ('eghil_trust_verifier','eghil_key_agent'));
 CREATE POLICY kf23_recipient_key_verifier_write ON keel_runtime_hpke_recipient_keys FOR ALL
-  USING(current_user='kelson_trust_verifier') WITH CHECK(current_user='kelson_trust_verifier');
+  USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
 ALTER TABLE keel_runtime_hpke_key_agent_grants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_hpke_key_agent_grants FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf23_grant_read ON keel_runtime_hpke_key_agent_grants FOR SELECT
-  USING(current_user IN ('kelson_trust_verifier','kelson_key_agent'));
+  USING(current_user IN ('eghil_trust_verifier','eghil_key_agent'));
 CREATE POLICY kf23_grant_verifier_insert ON keel_runtime_hpke_key_agent_grants FOR INSERT
-  WITH CHECK(current_user='kelson_trust_verifier');
+  WITH CHECK(current_user='eghil_trust_verifier');
 CREATE POLICY kf23_grant_agent_consume ON keel_runtime_hpke_key_agent_grants FOR UPDATE
-  USING(current_user='kelson_key_agent' AND consumed_at IS NULL)
-  WITH CHECK(current_user='kelson_key_agent' AND consumed_at IS NOT NULL);
+  USING(current_user='eghil_key_agent' AND consumed_at IS NULL)
+  WITH CHECK(current_user='eghil_key_agent' AND consumed_at IS NOT NULL);
 ALTER TABLE keel_runtime_hpke_key_agent_audit ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_hpke_key_agent_audit FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf23_key_agent_audit_insert ON keel_runtime_hpke_key_agent_audit FOR INSERT
-  WITH CHECK(current_user='kelson_key_agent');
+  WITH CHECK(current_user='eghil_key_agent');
 CREATE POLICY kf23_platform_key_agent_audit_read ON keel_runtime_hpke_key_agent_audit FOR SELECT
-  USING(current_user='kelson_platform');
+  USING(current_user='eghil_platform');
 
 -- PostgreSQL requires UPDATE privilege on at least one column of each relation
 -- selected by a locking clause. These column-scoped grants exist only to permit
 -- FOR SHARE row locks while validating current authority. The key-agent UPDATE
 -- policies below admit row locking but WITH CHECK(false) denies row mutation.
 -- Identity replacement is fenced separately with FOR UPDATE on the parent row.
-GRANT UPDATE (attestation_id) ON keel_runtime_fleet_host_attestations TO kelson_key_agent, kelson_trust_verifier;
-GRANT UPDATE (policy_epoch) ON keel_runtime_fleet_trust_policies TO kelson_key_agent;
-GRANT UPDATE (identity_epoch) ON keel_runtime_fleet_expected_host_identities TO kelson_key_agent;
-GRANT UPDATE (authority_key) ON keel_runtime_fleet_heads TO kelson_key_agent, kelson_trust_verifier;
-GRANT UPDATE (membership_epoch) ON keel_runtime_fleet_members TO kelson_key_agent, kelson_trust_verifier;
-GRANT UPDATE (active_generation) ON keel_runtime_activation_heads TO kelson_key_agent, kelson_trust_verifier;
-GRANT UPDATE (state_sequence) ON keel_runtime_serving_nodes TO kelson_key_agent, kelson_trust_verifier;
-GRANT UPDATE (lease_expires_at) ON keel_runtime_serving_admission_leases TO kelson_key_agent, kelson_trust_verifier;
-GRANT UPDATE (certificate_epoch) ON keel_runtime_hpke_peer_certificates TO kelson_key_agent;
-GRANT UPDATE (key_epoch) ON keel_runtime_hpke_recipient_keys TO kelson_key_agent;
+GRANT UPDATE (attestation_id) ON keel_runtime_fleet_host_attestations TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (policy_epoch) ON keel_runtime_fleet_trust_policies TO eghil_key_agent;
+GRANT UPDATE (identity_epoch) ON keel_runtime_fleet_expected_host_identities TO eghil_key_agent;
+GRANT UPDATE (authority_key) ON keel_runtime_fleet_heads TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (membership_epoch) ON keel_runtime_fleet_members TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (active_generation) ON keel_runtime_activation_heads TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (state_sequence) ON keel_runtime_serving_nodes TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (lease_expires_at) ON keel_runtime_serving_admission_leases TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (certificate_epoch) ON keel_runtime_hpke_peer_certificates TO eghil_key_agent;
+GRANT UPDATE (key_epoch) ON keel_runtime_hpke_recipient_keys TO eghil_key_agent;
 
 -- UPDATE policies are also consulted by SELECT FOR SHARE. USING admits the
 -- read-lock operation; WITH CHECK(false) categorically rejects actual row updates.
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_host_attestations FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_trust_policies FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_expected_host_identities FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_heads FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_members FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_activation_heads FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_serving_nodes FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_serving_admission_leases FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_hpke_peer_certificates FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_hpke_recipient_keys FOR UPDATE
-  USING(current_user='kelson_key_agent') WITH CHECK(false);
+  USING(current_user='eghil_key_agent') WITH CHECK(false);
 CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_fleet_host_attestations FOR UPDATE
-  USING(current_user='kelson_trust_verifier') WITH CHECK(false);
+  USING(current_user='eghil_trust_verifier') WITH CHECK(false);
 CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_fleet_heads FOR UPDATE
-  USING(current_user='kelson_trust_verifier') WITH CHECK(false);
+  USING(current_user='eghil_trust_verifier') WITH CHECK(false);
 CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_fleet_members FOR UPDATE
-  USING(current_user='kelson_trust_verifier') WITH CHECK(false);
+  USING(current_user='eghil_trust_verifier') WITH CHECK(false);
 CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_activation_heads FOR UPDATE
-  USING(current_user='kelson_trust_verifier') WITH CHECK(false);
+  USING(current_user='eghil_trust_verifier') WITH CHECK(false);
 CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_serving_nodes FOR UPDATE
-  USING(current_user='kelson_trust_verifier') WITH CHECK(false);
+  USING(current_user='eghil_trust_verifier') WITH CHECK(false);
 CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_serving_admission_leases FOR UPDATE
-  USING(current_user='kelson_trust_verifier') WITH CHECK(false);
+  USING(current_user='eghil_trust_verifier') WITH CHECK(false);
 
 -- The trust verifier performs grant registration and therefore independently
 -- reads every authority/serving projection used by CURRENT_BINDING_SQL.
 GRANT SELECT ON keel_runtime_activation_heads,keel_runtime_activation_events,
   keel_runtime_fleet_heads,keel_runtime_fleet_member_events,keel_runtime_fleet_head_events,
-  keel_runtime_serving_nodes,keel_runtime_serving_node_events TO kelson_trust_verifier;
+  keel_runtime_serving_nodes,keel_runtime_serving_node_events TO eghil_trust_verifier;
 GRANT SELECT ON keel_runtime_activation_heads,keel_runtime_activation_events,
   keel_runtime_fleet_heads,keel_runtime_fleet_members,keel_runtime_fleet_member_events,
   keel_runtime_fleet_head_events,keel_runtime_serving_nodes,keel_runtime_serving_node_events,keel_runtime_serving_admission_leases,
   keel_runtime_fleet_trust_policies,keel_runtime_fleet_expected_host_identities,
-  keel_runtime_fleet_host_attestations TO kelson_key_agent;
+  keel_runtime_fleet_host_attestations TO eghil_key_agent;
 GRANT SELECT ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys,
-  keel_runtime_hpke_key_agent_grants TO kelson_key_agent;
-GRANT UPDATE (consumed_at) ON keel_runtime_hpke_key_agent_grants TO kelson_key_agent;
-GRANT INSERT ON keel_runtime_hpke_key_agent_audit TO kelson_key_agent;
-GRANT SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys TO kelson_trust_verifier;
-GRANT SELECT,INSERT ON keel_runtime_hpke_key_agent_grants TO kelson_trust_verifier;
-GRANT SELECT ON keel_runtime_hpke_key_agent_audit TO kelson_platform;
+  keel_runtime_hpke_key_agent_grants TO eghil_key_agent;
+GRANT UPDATE (consumed_at) ON keel_runtime_hpke_key_agent_grants TO eghil_key_agent;
+GRANT INSERT ON keel_runtime_hpke_key_agent_audit TO eghil_key_agent;
+GRANT SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys TO eghil_trust_verifier;
+GRANT SELECT,INSERT ON keel_runtime_hpke_key_agent_grants TO eghil_trust_verifier;
+GRANT SELECT ON keel_runtime_hpke_key_agent_audit TO eghil_platform;
 REVOKE ALL ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys,
   keel_runtime_hpke_key_agent_grants,keel_runtime_hpke_key_agent_audit FROM PUBLIC;

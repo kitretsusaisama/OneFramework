@@ -87,7 +87,7 @@ that removes it, and the rewrite is literal data, not code.
 [[api.adaptations]]
 id = "CFG-ADAPT-0001"        # unique codemod id
 adr = "0021"                 # ADR under specs/ADR that approved the change
-file = "kelson.toml"         # project-relative, or "*" for source files
+file = "eghil.toml"         # project-relative, or "*" for source files
 find = "old_key = true"      # exact literal, non-empty
 replace = "new_key = true"
 dimension = "profile"        # optional: boot-contract dimension the rewrite may move

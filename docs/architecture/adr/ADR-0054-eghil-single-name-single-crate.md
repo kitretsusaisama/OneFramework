@@ -94,9 +94,9 @@ package the release actually ships.
 | Published crate | `kelson` | `eghil` |
 | CLI binary | `kelson` | `eghil` |
 | Environment variables | `KEEL_*` (62), `KELSON_*` (30) | `EGHIL_*` |
-| Project profile file | `kelson.toml` | `eghil.toml` |
+| Project profile file | `eghil.toml` | `eghil.toml` |
 | WASM guest exports | `kelson_manifest/alloc/call/response_alloc` | `eghil_*` |
-| Trust root IDs | `kelson-dev*` | `eghil-dev*` |
+| Trust root IDs | `eghil-dev*` | `eghil-dev*` |
 
 The alias→package structure is preserved exactly: `eghil-execution` is the
 dependency key for package `eghil-engine` with lib `eghil_execution`. This ADR
@@ -135,13 +135,13 @@ already records this: *"The target is not 'delete platform/' — it is 'make
   `abi` discriminator is bumped so a stale guest is refused with an explicit ABI
   error rather than an opaque "export not found".
 - **Environment variables.** `KEEL_*` and `KELSON_*` become `EGHIL_*`.
-- **Project file.** `kelson.toml` becomes `eghil.toml`.
+- **Project file.** `eghil.toml` becomes `eghil.toml`.
 - **Published crate.** `kelson` becomes `eghil`; no version of the old name was
   ever published, so no deprecation release is owed.
 
 Two surfaces get a **one-release compatibility fallback**, because they are
 user-owned files rather than internal identifiers: the profile file (read
-`eghil.toml`, fall back to `kelson.toml` with a deprecation warning) and the
+`eghil.toml`, fall back to `eghil.toml` with a deprecation warning) and the
 environment variables (`EGHIL_*` preferred, `KEEL_*` honoured with a warning).
 Everything else is a clean break.
 

@@ -37,13 +37,13 @@ Every mutating operation follows this order in one database transaction:
 
 A connection error returned during `COMMIT` is an uncertain outcome. The caller must `read(authority_key)` and compare the exact `active_activation_id`, active generation number, and digest. It must not infer rollback from a lost acknowledgement.
 
-`read` locks the head against concurrent mutation while checking event-count continuity and the latest event projection. PostgreSQL reads additionally require `current_user = 'kelson_platform'`; a role hidden by RLS must never be interpreted as an empty authority.
+`read` locks the head against concurrent mutation while checking event-count continuity and the latest event projection. PostgreSQL reads additionally require `current_user = 'eghil_platform'`; a role hidden by RLS must never be interpreted as an empty authority.
 
 ## Database roles
 
 ### PostgreSQL
 
-The migration enables and forces RLS on both KF17 tables, revokes PUBLIC privileges, grants `SELECT, INSERT, UPDATE` on the head to `kelson_platform`, and grants `SELECT, INSERT` on events. It also grants the same minimum DML set needed by the reused KF05 fencing adapter (`SELECT, INSERT, UPDATE`) on `keel_coordination_fence_counters` and `keel_resource_fences`; KF05 RLS policies continue to limit platform rows to `kelson_platform`. The runtime adapter rejects any `current_user` other than `kelson_platform`. The role must not be superuser and must not have `BYPASSRLS`; event mutation is blocked by a trigger. The platform role also needs schema `USAGE`.
+The migration enables and forces RLS on both KF17 tables, revokes PUBLIC privileges, grants `SELECT, INSERT, UPDATE` on the head to `eghil_platform`, and grants `SELECT, INSERT` on events. It also grants the same minimum DML set needed by the reused KF05 fencing adapter (`SELECT, INSERT, UPDATE`) on `keel_coordination_fence_counters` and `keel_resource_fences`; KF05 RLS policies continue to limit platform rows to `eghil_platform`. The runtime adapter rejects any `current_user` other than `eghil_platform`. The role must not be superuser and must not have `BYPASSRLS`; event mutation is blocked by a trigger. The platform role also needs schema `USAGE`.
 
 ### MySQL
 
@@ -56,10 +56,10 @@ MySQL has no PostgreSQL-style RLS in this design. Deploy the adapter with a dedi
 Do not grant the runtime account `ALTER`, `DROP`, `TRIGGER`, or `DELETE` on these tables. The migration creates triggers that reject event updates and deletes, but an account able to alter schema can remove those triggers. Example grants (replace the database name and account host with deployment values):
 
 ```sql
-GRANT SELECT, INSERT, UPDATE ON `<database>`.keel_runtime_activation_heads TO 'kelson_platform'@'<host>';
-GRANT SELECT, INSERT ON `<database>`.keel_runtime_activation_events TO 'kelson_platform'@'<host>';
-GRANT SELECT, INSERT, UPDATE ON `<database>`.keel_coordination_fence_counters TO 'kelson_platform'@'<host>';
-GRANT SELECT, INSERT, UPDATE ON `<database>`.keel_resource_fences TO 'kelson_platform'@'<host>';
+GRANT SELECT, INSERT, UPDATE ON `<database>`.keel_runtime_activation_heads TO 'eghil_platform'@'<host>';
+GRANT SELECT, INSERT ON `<database>`.keel_runtime_activation_events TO 'eghil_platform'@'<host>';
+GRANT SELECT, INSERT, UPDATE ON `<database>`.keel_coordination_fence_counters TO 'eghil_platform'@'<host>';
+GRANT SELECT, INSERT, UPDATE ON `<database>`.keel_resource_fences TO 'eghil_platform'@'<host>';
 ```
 
 ## Important integration boundary

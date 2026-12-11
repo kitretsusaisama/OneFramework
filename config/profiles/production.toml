@@ -1,6 +1,6 @@
 # MNC-046 — production telemetry preset.
 #
-# Select it with `KEEL_APP_PROFILE=production` (or `app.profile = "production"`
+# Select it with `EGHIL_APP_PROFILE=production` (or `app.profile = "production"`
 # in the deployment's config file). The profile layer fills only keys the
 # config file omits, so a base config that declares no exporters gets this
 # whole preset: JSON logs, an OTLP/HTTP collector sink for the log and trace

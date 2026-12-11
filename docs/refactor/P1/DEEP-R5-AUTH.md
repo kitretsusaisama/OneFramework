@@ -30,7 +30,7 @@ S5.1 (unforgeable authority types), S5.2 (authorization engine), S5.3 (tenant da
 - **Verified: no Cedar, no Biscuit.** Authorizer of record = `PolicyEngine::decide` (keel-policies:116-233); harden deny-on-evaluation-error, revision/cache staleness, scope containment; Cedar/Biscuit only as optional ADR-backed adapters.
 
 ### Deep S5.3-01 — Tenant data plane fn-level
-- Roles `kelson_owner`/`kelson_platform`/`kelson_trust_verifier`/`kelson_key_agent`/`kelson_tenant`/`kelson_report` (`roles.sql:24-82`, no BYPASSRLS); fail-closed `current_setting('kelson.tenant_id')` (`foundation.sql:181`) + DB-login binding `kelson_session_tenant()` (`20261122000005:50`); `TenantGuardedPool` binding check + GUC re-check; tenant-leading keys; RLS restrictive/permissive; catalog proof zero rows (F9); leak tests §6.8; MySQL per-tenant DB (`tenant_pool.rs:301`).
+- Roles `kelson_owner`/`eghil_platform`/`eghil_trust_verifier`/`eghil_key_agent`/`eghil_tenant`/`kelson_report` (`roles.sql:24-82`, no BYPASSRLS); fail-closed `current_setting('kelson.tenant_id')` (`foundation.sql:181`) + DB-login binding `kelson_session_tenant()` (`20261122000005:50`); `TenantGuardedPool` binding check + GUC re-check; tenant-leading keys; RLS restrictive/permissive; catalog proof zero rows (F9); leak tests §6.8; MySQL per-tenant DB (`tenant_pool.rs:301`).
 
 ## 2. Missing items audit (R5)
 

@@ -89,7 +89,7 @@ surface = "workspace"
 [[api.adaptations]]
 id = "CFG-ADAPT-0001"        # unique codemod id, unique across the whole registry
 adr = "0021"                 # ADR under specs/ADR that approved the change
-file = "kelson.toml"         # project-relative, or "*" for source files
+file = "eghil.toml"         # project-relative, or "*" for source files
 find = "old_key = true"      # exact literal, non-empty
 replace = "new_key = true"   # exact literal; empty deletes the match
 since = "0.2.0"              # optional: first version already using the new spelling

@@ -45,19 +45,19 @@ BEGIN
     END LOOP;
 END $$;
 DROP FUNCTION IF EXISTS kelson_session_tenant();
-DROP TABLE IF EXISTS kelson_tenant_db_principals;
+DROP TABLE IF EXISTS eghil_tenant_db_principals;
 DROP TABLE IF EXISTS kf10_rls_force_state;
--- Restore only the exact direct privileges held by kelson_tenant before KF10.
+-- Restore only the exact direct privileges held by eghil_tenant before KF10.
 DO $$
 DECLARE r record;
 BEGIN
     FOR r IN SELECT relation_name, object_kind, privilege_type, is_grantable FROM kf10_tenant_acl_state LOOP
         IF r.object_kind = 'S' THEN
-            EXECUTE format('GRANT %s ON SEQUENCE %s TO kelson_tenant%s',
+            EXECUTE format('GRANT %s ON SEQUENCE %s TO eghil_tenant%s',
                 r.privilege_type, r.relation_name::regclass,
                 CASE WHEN r.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END);
         ELSE
-            EXECUTE format('GRANT %s ON TABLE %s TO kelson_tenant%s',
+            EXECUTE format('GRANT %s ON TABLE %s TO eghil_tenant%s',
                 r.privilege_type, r.relation_name::regclass,
                 CASE WHEN r.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END);
         END IF;

@@ -21,8 +21,8 @@ CONT-03A qualifies the PostgreSQL and MySQL implementations of the `platform_ser
 Use supported, pinned database versions from the project deployment matrix. Provide a dedicated test database and a platform-role URL for each engine:
 
 ```powershell
-$env:KEEL_TEST_POSTGRES_PLATFORM_URL = "postgres://..."
-$env:KEEL_TEST_MYSQL_PLATFORM_URL = "mysql://..."
+$env:EGHIL_TEST_POSTGRES_PLATFORM_URL = "postgres://..."
+$env:EGHIL_TEST_MYSQL_PLATFORM_URL = "mysql://..."
 ```
 
 The credentials must be suitable for migration and RLS tests. Do not use production credentials. PostgreSQL tests require the platform role and tenant-role behavior to be tested separately. MySQL has no native RLS; test the tenant adapter with least-privilege credentials and verify all tenant predicates.

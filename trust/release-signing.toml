@@ -10,18 +10,18 @@ min_version = "0.1.0"
 revoked_keys = []
 
 [roles]
-root = ["kelson-dev-root"]
-targets = ["kelson-dev-targets"]
+root = ["eghil-dev-root"]
+targets = ["eghil-dev-targets"]
 
 [[publisher]]
-id = "kelson-dev"
-key_ids = ["kelson-dev-targets"]
+id = "eghil-dev"
+key_ids = ["eghil-dev-targets"]
 
 [[key]]
-id = "kelson-dev-root"
+id = "eghil-dev-root"
 public_key = "3b6a27bcceb6a42d62a3a8d02a6f0d73653215771de243a63ac048a18b59da29"
 
 [[key]]
-id = "kelson-dev-targets"
+id = "eghil-dev-targets"
 public_key = "1111111111111111111111111111111111111111111111111111111111111111"
 

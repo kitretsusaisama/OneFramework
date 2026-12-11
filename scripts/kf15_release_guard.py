@@ -109,11 +109,11 @@ def audit_repository(root: Path) -> dict[str, Any]:
         "struct StrictJsonValue", "duplicate JSON object member", "let parsed: StrictJsonValue = serde_json::from_str(raw)",
     ))
     require("Unix installer verifies pinned release signatures", "install/install.sh", (
-        "KELSON_RELEASE_TRUST_DIR", "verify-release-signature.py", "install-manifest.json.sig",
+        "EGHIL_RELEASE_TRUST_DIR", "verify-release-signature.py", "install-manifest.json.sig",
         "provenance_signature", "REQUIRE_PROVENANCE=1",
     ))
     require("Windows installer verifies pinned release signatures", "install/install.ps1", (
-        "KELSON_RELEASE_TRUST_DIR", "verify-release-signature.py", "install-manifest.json.sig",
+        "EGHIL_RELEASE_TRUST_DIR", "verify-release-signature.py", "install-manifest.json.sig",
         "ProvenanceSignaturePath", "$RequireProvenance = $true", "'0' { $RequireProvenance = $false }",
     ))
     require("Signed installer integration scenarios", "install/tests/run.sh", (

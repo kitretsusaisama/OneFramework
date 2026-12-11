@@ -35,7 +35,7 @@ Do not roll back to local Activator/ServingBridge while any node may still be se
 
 ## Dedicated verifier database principal
 
-KF20 trust-ledger writes must use the dedicated `kelson_trust_verifier` principal, not the general `kelson_platform` runtime credential. The platform principal receives read-only access to the trust projections needed for serving admission and activation cutover. The verifier principal receives narrowly scoped write access to trust policy, expected-host identity, challenge and receipt tables. It must be isolated to the attestation-verification control plane, stored in a separate secret scope, and must not be shared with ordinary APIs or fleet workers. PostgreSQL role bootstrap accepts `trust_verifier_password` in `database/roles.sql`; MySQL DBAs must provision the equivalent account and the exact table grants before enabling the ledger.
+KF20 trust-ledger writes must use the dedicated `eghil_trust_verifier` principal, not the general `eghil_platform` runtime credential. The platform principal receives read-only access to the trust projections needed for serving admission and activation cutover. The verifier principal receives narrowly scoped write access to trust policy, expected-host identity, challenge and receipt tables. It must be isolated to the attestation-verification control plane, stored in a separate secret scope, and must not be shared with ordinary APIs or fleet workers. PostgreSQL role bootstrap accepts `trust_verifier_password` in `database/roles.sql`; MySQL DBAs must provision the equivalent account and the exact table grants before enabling the ledger.
 
 
 ## MySQL verifier account and table grants
@@ -43,18 +43,18 @@ KF20 trust-ledger writes must use the dedicated `kelson_trust_verifier` principa
 Provision the dedicated account through the DBA secret process before exposing the trust manager. Replace `YOUR_DB` with the database name and inject passwords from the secret manager; never commit the concrete values. Example least-privilege grants:
 
 ```sql
-CREATE USER IF NOT EXISTS 'kelson_trust_verifier'@'%' IDENTIFIED BY '<secret>';
-GRANT SELECT ON `YOUR_DB`.keel_runtime_fleet_members TO 'kelson_trust_verifier'@'%';
-GRANT SELECT ON `YOUR_DB`.keel_runtime_serving_admission_leases TO 'kelson_trust_verifier'@'%';
-GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_fleet_trust_policies TO 'kelson_trust_verifier'@'%';
-GRANT SELECT, INSERT ON `YOUR_DB`.keel_runtime_fleet_trust_policy_events TO 'kelson_trust_verifier'@'%';
-GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_fleet_expected_host_identities TO 'kelson_trust_verifier'@'%';
-GRANT SELECT, INSERT ON `YOUR_DB`.keel_runtime_fleet_expected_host_identity_events TO 'kelson_trust_verifier'@'%';
-GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_fleet_attestation_challenges TO 'kelson_trust_verifier'@'%';
-GRANT SELECT, INSERT ON `YOUR_DB`.keel_runtime_fleet_host_attestations TO 'kelson_trust_verifier'@'%';
+CREATE USER IF NOT EXISTS 'eghil_trust_verifier'@'%' IDENTIFIED BY '<secret>';
+GRANT SELECT ON `YOUR_DB`.keel_runtime_fleet_members TO 'eghil_trust_verifier'@'%';
+GRANT SELECT ON `YOUR_DB`.keel_runtime_serving_admission_leases TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_fleet_trust_policies TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT ON `YOUR_DB`.keel_runtime_fleet_trust_policy_events TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_fleet_expected_host_identities TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT ON `YOUR_DB`.keel_runtime_fleet_expected_host_identity_events TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_fleet_attestation_challenges TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT ON `YOUR_DB`.keel_runtime_fleet_host_attestations TO 'eghil_trust_verifier'@'%';
 ```
 
-The ordinary `kelson_platform` account receives SELECT only on trust policies, policy events, expected-host identity projections/events and host-attestation receipts; it receives no challenge-table access and no insert/update privilege on any KF20 trust table. It separately retains its existing KF18/KF19 fleet/admission privileges. The verifier account must not receive broad schema privileges, `FILE`, `PROCESS`, `SUPER`, or DDL permissions.
+The ordinary `eghil_platform` account receives SELECT only on trust policies, policy events, expected-host identity projections/events and host-attestation receipts; it receives no challenge-table access and no insert/update privilege on any KF20 trust table. It separately retains its existing KF18/KF19 fleet/admission privileges. The verifier account must not receive broad schema privileges, `FILE`, `PROCESS`, `SUPER`, or DDL permissions.
 
 
 For MySQL, the least-privilege account and table grants are provided as a reviewed template at `database/provisioning/mysql_kf20_trust_verifier.sql`. Replace `YOUR_DB` and inject the password placeholder through the DBA secret workflow before execution; the template is not safe to execute unedited.

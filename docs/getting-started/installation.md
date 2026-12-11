@@ -82,7 +82,7 @@ resolves does not exist. Even `-DryRun` cannot proceed, because the dry run stil
 fetches the manifest it would have verified.
 
 `install/install.sh` targets the same manifest through the same resolution
-(`KELSON_RELEASE_BASE`), so it fails identically. It was **not executed here** —
+(`EGHIL_RELEASE_BASE`), so it fails identically. It was **not executed here** —
 this host is Windows and has no POSIX shell — so that statement is an inference
 from the shared manifest path, not a measurement.
 
@@ -167,9 +167,9 @@ Recorded here so the shape is not lost, not as an instruction:
 
 1. `install/install-manifest.json` would be served from the release.
 2. The installer verifies the manifest signature against a key in
-   `KELSON_RELEASE_TRUST_DIR` before parsing it.
+   `EGHIL_RELEASE_TRUST_DIR` before parsing it.
 3. It verifies the archive SHA-256 and, by default, requires signed in-toto/SLSA
-   provenance (`KELSON_REQUIRE_PROVENANCE`, which refuses to be disabled for
+   provenance (`EGHIL_REQUIRE_PROVENANCE`, which refuses to be disabled for
    HTTPS origins).
 4. It installs to `%USERPROFILE%\.kelson\bin` and updates `PATH` unless
    `-NoPathUpdate`.

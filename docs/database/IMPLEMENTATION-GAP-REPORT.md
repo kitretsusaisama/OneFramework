@@ -55,7 +55,7 @@ changed against it and what remains, with the file that settles each line.
 
 | Status | Meaning |
 |---|---|
-| `VERIFIED` | A named executed test proves the behaviour. **Live-database claims are `NOT_RUN` until CI supplies `KELSON_TEST_*_URL`.** |
+| `VERIFIED` | A named executed test proves the behaviour. **Live-database claims are `NOT_RUN` until CI supplies `EGHIL_TEST_*_URL`.** |
 | `PARTIAL` | The capability exists but a named slice of it does not. The divergence column names the slice. |
 | `OPEN` | No equivalent exists. |
 | `EXCLUDED_BY_DESIGN` | Deliberately not implemented; the reason is in the divergence column. |
@@ -454,7 +454,7 @@ bus above.
 - **WP-8 `db_contract.rs`** — the shared cross-engine suite. The pattern already
   exists: `crates/adapters/tests/kf08_sql_adapter_conformance.rs` runs 19 shared
   conformance cases through `keel_models::conformance` on both engines, gated on
-  `KELSON_TEST_*`. Extending it is right; replacing it is not.
+  `EGHIL_TEST_*`. Extending it is right; replacing it is not.
 - **WP-5 migration safety rails** — `db:baseline`, `db:diff`, `db:validate`,
   `db:check` do not exist in the console. `xtask::db_gates::check_migration_pairs`
   already implements the pairing check and must be **called**, not copied.
@@ -491,9 +491,9 @@ Result with that redirect: `adapters` 138/138 (both features), `keel-query`
 **Live (CI only):**
 
 ```
-KELSON_TEST_POSTGRES_PLATFORM_URL=...
-KELSON_TEST_POSTGRES_TENANT_URL=...
-KELSON_TEST_MYSQL_URL=...
+EGHIL_TEST_POSTGRES_PLATFORM_URL=...
+EGHIL_TEST_POSTGRES_TENANT_URL=...
+EGHIL_TEST_MYSQL_URL=...
 cargo test -p adapters --test kf08_sql_adapter_conformance -- --nocapture
 ```
 
@@ -526,7 +526,7 @@ to a commit.
 - [ ] Duplicate `kelson` binary resolved (§4.1)
 - [ ] Schema-builder coverage raised (§4.2)
 - [ ] Shared cross-engine contract suite wired into CI (`db_contract.rs`)
-- [ ] Live `KELSON_TEST_*` lanes executed and recorded against a commit
+- [ ] Live `EGHIL_TEST_*` lanes executed and recorded against a commit
 
 ## Revision history
 

@@ -757,7 +757,7 @@ def write_dot(path: Path, cargo: dict[str, Any], rust_edges: list[dict], graph: 
         a, b = e["from"], e["to"]
         nodes.update((a, b)); edges.append((a, b, "text"))
     def q(x): return '"' + x.replace('\\', '\\\\').replace('"', '\\"') + '"'
-    lines = ["digraph KELSON_Evidence {", "  rankdir=LR;", "  node [shape=box];"]
+    lines = ["digraph EGHIL_Evidence {", "  rankdir=LR;", "  node [shape=box];"]
     for n in sorted(nodes): lines.append(f"  {q(n)};")
     for a, b, typ in edges: lines.append(f"  {q(a)} -> {q(b)} [label={q(typ)}];")
     lines.append("}")
@@ -1166,7 +1166,7 @@ def build_architecture_model(root: Path, files: list[dict], dirs: list[dict], te
 
 def write_architecture_dot(path: Path, model: dict[str, Any]):
     def q(x): return '"' + str(x).replace('\\', '\\\\').replace('"', '\\"') + '"'
-    lines = ["digraph KELSON_Architecture {", "  rankdir=LR;", "  graph [compound=true];", "  node [shape=box, style=rounded];"]
+    lines = ["digraph EGHIL_Architecture {", "  rankdir=LR;", "  graph [compound=true];", "  node [shape=box, style=rounded];"]
     for n in model.get("nodes", []):
         label = n.get("name", n["id"]) + "\\n" + n.get("kind", "") + "\\n" + n.get("domain", "")
         lines.append(f"  {q(n['id'])} [label={q(label)}];")

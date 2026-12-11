@@ -20,13 +20,13 @@
 | DT-S6 | Storage + cache tenant deep | `TenantStoragePort`,`TenantStorageShard`,`TenantCachePort`,`TenantCacheShard`,`kelson-tenancy::scoped`, encrypted artifact | G4/G5 |
 | DT-S7 | Jobs/outbox/scheduler tenant deep | `TenantJobStore`, outbox `tenant_id`, `scoped_name`,`PgScheduleStore`,`PgOutboxStorage`,`kelson.jobs.enqueue` | G5 |
 | DT-S8 | Lifecycle + kill-switch + elevation deep | `TenantLifecycleState`,`DurableTenantLifecycleRepository`,`TenantKillSwitchRegistry`, `keel-elevation`, `TenantElevationAdministrationService` | G4 |
-| DT-S9 | PG/MySQL tenant isolation deep | `kelson.tenant_id`,`kelson_session_tenant`,`kelson_current_tenant`, KF10, roles, `TenantGuardedPool`, `MySqlTenantPoolRegistry`, `kelson_platform` | G4/G5 |
+| DT-S9 | PG/MySQL tenant isolation deep | `kelson.tenant_id`,`kelson_session_tenant`,`kelson_current_tenant`, KF10, roles, `TenantGuardedPool`, `MySqlTenantPoolRegistry`, `eghil_platform` | G4/G5 |
 | DT-S10 | AuthZ + extension tenancy deep | `keel-identity::authorization`,`credential_abilities`, `TenantScoped*`, `TenantExtensionGovernor`, `keel-policies` | G4 |
 
 ## 2. Exit criteria
 
 - Tenant authority verified; membership fail closed; not request metadata; revision-pinned.
-- `kelson_*` RLS KF10 (PG) / schema binding (MySQL); `kelson_platform` separate; nil reserved; no cross-tenant path; tests green (NOT_RUN).
+- `kelson_*` RLS KF10 (PG) / schema binding (MySQL); `eghil_platform` separate; nil reserved; no cross-tenant path; tests green (NOT_RUN).
 
 ---
 

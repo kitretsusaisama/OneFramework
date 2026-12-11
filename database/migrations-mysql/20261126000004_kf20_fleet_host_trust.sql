@@ -156,7 +156,7 @@ BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF20 trust policy events are app
 DELIMITER ;
 
 -- MySQL accounts are provisioned outside migrations. The migration runner's DBA
--- account must create `kelson_platform` and `kelson_trust_verifier` before this
+-- account must create `eghil_platform` and `eghil_trust_verifier` before this
 -- migration. Apply least-privilege grants for the configured schema:
 --   platform: SELECT on trust_policies, policy_events, expected_host_identities,
 --             expected_host_identity_events and host_attestations; no challenge

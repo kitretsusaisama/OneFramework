@@ -140,7 +140,7 @@ impl JwtHs256 {
     /// Refuses a key shorter than [`MIN_HMAC_KEY_BYTES`], the same rule
     /// `new_with_keyring` enforces. This used to `.expect(...)` that
     /// delegation, which turned caller-supplied key material into a panic: an
-    /// embedder wiring a short `KEEL_JWT_SECRET` got a process abort at boot
+    /// embedder wiring a short `EGHIL_JWT_SECRET` got a process abort at boot
     /// (or, on a lazy init path, on the request that first verified a token)
     /// instead of an attributable error. A constructor that can fail for
     /// ordinary input returns `Result`, like the `new_with_keyring` it wraps.

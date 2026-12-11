@@ -10,7 +10,7 @@ CREATE POLICY tenant_isolation_principals ON principals
             WHERE m.principal_id = principals.id
               AND m.tenant_id = kelson_current_tenant()
         )
-        OR current_user = 'kelson_platform'
+        OR current_user = 'eghil_platform'
     );
 
 ALTER TABLE credentials ENABLE ROW LEVEL SECURITY;
@@ -22,7 +22,7 @@ CREATE POLICY tenant_isolation_credentials ON credentials
             WHERE m.principal_id = credentials.principal_id
               AND m.tenant_id = kelson_current_tenant()
         )
-        OR current_user = 'kelson_platform'
+        OR current_user = 'eghil_platform'
     );
 
 ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
@@ -34,7 +34,7 @@ CREATE POLICY tenant_isolation_sessions ON sessions
             WHERE m.principal_id = sessions.principal_id
               AND m.tenant_id = kelson_current_tenant()
         )
-        OR current_user = 'kelson_platform'
+        OR current_user = 'eghil_platform'
     );
 
 ALTER TABLE auth_tokens ENABLE ROW LEVEL SECURITY;
@@ -46,6 +46,6 @@ CREATE POLICY tenant_isolation_auth_tokens ON auth_tokens
             WHERE m.principal_id = auth_tokens.principal_id
               AND m.tenant_id = kelson_current_tenant()
         )
-        OR current_user = 'kelson_platform'
+        OR current_user = 'eghil_platform'
     );
 

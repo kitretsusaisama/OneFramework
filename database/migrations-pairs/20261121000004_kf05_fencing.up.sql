@@ -24,14 +24,14 @@ ALTER TABLE keel_resource_fences ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_or_platform_fence_counters ON keel_coordination_fence_counters
     USING (
-        current_user = 'kelson_platform'
+        current_user = 'eghil_platform'
         OR namespace LIKE (
             't:' || length(kelson_current_tenant()::text)::text || ':'
             || kelson_current_tenant()::text || ':%'
         )
     )
     WITH CHECK (
-        current_user = 'kelson_platform'
+        current_user = 'eghil_platform'
         OR namespace LIKE (
             't:' || length(kelson_current_tenant()::text)::text || ':'
             || kelson_current_tenant()::text || ':%'
@@ -40,7 +40,7 @@ CREATE POLICY tenant_or_platform_fence_counters ON keel_coordination_fence_count
 
 CREATE POLICY tenant_or_platform_resource_fences ON keel_resource_fences
     USING (
-        current_user = 'kelson_platform'
+        current_user = 'eghil_platform'
         OR scope = (
             't:' || length(kelson_current_tenant()::text)::text || ':'
             || kelson_current_tenant()::text
@@ -51,7 +51,7 @@ CREATE POLICY tenant_or_platform_resource_fences ON keel_resource_fences
         )
     )
     WITH CHECK (
-        current_user = 'kelson_platform'
+        current_user = 'eghil_platform'
         OR scope = (
             't:' || length(kelson_current_tenant()::text)::text || ':'
             || kelson_current_tenant()::text

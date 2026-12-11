@@ -1,6 +1,6 @@
 //! Environment-gated KF-04 durable inbox integration tests.
 //!
-//! Configure KEEL_TEST_POSTGRES_PLATFORM_URL and/or KEEL_TEST_MYSQL_PLATFORM_URL
+//! Configure EGHIL_TEST_POSTGRES_PLATFORM_URL and/or EGHIL_TEST_MYSQL_PLATFORM_URL
 //! to a platform-role database with the KF-04 outbox + inbox + topic migrations applied.
 
 #[cfg(feature = "postgres")]
@@ -68,7 +68,7 @@ mod postgres {
     }
 
     async fn setup() -> Option<(sqlx::PgPool, PgInboxStorage, PgOutboxStorage)> {
-        let url = std::env::var("KEEL_TEST_POSTGRES_PLATFORM_URL").ok()?;
+        let url = std::env::var("EGHIL_TEST_POSTGRES_PLATFORM_URL").ok()?;
         let pool = PgPoolOptions::new()
             .max_connections(8)
             .connect(&url)
@@ -388,7 +388,7 @@ mod mysql {
     }
 
     async fn setup() -> Option<(sqlx::MySqlPool, MySqlInboxStorage, MySqlOutboxStorage)> {
-        let url = std::env::var("KEEL_TEST_MYSQL_PLATFORM_URL").ok()?;
+        let url = std::env::var("EGHIL_TEST_MYSQL_PLATFORM_URL").ok()?;
         let pool = MySqlPoolOptions::new()
             .max_connections(8)
             .connect(&url)

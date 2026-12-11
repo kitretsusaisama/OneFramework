@@ -1,6 +1,6 @@
 -- Cluster-wide replay protection for signed host ExecutionContext attestations.
 -- This is global platform security state: it is not tenant-scoped and is only
--- accessible through the dedicated kelson_platform role.
+-- accessible through the dedicated eghil_platform role.
 
 CREATE TABLE IF NOT EXISTS keel_context_replay_nonces (
     issuer_id  varchar(128) NOT NULL,
@@ -20,8 +20,8 @@ ALTER TABLE keel_context_replay_nonces FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS platform_only_context_replay_nonces ON keel_context_replay_nonces;
 CREATE POLICY platform_only_context_replay_nonces
     ON keel_context_replay_nonces
-    USING (current_user = 'kelson_platform')
-    WITH CHECK (current_user = 'kelson_platform');
+    USING (current_user = 'eghil_platform')
+    WITH CHECK (current_user = 'eghil_platform');
 
 REVOKE ALL ON keel_context_replay_nonces FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON keel_context_replay_nonces TO kelson_platform;
+GRANT SELECT, INSERT, UPDATE, DELETE ON keel_context_replay_nonces TO eghil_platform;

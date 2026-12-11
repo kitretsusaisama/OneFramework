@@ -262,11 +262,11 @@ mod tests {
     }
 
     /// Live proof across independent Redis connections. Run explicitly with
-    /// `KEEL_TEST_REDIS_URL=redis://... cargo test -p adapters --features redis redis_enforces_shared_atomic_bucket -- --ignored`.
+    /// `EGHIL_TEST_REDIS_URL=redis://... cargo test -p adapters --features redis redis_enforces_shared_atomic_bucket -- --ignored`.
     #[tokio::test]
     #[ignore = "requires a dedicated live Redis instance with bounded noeviction memory"]
     async fn redis_enforces_shared_atomic_bucket_across_connections() {
-        let url = std::env::var("KEEL_TEST_REDIS_URL").expect("set KEEL_TEST_REDIS_URL");
+        let url = std::env::var("EGHIL_TEST_REDIS_URL").expect("set EGHIL_TEST_REDIS_URL");
         let first = Arc::new(
             RedisRateLimitStore::new(&url)
                 .await

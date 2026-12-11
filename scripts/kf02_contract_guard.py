@@ -309,7 +309,7 @@ def audit(root: Path) -> dict[str, Any]:
         and "ON CONFLICT (issuer_id, nonce) DO UPDATE" in pg_replay
         and "RETURNING 1" in pg_replay
         and "FOR UPDATE SKIP LOCKED" in pg_replay
-        and "GRANT SELECT, INSERT, UPDATE, DELETE ON keel_context_replay_nonces TO kelson_platform" in pg_replay_migration
+        and "GRANT SELECT, INSERT, UPDATE, DELETE ON keel_context_replay_nonces TO eghil_platform" in pg_replay_migration
         and "FORCE ROW LEVEL SECURITY" in pg_replay_migration
     )
     require("KF02-SRC-026", postgres_replay,
@@ -450,7 +450,7 @@ def audit(root: Path) -> dict[str, Any]:
         and "status IN ('pending', 'failed')" in mysql_jobs
         and 'fn complete_scoped(&self, ctx: &TenantContext, claimed: &DurableJob)' in tenant_jobs_extension
         and 'self.complete_claim_for(ctx.id, claimed.id, claimed.claim_generation, owner)' in tenant_jobs_extension
-        and 'KEEL_JOBS_ENGINE_PATH' not in jobs_worker_host
+        and 'EGHIL_JOBS_ENGINE_PATH' not in jobs_worker_host
         and 'authenticated JobClaimBroker bootstrap is not configured' in jobs_worker_host
         and 'run_claimed_with_snapshot' not in jobs_worker_host
         and 'unfenced_compatibility_mutations_fail_closed_without_changing_claim' in jobs_model

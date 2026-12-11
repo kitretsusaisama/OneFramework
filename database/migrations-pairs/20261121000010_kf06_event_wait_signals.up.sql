@@ -85,15 +85,15 @@ CREATE INDEX ix_kf06_signal_expiry
 
 ALTER TABLE platform_workflow_event_waits ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_event_waits ON platform_workflow_event_waits
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 ALTER TABLE platform_workflow_signals ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_signals ON platform_workflow_signals
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 
 
 -- Runtime adapters must have DML privileges; RLS still constrains tenant rows.
 -- No DELETE is granted: retention/cleanup is performed by a separately privileged operator.
 GRANT SELECT, INSERT, UPDATE ON TABLE platform_workflow_event_waits, platform_workflow_signals
-    TO kelson_platform, kelson_tenant;
+    TO eghil_platform, eghil_tenant;

@@ -71,7 +71,7 @@ scan_blob() {
     fi
   fi
 
-  # 3. KEEL_APP_KEY= or KELSON_APP_KEY= with non-placeholder material
+  # 3. EGHIL_APP_KEY= or EGHIL_APP_KEY= with non-placeholder material
   while IFS= read -r line; do
     val="${line#*=}"
     val="${val%% *}"

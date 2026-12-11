@@ -139,7 +139,7 @@ fn ops_public_flag(env_name: &str, default_open: bool) -> bool {
 }
 
 pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let cfg_path = std::env::var("KEEL_CONFIG").unwrap_or_else(|_| "config/dev.toml".into());
+    let cfg_path = std::env::var("EGHIL_CONFIG").unwrap_or_else(|_| "config/dev.toml".into());
     // B-29: interactive console mode (`kelson shell` spawns `kelson-demo --shell`).
     let shell_mode = std::env::args().any(|arg| arg == "--shell");
     // Wave 3 Phase 6: maintenance sweep (`kelson model:prune` spawns
@@ -175,15 +175,15 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let cfg = platform_cfg.clone().freeze();
     let env = cfg.app().env.clone();
     // MNC-039: the bind address is overridable by the environment so a
-    // container/ingress can reach the app (`KEEL_LISTEN=0.0.0.0:8180`) without
+    // container/ingress can reach the app (`EGHIL_LISTEN=0.0.0.0:8180`) without
     // editing the committed dev config. Defaults to the configured `listen`.
-    let listen = std::env::var("KEEL_LISTEN").unwrap_or_else(|_| cfg.app().listen.clone());
+    let listen = std::env::var("EGHIL_LISTEN").unwrap_or_else(|_| cfg.app().listen.clone());
     // MNC-006: a non-loopback bind must declare that TLS terminates upstream —
-    // `http.terminating_proxy = true` in config, or `KEEL_TERMINATING_PROXY=1`
+    // `http.terminating_proxy = true` in config, or `EGHIL_TERMINATING_PROXY=1`
     // for a container that terminates TLS at the ingress. It also forces the
     // session cookie `Secure` flag on (see the `SessionMiddleware` below).
     let terminating_proxy = platform_cfg.http.terminating_proxy
-        || matches!(std::env::var("KEEL_TERMINATING_PROXY"), Ok(v) if v == "1" || v.eq_ignore_ascii_case("true"));
+        || matches!(std::env::var("EGHIL_TERMINATING_PROXY"), Ok(v) if v == "1" || v.eq_ignore_ascii_case("true"));
     // MNC-028: the per-request execution ceiling from `[http].request_timeout_secs`
     // (serde default 30s); an explicit `0` disables it.
     let request_timeout = (platform_cfg.http.request_timeout_secs > 0)
@@ -192,7 +192,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // Sentinel (S5): the telemetry runtime replaces S1 `init_logging` as
     // the single logging init point. Layering: compiled defaults <-
     // `[telemetry]` section <- env overlay; the S1 env conventions stay
-    // honored (RUST_LOG, KEEL_LOG_FILE, environment-driven console format).
+    // honored (RUST_LOG, EGHIL_LOG_FILE, environment-driven console format).
     let mut telemetry_config = eghil_observability::TelemetryConfig::from_section(cfg.telemetry());
     if cfg.telemetry().and_then(|s| s.get("format")).is_none() {
         telemetry_config.format =
@@ -205,7 +205,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     if let Ok(level) = std::env::var("RUST_LOG") {
         telemetry_config.level = level;
     }
-    if let Ok(path) = std::env::var("KEEL_LOG_FILE") {
+    if let Ok(path) = std::env::var("EGHIL_LOG_FILE") {
         telemetry_config.exporters.insert(
             "file".into(),
             eghil_observability::ExporterConfig {
@@ -219,7 +219,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             },
         );
     }
-    telemetry_config.apply_env(); // KEEL_TELEMETRY_* wins over the S1 knobs
+    telemetry_config.apply_env(); // EGHIL_TELEMETRY_* wins over the S1 knobs
     if shell_mode || prune_mode || call_mode {
         // The REPL/sweep/one-shot call owns stdout: keep the console
         // exporter from interleaving log lines with the printed output
@@ -713,7 +713,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             if redis_url.is_none() {
                 return Err(
                     "the cache driver is `redis` but no endpoint was configured \
-                     ([cache].redis_url or KEEL_CACHE_REDIS_URL)"
+                     ([cache].redis_url or EGHIL_CACHE_REDIS_URL)"
                         .to_string()
                         .into(),
                 );
@@ -740,10 +740,10 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     // KF09: one cross-process limiter protects admission, named route groups
     // and credential endpoints. Redis is explicitly provisioned through
-    // KEEL_RATE_LIMIT_REDIS_URL (or the shared REDIS_URL fallback). Staging
+    // EGHIL_RATE_LIMIT_REDIS_URL (or the shared REDIS_URL fallback). Staging
     // and production refuse to boot without it; they never silently downgrade
     // to process-local throttling.
-    let rate_limit_url = std::env::var("KEEL_RATE_LIMIT_REDIS_URL")
+    let rate_limit_url = std::env::var("EGHIL_RATE_LIMIT_REDIS_URL")
         .ok()
         .or_else(|| redis_url.clone());
     let rate_limit_store: Arc<dyn eghil_http::RateLimitStore> = match rate_limit_url {
@@ -758,7 +758,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                 })?,
         ),
         None if cfg.app().env.is_prod() || matches!(cfg.app().env, Environment::Staging) => {
-            return Err("Staging/Prod requires KEEL_RATE_LIMIT_REDIS_URL or REDIS_URL; refusing process-local authentication throttling".into());
+            return Err("Staging/Prod requires EGHIL_RATE_LIMIT_REDIS_URL or REDIS_URL; refusing process-local authentication throttling".into());
         }
         None => Arc::new(eghil_http::InMemoryRateLimitStore::new(
             eghil_http::RateLimitConfig::default(),
@@ -1078,7 +1078,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         None
     };
     let registration_open = matches!(env, Environment::Dev | Environment::Test)
-        || std::env::var("KEEL_ALLOW_REGISTER")
+        || std::env::var("EGHIL_ALLOW_REGISTER")
             .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
             .unwrap_or(false);
     // MNC-043/D24: resolve the ops-plane hatches once, here. Reading the
@@ -1448,7 +1448,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         ..Default::default()
     };
     let app = admission.apply(router);
-    // Wave 7 P7: CSRF is no longer an opt-in global layer (the `KEEL_CSRF`
+    // Wave 7 P7: CSRF is no longer an opt-in global layer (the `EGHIL_CSRF`
     // env gate is gone — no flag, no env). `graph_router` attaches the
     // double-submit guard per web-plane route, default-on with the
     // deployment's `[security.csrf]` skip paths; the api plane attaches
@@ -1842,7 +1842,7 @@ async fn shutdown_signal() {
 /// (nothing off-host can reach it). A **non-loopback** bind sends session
 /// cookies and PHI over the wire, so it is only allowed when a TLS-terminating
 /// proxy is declared in front of the process (`http.terminating_proxy = true`
-/// / `KEEL_TERMINATING_PROXY=1`) — otherwise the boot refuses and points at the
+/// / `EGHIL_TERMINATING_PROXY=1`) — otherwise the boot refuses and points at the
 /// security doc. An unparseable address is left for the bind to reject.
 pub fn ensure_transport_posture(listen: &str, terminating_proxy: bool) -> Result<(), String> {
     let Ok(addr) = listen.parse::<std::net::SocketAddr>() else {
@@ -1854,7 +1854,7 @@ pub fn ensure_transport_posture(listen: &str, terminating_proxy: bool) -> Result
     Err(format!(
         "refusing to bind {listen}: a non-loopback address sends session cookies \
          and PHI in cleartext unless TLS terminates at an upstream proxy. Set \
-         http.terminating_proxy = true (or KEEL_TERMINATING_PROXY=1) if a proxy \
+         http.terminating_proxy = true (or EGHIL_TERMINATING_PROXY=1) if a proxy \
          terminates TLS in front of this process, or bind a loopback address — \
          see docs/rust/05-SECURITY-ISOLATION.md"
     ))
@@ -2338,14 +2338,14 @@ fn session_secret_for(
     if let Some(raw) = configured {
         if raw.as_bytes().len() < 32 {
             return Err(eghil_foundation::AppError::validation(
-                "KEEL_SESSION_SECRET must contain at least 32 bytes",
+                "EGHIL_SESSION_SECRET must contain at least 32 bytes",
             ));
         }
         return Ok(raw.as_bytes().to_vec());
     }
     if sessions_enabled && env.requires_durable_database() {
         return Err(eghil_foundation::AppError::validation(
-            "KEEL_SESSION_SECRET is required when sessions are enabled in staging/production",
+            "EGHIL_SESSION_SECRET is required when sessions are enabled in staging/production",
         ));
     }
     let mut bytes = Vec::with_capacity(32);
@@ -2358,7 +2358,7 @@ fn session_secret(
     env: &Environment,
     sessions_enabled: bool,
 ) -> Result<Vec<u8>, eghil_foundation::AppError> {
-    let configured = std::env::var("KEEL_SESSION_SECRET").ok();
+    let configured = std::env::var("EGHIL_SESSION_SECRET").ok();
     session_secret_for(env, sessions_enabled, configured.as_deref())
 }
 
@@ -3982,24 +3982,24 @@ fn host_secret_provider(
         Environment::Dev | Environment::Test => {
             let mut providers =
                 CompositeProvider::new().register("env", Arc::new(EnvProvider::new(true)));
-            if let Some(root) = std::env::var_os("KEEL_SECRETS_DIR") {
+            if let Some(root) = std::env::var_os("EGHIL_SECRETS_DIR") {
                 let requested = std::path::PathBuf::from(root);
                 let canonical = std::fs::canonicalize(&requested)
-                    .map_err(|error| format!("KEEL_SECRETS_DIR cannot be resolved: {error}"))?;
+                    .map_err(|error| format!("EGHIL_SECRETS_DIR cannot be resolved: {error}"))?;
                 if !canonical.is_dir() {
-                    return Err("KEEL_SECRETS_DIR must resolve to a directory".into());
+                    return Err("EGHIL_SECRETS_DIR must resolve to a directory".into());
                 }
                 providers = providers.register("file", Arc::new(FileProvider::new(canonical)));
             }
             providers
         }
         Environment::Staging | Environment::Prod => {
-            let requested = std::env::var_os("KEEL_SECRETS_DIR")
-                .ok_or("Staging/Production host security requires KEEL_SECRETS_DIR; environment-variable secret fallback is forbidden")?;
+            let requested = std::env::var_os("EGHIL_SECRETS_DIR")
+                .ok_or("Staging/Production host security requires EGHIL_SECRETS_DIR; environment-variable secret fallback is forbidden")?;
             let canonical = std::fs::canonicalize(std::path::PathBuf::from(requested))
-                .map_err(|error| format!("KEEL_SECRETS_DIR cannot be resolved: {error}"))?;
+                .map_err(|error| format!("EGHIL_SECRETS_DIR cannot be resolved: {error}"))?;
             if !canonical.is_dir() {
-                return Err("KEEL_SECRETS_DIR must resolve to a directory".into());
+                return Err("EGHIL_SECRETS_DIR must resolve to a directory".into());
             }
             CompositeProvider::new().register("file", Arc::new(FileProvider::new(canonical)))
         }
@@ -4012,12 +4012,12 @@ fn host_secret_provider(
 /// connections by environment configuration.
 fn mysql_tenant_pool_max_connections() -> Result<u32, Box<dyn std::error::Error>> {
     let configured =
-        std::env::var("KEEL_MYSQL_TENANT_POOL_MAX_CONNECTIONS").unwrap_or_else(|_| "4".to_string());
+        std::env::var("EGHIL_MYSQL_TENANT_POOL_MAX_CONNECTIONS").unwrap_or_else(|_| "4".to_string());
     let parsed: u32 = configured
         .parse()
-        .map_err(|_| "KEEL_MYSQL_TENANT_POOL_MAX_CONNECTIONS must be an integer")?;
+        .map_err(|_| "EGHIL_MYSQL_TENANT_POOL_MAX_CONNECTIONS must be an integer")?;
     if !(1..=16).contains(&parsed) {
-        return Err("KEEL_MYSQL_TENANT_POOL_MAX_CONNECTIONS must be in the range 1..=16".into());
+        return Err("EGHIL_MYSQL_TENANT_POOL_MAX_CONNECTIONS must be in the range 1..=16".into());
     }
     Ok(parsed)
 }

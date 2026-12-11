@@ -64,5 +64,5 @@ CREATE INDEX ix_platform_outbox_tenant_created
 -- Tenant-role access remains strictly tenant anchored, including when the GUC is unset.
 ALTER TABLE platform_outbox ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_outbox ON platform_outbox
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');

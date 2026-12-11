@@ -23,10 +23,10 @@
 | Storage | `TenantStoragePort`; `TenantStorageShard` `tenant/{id}/`; `TenantCacheShard` `t:{tenant}:`; encrypted artifact `tenants/...`; `TenantScoped*` |
 | Jobs/outbox/scheduler | `TenantJobStore`; tenant namespacing `t:`; `enqueue_for` stamps; fenced claim complete/fail; outbox `tenant_id`/`tenant_scope_id`; `kelson.jobs.enqueue`; `scoped_name`; `PgScheduleStore` scope P/T |
 | platform-services | `TenantContext`; `TenantPolicy`; `TenantKillSwitchRegistry`; `TenantLifecycleState` 11; `DurableTenantLifecycleRepository`; `TenantLifecycleAdministrationService`; `TenantElevationAdministrationService`; `TenantRevision` |
-| Elevation | `keel-elevation` `ElevationLease`; dual-control; read_only; no tenant-wide write; `DurableElevationRepository`; `kelson_platform` break-glass separate |
+| Elevation | `keel-elevation` `ElevationLease`; dual-control; read_only; no tenant-wide write; `DurableElevationRepository`; `eghil_platform` break-glass separate |
 | PostgreSQL (`kelson_*`) | `kelson.tenant_id` tx-local GUC (consistency hint only); `kelson_current_tenant()`; `kelson_session_tenant()`; RLS + FORCE + restrictive `kf10_tenant_access`/`kf10_tenant_identity_guard`; KF10; unset GUC matches nothing (MNC-010); `DISCARD ALL` |
-| Roles | `kelson_owner`,`kelson_platform`,`kelson_tenant`(NOLOGIN)+`kelson_t_<uuid32>`,`kelson_report`,`kelson_trust_verifier`,`kelson_key_agent`; NOBYPASSRLS; `kelson_tenant_db_principals`; `kelson-system` reserved nil |
-| MySQL | NO RLS; per-tenant schema `kelson_t_<uuid32>` + principal; `MySqlTenantPoolRegistry`; explicit tenant scope; no `kelson_platform`; `tenant_scope_id` nil reserved |
+| Roles | `kelson_owner`,`eghil_platform`,`eghil_tenant`(NOLOGIN)+`kelson_t_<uuid32>`,`kelson_report`,`eghil_trust_verifier`,`eghil_key_agent`; NOBYPASSRLS; `eghil_tenant_db_principals`; `kelson-system` reserved nil |
+| MySQL | NO RLS; per-tenant schema `kelson_t_<uuid32>` + principal; `MySqlTenantPoolRegistry`; explicit tenant scope; no `eghil_platform`; `tenant_scope_id` nil reserved |
 | `TenantGuardedPool` | verify `kelson_session_tenant()==tenant`; set_config local; verify before commit; `with_verified_tenant`; `platform` separate; error->rollback |
 
 ## 2. Disposition
@@ -42,8 +42,8 @@
 | Entities/data | `tenant_id` enforcement; `tenant` not caller-widenable; PG RLS verified | T-10..T-12 |
 | Jobs/outbox/scheduler | tenant namespacing + fencing + platform nil distinction | T-13..T-15 |
 | Lifecycle/kill-switch | reconcile three `TenantStatus`; quarantine dual-control; kill-switch audit | T-16..T-17 |
-| Elevation | dual-control; `kelson_platform` break-glass; fencing | T-18 |
-| PG/MySQL | `kelson_*` naming; RLS KF10; tenant pools; `kelson_platform` | T-19 |
+| Elevation | dual-control; `eghil_platform` break-glass; fencing | T-18 |
+| PG/MySQL | `kelson_*` naming; RLS KF10; tenant pools; `eghil_platform` | T-19 |
 | Extension tenancy | `TenantExtensionGovernor` fail-open note; isolation | T-20 |
 
 ## 3. Task register (T-01..T-20)
@@ -67,14 +67,14 @@
 | T-15 | Scheduler tenant `scoped_name` | P/T scope; fencing | G5 |
 | T-16 | Reconcile `TenantStatus`(x3) | one lifecycle | G4 |
 | T-17 | Lifecycle + quarantine dual-control | DB clock; op-key; revision | G4 |
-| T-18 | Elevation + `kelson_platform` | dual-control; fencing | G4 |
+| T-18 | Elevation + `eghil_platform` | dual-control; fencing | G4 |
 | T-19 | PG/MySQL tenant isolation | `kelson_*`; RLS KF10; pools | G4/G5 |
 | T-20 | Extension tenancy isolation | note fail-open; ceilings | G3/G4 |
 
 ## 4. Exit criteria
 
 - Tenant authority verified; not request metadata; membership fail closed; revision-pinned.
-- One tenant lifecycle; durable store; `kelson_*` RLS KF10 (PG) / schema binding (MySQL); `kelson_platform` separate; nil reserved.
+- One tenant lifecycle; durable store; `kelson_*` RLS KF10 (PG) / schema binding (MySQL); `eghil_platform` separate; nil reserved.
 - Every data/jobs/outbox/scheduler/storage/cache/event path tenant-safe; cross-tenant tests green (currently NOT_RUN).
 
 ---

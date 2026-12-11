@@ -1,7 +1,7 @@
 # KF19 Implementation Report — Authoritative Fleet Membership and Legacy Bridge Retirement
 
 **Implementation date:** 2026-11-26  
-**Baseline:** `KELSON_KF18_DISTRIBUTED_SERVING_IMPLEMENTATION.zip`  
+**Baseline:** `EGHIL_KF18_DISTRIBUTED_SERVING_IMPLEMENTATION.zip`  
 **Status:** Source increment implemented; runtime and production qualification remain open.
 
 ## Executive result

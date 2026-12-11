@@ -26,7 +26,7 @@ use eghil_postgres::TenantGuardedPool;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Config: layered load, then FROZEN (no post-boot mutation by type).
-    let cfg_path = std::env::var("KEEL_CONFIG").unwrap_or_else(|_| "config/dev.toml".into());
+    let cfg_path = std::env::var("EGHIL_CONFIG").unwrap_or_else(|_| "config/dev.toml".into());
     let cfg = PlatformConfig::load(Some(std::path::Path::new(&cfg_path)))?.freeze();
 
     // Telemetry: compiled defaults <- [telemetry] <- env overlay (RUST_LOG).
@@ -61,9 +61,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // (eghil_platform, break-glass). Separate URLs in production; one URL in
     // dev via [database].url.
     let db = cfg.database().ok_or("config [database] section required")?;
-    let tenant_url = std::env::var("KEEL_TENANT_DATABASE_URL")
+    let tenant_url = std::env::var("EGHIL_TENANT_DATABASE_URL")
         .unwrap_or_else(|_| db.url.clone());
-    let platform_url = std::env::var("KEEL_PLATFORM_DATABASE_URL")
+    let platform_url = std::env::var("EGHIL_PLATFORM_DATABASE_URL")
         .unwrap_or_else(|_| db.url.clone());
     let pool = Arc::new(
         TenantGuardedPool::new(&tenant_url, &platform_url, db.max_connections).await?,

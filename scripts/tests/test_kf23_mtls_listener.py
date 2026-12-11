@@ -91,7 +91,7 @@ def test_postgres_resolver_uses_dedicated_agent_pool_and_live_credential_state()
     assert "c.not_before<=clock_timestamp()" in resolver
     assert "c.not_after>clock_timestamp()" in resolver
     assert "i.host_identity_sha256=c.host_identity_sha256" in resolver
-    assert "current_user::text='kelson_key_agent'" in resolver
+    assert "current_user::text='eghil_key_agent'" in resolver
     assert "is_lowercase_sha256(&identity.host_identity_sha256)" in resolver
 
 
@@ -102,7 +102,7 @@ def test_mysql_resolver_uses_dedicated_agent_pool_and_live_credential_state():
     assert "c.not_before<=UTC_TIMESTAMP(6)" in resolver
     assert "c.not_after>UTC_TIMESTAMP(6)" in resolver
     assert "i.host_identity_sha256=c.host_identity_sha256" in resolver
-    assert "SUBSTRING_INDEX(CURRENT_USER(),'@',1)='kelson_key_agent'" in resolver
+    assert "SUBSTRING_INDEX(CURRENT_USER(),'@',1)='eghil_key_agent'" in resolver
     assert "is_lowercase_sha256(&identity.host_identity_sha256)" in resolver
 
 

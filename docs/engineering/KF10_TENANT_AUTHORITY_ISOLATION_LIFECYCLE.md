@@ -32,10 +32,10 @@ This report distinguishes source changes from production evidence. It does not a
 
 ### PostgreSQL
 
-- Added `kelson_tenant_db_principals`, mapping a database login role to one tenant. `kelson_session_tenant()` resolves the authenticated `session_user`; the mutable `kelson.tenant_id` setting is only a transaction consistency hint.
+- Added `eghil_tenant_db_principals`, mapping a database login role to one tenant. `kelson_session_tenant()` resolves the authenticated `session_user`; the mutable `kelson.tenant_id` setting is only a transaction consistency hint.
 - Added restrictive identity policies for tables with `tenant_id`, plus tenant-bound policies for the root `tenants` registry and membership-owned identity records.
 - Enabled and forced RLS for affected tables and added an RLS-state snapshot so rollback restores the previous FORCE/ENABLE flags rather than blindly disabling FORCE RLS.
-- Changed `kelson_tenant` to a `NOLOGIN` group. New table/sequence default privileges are platform-only; tenant access must be explicitly granted after its RLS contract is installed.
+- Changed `eghil_tenant` to a `NOLOGIN` group. New table/sequence default privileges are platform-only; tenant access must be explicitly granted after its RLS contract is installed.
 - Added `with_verified_tenant` / database-principal checks in the guarded PostgreSQL path and a `session_user` assertion in the transaction path.
 - Added `database/provisioning/postgres_tenant_principal.psql`. The operator must run it as a protected bootstrap workflow after the tenant exists and the migration is applied.
 
@@ -70,7 +70,7 @@ This report distinguishes source changes from production evidence. It does not a
 ## Database rollout guardrails
 
 1. Take and verify backups, record schema checksums, and test restore before applying this security migration.
-2. Apply the database role bootstrap changes. `kelson_tenant` becomes `NOLOGIN`; existing shared-login sessions must be drained. Existing tenant traffic must not continue through the old shared role.
+2. Apply the database role bootstrap changes. `eghil_tenant` becomes `NOLOGIN`; existing shared-login sessions must be drained. Existing tenant traffic must not continue through the old shared role.
 3. Apply migration `20261122000005_kf10_tenant_authority_isolation` through the ordered migration-pair runner.
 4. Provision one database login per tenant using a secret manager. Do not put tenant passwords in source control, shell history or CI logs.
 5. Build tenant DSNs for exact principals/schemas and register them in the host's tenant-pool registry. The legacy MySQL backend constructor is platform-only.

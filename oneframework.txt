@@ -4,7 +4,7 @@ Proposed master engineering programme
 
 **Programme:** KELSON Unified Framework Transformation\
 **Reference architecture:** Unified Modular Monolith\
-**Source baseline:** `KELSON_COMPLETE_PROJECT_DOCUMENTATION_HANDBOOK`\
+**Source baseline:** `EGHIL_COMPLETE_PROJECT_DOCUMENTATION_HANDBOOK`\
 **Architecture scope:** Entire KELSON repository, framework, runtime, infrastructure, security, governance, developer tooling, database, extensions and documentation.
 
 The objective is to refactor the entire KELSON project into a coherent, production-grade framework without losing existing implementations, KF milestones, security guarantees, or qualification evidence.
@@ -815,7 +815,7 @@ use keel_framework::prelude::*;
 #[tokio::main]
 async fn main() -> Result<(), KeelError> {
     let app = Application::builder()
-        .config("kelson.toml")
+        .config("eghil.toml")
         .with_database()
         .with_security()
         .with_modules()
@@ -833,7 +833,7 @@ The precise API must be derived from the existing facade and application-host im
 ```
 my-app/
 ├── Cargo.toml
-├── kelson.toml
+├── eghil.toml
 ├── modules/
 │   ├── users/
 │   ├── billing/

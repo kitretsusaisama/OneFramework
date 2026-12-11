@@ -10,7 +10,7 @@
 //! and see exactly what each engine receives.
 //!
 //! Re-record after an INTENDED change with:
-//!   KELSON_REGEN_GOLDEN=1 cargo test -p keel-query --test golden_parity
+//!   EGHIL_REGEN_GOLDEN=1 cargo test -p keel-query --test golden_parity
 
 use eghil_query::{Direction, Ident, JsonPath, Operator, Select, Update, Value, MYSQL, POSTGRES};
 
@@ -206,13 +206,13 @@ fn the_parity_rendering_matches_the_golden_catalogue() {
         render_catalogue(&MYSQL, "mysql")
     );
     let path = fixture_path();
-    if std::env::var("KELSON_REGEN_GOLDEN").is_ok() {
+    if std::env::var("EGHIL_REGEN_GOLDEN").is_ok() {
         std::fs::write(&path, &current).expect("write the golden fixture");
         return;
     }
     let committed = std::fs::read_to_string(&path).unwrap_or_else(|error| {
         panic!(
-            "{} is missing ({error}); re-record with KELSON_REGEN_GOLDEN=1",
+            "{} is missing ({error}); re-record with EGHIL_REGEN_GOLDEN=1",
             path.display()
         )
     });
@@ -220,7 +220,7 @@ fn the_parity_rendering_matches_the_golden_catalogue() {
         committed.replace("\r\n", "\n"),
         current,
         "the parity catalogue drifted; re-record only for an INTENDED change \
-         (KELSON_REGEN_GOLDEN=1) and review the diff"
+         (EGHIL_REGEN_GOLDEN=1) and review the diff"
     );
 }
 

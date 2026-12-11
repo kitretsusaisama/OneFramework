@@ -7,20 +7,20 @@
 ALTER TABLE http_sessions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_http_sessions ON http_sessions;
 CREATE POLICY tenant_isolation_http_sessions ON http_sessions
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 
 ALTER TABLE jobs_queue ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_jobs_queue ON jobs_queue;
 CREATE POLICY tenant_isolation_jobs_queue ON jobs_queue
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 
 ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_notifications ON notifications;
 CREATE POLICY tenant_isolation_notifications ON notifications
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 
 ALTER TABLE appointments ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_appointments ON appointments;
 CREATE POLICY tenant_isolation_appointments ON appointments
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
 

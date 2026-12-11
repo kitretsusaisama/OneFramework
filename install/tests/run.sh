@@ -49,7 +49,7 @@ cleanup() {
     return 0
 }
 trap cleanup EXIT
-unset KELSON_REQUIRE_PROVENANCE || true
+unset EGHIL_REQUIRE_PROVENANCE || true
 
 command -v "$PYTHON" >/dev/null 2>&1 || fail "python is required for the HTTP fixture"
 command -v curl >/dev/null 2>&1 || fail "curl is required for server readiness"
@@ -73,7 +73,7 @@ openssl pkcs8 -topk8 -nocrypt -in "$TMP/release-test-private.pem" -outform DER \
 openssl pkey -in "$TMP/release-test-private.pem" -pubout \
     -out "$TRUST_DIR/release-test.pem" \
     || fail "cannot export the Ed25519 fixture public key"
-export KELSON_RELEASE_TRUST_DIR="$TRUST_DIR"
+export EGHIL_RELEASE_TRUST_DIR="$TRUST_DIR"
 
 # --- fixture archives (all seven targets, because the generator is fail-closed)
 for triple in \
@@ -121,8 +121,8 @@ EOF
 PORT=$("$PYTHON" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
 BASE="http://127.0.0.1:$PORT"
 run_xtask() {
-    if [ -n "${KELSON_XTASK:-}" ]; then
-        "$KELSON_XTASK" "$@"
+    if [ -n "${EGHIL_XTASK:-}" ]; then
+        "$EGHIL_XTASK" "$@"
     else
         cargo run -q --manifest-path "$WORKSPACE/Cargo.toml" -p xtask -- "$@"
     fi
@@ -153,7 +153,7 @@ cp "$DIST/install-manifest.json" "$TMP/manifest.good"
 
 # --- install.sh -----------------------------------------------------------
 SH_DIR="$TMP/sh-install"
-export KELSON_TARGET="$TARGET"
+export EGHIL_TARGET="$TARGET"
 say "install.sh dry run"
 "$INSTALL_SH" --dry-run --base-url "$BASE" --install-dir "$SH_DIR" >"$TMP/sh-dry.log" 2>&1 \
     || { cat "$TMP/sh-dry.log" >&2; fail "install.sh --dry-run failed"; }
@@ -257,7 +257,7 @@ cp "$TMP/provenance.good" "$DIST/$PROVENANCE_NAME"
 # --- install.ps1 ----------------------------------------------------------
 if command -v powershell >/dev/null 2>&1; then
     PS_DIR="$TMP/ps-install"
-    export KELSON_TARGET="$PS_TARGET"
+    export EGHIL_TARGET="$PS_TARGET"
     say "install.ps1 dry run"
     powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTALL_PS1" \
         -DryRun -BaseUrl "$BASE" -InstallDir "$PS_DIR" >"$TMP/ps-dry.log" 2>&1 \

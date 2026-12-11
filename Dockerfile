@@ -49,10 +49,10 @@ USER kelson
 # so it is reachable, and declares a TLS-terminating proxy (MNC-006) so the
 # boot's transport-posture guard allows the public bind (TLS terminates at the
 # ingress; the pod speaks plain HTTP internally). A real deployment fronting
-# the pod without a TLS proxy would set `KEEL_TERMINATING_PROXY=0` and terminate
+# the pod without a TLS proxy would set `EGHIL_TERMINATING_PROXY=0` and terminate
 # TLS here instead.
-ENV KEEL_LISTEN=0.0.0.0:8180
-ENV KEEL_TERMINATING_PROXY=1
+ENV EGHIL_LISTEN=0.0.0.0:8180
+ENV EGHIL_TERMINATING_PROXY=1
 EXPOSE 8180
 # The start period covers the WASM JIT: the boot compiles every guest
 # artifact before it binds, which takes tens of seconds.

@@ -17,13 +17,13 @@
 | DD-S3 | Transaction + D-53 deep | `keel-transaction`,`keel-execution::ExecutionBackend`,`PostgresBackend`,`PgUnit`,`TxOptions`,`PgTenant*`,`COMMIT` invariants,KER-03 | G5 |
 | DD-S4 | Jobs durable deep | `keel-jobs`,`PgJobStore`,`JobStore*`,`claim_generation`,`lease`,`SKIP LOCKED`,`JobClaimBroker`,`JobEngineRunner`,`UniqueLock`,batch/chain | G5 |
 | DD-S5 | Scheduler durable deep | `keel-scheduler`,`DurableScheduleStore`,`PgScheduleStore`,`ScheduleLock`,`materialize_due`,`occurrence_identity`,`misfire`,`scoped_name` | G5 |
-| DD-S6 | Outbox fenced deep | `keel-events`,`OutboxStore`,`OutboxPump`,`PgOutboxStore`,`PgOutboxStorage`,`tenant_scope_id`,KF04,`kelson_platform`,`PgOutboxStorage::enqueue_batch_in_transaction*` | G5 |
+| DD-S6 | Outbox fenced deep | `keel-events`,`OutboxStore`,`OutboxPump`,`PgOutboxStore`,`PgOutboxStorage`,`tenant_scope_id`,KF04,`eghil_platform`,`PgOutboxStorage::enqueue_batch_in_transaction*` | G5 |
 | DD-S7 | Idempotency + inbox deep | `IdempotencyGate`,`IdempotencyPort`,`PgIdempotency`,`PgInboxStorage`,`execute_once`,`ON CONFLICT`,`tenant_scope`,`IntegrationConsumer`,`DeadLetterSink` | G5 |
 | DD-S8 | Cache + tenant deep | `keel-cache`,`CachePort`,`TenantCachePort`,`CacheService`,`SwappableCache`,`CacheLock`,`TenantCacheShard`,`cache_contract`,`authorization_cache_key`,`keel-caching`,`keel-cache-*` | G5 |
 | DD-S9 | Query deep | `keel-query`,`Dialect`,`PostgresDialect`,`MySqlDialect`,`Select`,`Insert`,`Update`,`Delete`,`Truncate::build_gated`,`Ident`,`Value`,`ReadProjection`,no-execution,adapters execution | G5 |
 | DD-S10 | Search + realtime deep | `keel-search`,`SearchEngine`,`InMemorySearchEngine`,`Vector/Hybrid`,`keel-search-pgvector`,`keel-realtime`,`BroadcastHub`,`ChannelAuthorizer`,tenant channels,`keel-messaging-redis-streams` | G5 |
 | DD-S11 | Buffer + pipeline + adapters deep | `keel-buffer`,`Wal`,`BoundedQueue`,`shed_level`,`keel-pipeline`,`PipelineGraph`,restricted policy,`keel-export`,`keel-adapter-kit`,`adapters`,`PostgresDataAdapter`,`DataAdapter` | G5/G8 |
-| DD-S12 | PG/MySQL + migrations + fencing deep | `kelson_*`,KF10,RLS,`kelson_platform`,`kelson_t_*`,`TenantGuardedPool`,`MySqlTenantPool`,`PgFencingAuthority`,`database/migrations*`,`roles.sql`,advisory lock 7259,`kelson.jobs.enqueue`,`PLATFORM_TENANT_SCOPE` nil,`kernel::data` | G4/G5/G8 |
+| DD-S12 | PG/MySQL + migrations + fencing deep | `kelson_*`,KF10,RLS,`eghil_platform`,`kelson_t_*`,`TenantGuardedPool`,`MySqlTenantPool`,`PgFencingAuthority`,`database/migrations*`,`roles.sql`,advisory lock 7259,`kelson.jobs.enqueue`,`PLATFORM_TENANT_SCOPE` nil,`kernel::data` | G4/G5/G8 |
 
 ## 2. Exit criteria
 

@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator
 
 VERSION = "2.0.0"
-FORMAT = "KELSON_RIP"
+FORMAT = "EGHIL_RIP"
 PARTITIONS = (
     "00_INDEX.jsonl", "01_NODES.jsonl", "02_EDGES.jsonl",
     "03_SOURCES.jsonl", "04_EVIDENCE.jsonl", "05_VIEWS.jsonl",

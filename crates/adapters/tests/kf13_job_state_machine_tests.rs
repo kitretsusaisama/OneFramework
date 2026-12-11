@@ -1,6 +1,6 @@
 //! Environment-gated KF13 job state-machine integration tests.
 //!
-//! Configure KEEL_TEST_POSTGRES_PLATFORM_URL and/or KEEL_TEST_MYSQL_PLATFORM_URL
+//! Configure EGHIL_TEST_POSTGRES_PLATFORM_URL and/or EGHIL_TEST_MYSQL_PLATFORM_URL
 //! against databases with the complete job queue migration set applied.
 //! These tests exercise the database clock, generation fencing, lease reclaim,
 //! attempt exhaustion and terminal transitions; they do not replace the full
@@ -29,7 +29,7 @@ mod postgres {
     use eghil_jobs::{JobStore, JobStoreAdmin};
 
     async fn setup() -> Option<(sqlx::PgPool, PgJobStore)> {
-        let url = std::env::var("KEEL_TEST_POSTGRES_PLATFORM_URL").ok()?;
+        let url = std::env::var("EGHIL_TEST_POSTGRES_PLATFORM_URL").ok()?;
         let pool = PgPoolOptions::new()
             .max_connections(8)
             .connect(&url)
@@ -240,7 +240,7 @@ mod mysql {
     use eghil_jobs::{JobStore, JobStoreAdmin};
 
     async fn setup() -> Option<(sqlx::MySqlPool, MySqlJobStore)> {
-        let url = std::env::var("KEEL_TEST_MYSQL_PLATFORM_URL").ok()?;
+        let url = std::env::var("EGHIL_TEST_MYSQL_PLATFORM_URL").ok()?;
         let pool = MySqlPoolOptions::new()
             .max_connections(8)
             .connect(&url)

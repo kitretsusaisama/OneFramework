@@ -8,7 +8,7 @@ This runbook covers the source-level KF04 outbox → KF04 inbox receipt → KF03
 
 Workflow runtime composition is enabled only when a durable PostgreSQL or MySQL pool is present. Degraded in-memory boot intentionally does not dispatch workflows.
 
-The host constructs a platform-scoped workflow adapter because the worker consumes wakeups across tenant and platform namespaces. PostgreSQL must use the repository's authorized platform database role and satisfy the `kelson_platform` RLS policy behavior. MySQL has no native RLS; use a dedicated privileged service account, restrict its credentials, and rely on the adapter's explicit tenant predicates. Do not infer database privilege from `WorkflowAccessScope::Platform` alone.
+The host constructs a platform-scoped workflow adapter because the worker consumes wakeups across tenant and platform namespaces. PostgreSQL must use the repository's authorized platform database role and satisfy the `eghil_platform` RLS policy behavior. MySQL has no native RLS; use a dedicated privileged service account, restrict its credentials, and rely on the adapter's explicit tenant predicates. Do not infer database privilege from `WorkflowAccessScope::Platform` alone.
 
 Before enabling workflow dispatch:
 

@@ -9,12 +9,12 @@
 #                   [--install-dir DIR]
 #
 # Environment:
-#   KELSON_RELEASE_BASE  release download root (default: newest GitHub Release)
-#   KELSON_INSTALL_DIR   install directory (default: ~/.kelson/bin)
-#   KELSON_TARGET        override the detected Rust target (see below)
-#   KELSON_REPOSITORY    owner/repo override (default: kitretsusaisama/kelson)
-#   KELSON_RELEASE_TRUST_DIR  out-of-band directory of <key-id>.pem release-role keys
-#   KELSON_REQUIRE_PROVENANCE  defaults to required; 0/false/no is staging-only
+#   EGHIL_RELEASE_BASE  release download root (default: newest GitHub Release)
+#   EGHIL_INSTALL_DIR   install directory (default: ~/.kelson/bin)
+#   EGHIL_TARGET        override the detected Rust target (see below)
+#   EGHIL_REPOSITORY    owner/repo override (default: kitretsusaisama/kelson)
+#   EGHIL_RELEASE_TRUST_DIR  out-of-band directory of <key-id>.pem release-role keys
+#   EGHIL_REQUIRE_PROVENANCE  defaults to required; 0/false/no is staging-only
 #                        and is refused for HTTPS release origins
 #
 # Evidence: the manifest is always signature-verified before parsing. When
@@ -24,14 +24,14 @@
 set -euo pipefail
 
 INSTALLER_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-REPO="${KELSON_REPOSITORY:-kitretsusaisama/kelson}"
+REPO="${EGHIL_REPOSITORY:-kitretsusaisama/kelson}"
 DEFAULT_BASE="https://github.com/${REPO}/releases/latest/download"
-INSTALL_DIR="${KELSON_INSTALL_DIR:-${HOME}/.kelson/bin}"
+INSTALL_DIR="${EGHIL_INSTALL_DIR:-${HOME}/.kelson/bin}"
 VERSION=""
-BASE_URL="${KELSON_RELEASE_BASE:-}"
+BASE_URL="${EGHIL_RELEASE_BASE:-}"
 BASE_URL_EXPLICIT=0
 DRY_RUN=0
-TARGET_OVERRIDE="${KELSON_TARGET:-}"
+TARGET_OVERRIDE="${EGHIL_TARGET:-}"
 TMP=""
 
 say() { printf 'install: %s\n' "$*"; }
@@ -61,10 +61,10 @@ EOF
 # Disabling provenance is permitted only for an explicitly selected non-HTTPS
 # staging origin; it never disables the mandatory manifest signature.
 REQUIRE_PROVENANCE=1
-case "${KELSON_REQUIRE_PROVENANCE:-}" in
+case "${EGHIL_REQUIRE_PROVENANCE:-}" in
     ""|1|true|yes) REQUIRE_PROVENANCE=1 ;;
     0|false|no) REQUIRE_PROVENANCE=0 ;;
-    *) die "KELSON_REQUIRE_PROVENANCE must be 1/true/yes or 0/false/no (got '${KELSON_REQUIRE_PROVENANCE:-}')" ;;
+    *) die "EGHIL_REQUIRE_PROVENANCE must be 1/true/yes or 0/false/no (got '${EGHIL_REQUIRE_PROVENANCE:-}')" ;;
 esac
 
 while [ $# -gt 0 ]; do
@@ -106,7 +106,7 @@ detect_target() {
             x86_64-apple-darwin|aarch64-apple-darwin)
                 printf '%s' "$TARGET_OVERRIDE"; return ;;
             *)
-                die "KELSON_TARGET '$TARGET_OVERRIDE' is not a Unix release target (Windows uses install.ps1)" ;;
+                die "EGHIL_TARGET '$TARGET_OVERRIDE' is not a Unix release target (Windows uses install.ps1)" ;;
         esac
     fi
     os=$(uname -s 2>/dev/null) || die "uname is required to detect the platform"
@@ -148,7 +148,7 @@ case "$BASE_URL" in
     https://*)
         [ "$REQUIRE_PROVENANCE" -eq 1 ] || die "refusing to disable required provenance for an HTTPS release origin" ;;
     http://*|file://*)
-        if [ "$BASE_URL_EXPLICIT" -ne 1 ] && [ -z "${KELSON_RELEASE_BASE:-}" ]; then
+        if [ "$BASE_URL_EXPLICIT" -ne 1 ] && [ -z "${EGHIL_RELEASE_BASE:-}" ]; then
             die "refusing a non-HTTPS release base: $BASE_URL"
         fi
         say "warning: non-HTTPS release base (staging only): $BASE_URL" ;;
@@ -184,24 +184,24 @@ verify_release_signature() {
     local label=$3
     local slsa_manifest=${4:-}
     local validate_manifest=${5:-0}
-    [ -n "${KELSON_RELEASE_TRUST_DIR:-}" ] \
-        || die "KELSON_RELEASE_TRUST_DIR must point to out-of-band pinned release-role PEM keys"
+    [ -n "${EGHIL_RELEASE_TRUST_DIR:-}" ] \
+        || die "EGHIL_RELEASE_TRUST_DIR must point to out-of-band pinned release-role PEM keys"
     command -v python3 >/dev/null 2>&1 || die "python3 is required for strict Ed25519 release-signature verification"
     command -v openssl >/dev/null 2>&1 || die "OpenSSL is required for strict Ed25519 release-signature verification"
     if [ -n "$slsa_manifest" ]; then
         python3 "$INSTALLER_DIR/verify-release-signature.py" \
             --signature "$signature_file" --payload "$payload_file" \
-            --trust-dir "$KELSON_RELEASE_TRUST_DIR" --slsa-manifest "$slsa_manifest" \
+            --trust-dir "$EGHIL_RELEASE_TRUST_DIR" --slsa-manifest "$slsa_manifest" \
             || die "$label signature or signed-manifest subject validation failed"
     elif [ "$validate_manifest" -eq 1 ]; then
         python3 "$INSTALLER_DIR/verify-release-signature.py" \
             --signature "$signature_file" --payload "$payload_file" \
-            --trust-dir "$KELSON_RELEASE_TRUST_DIR" --validate-install-manifest \
+            --trust-dir "$EGHIL_RELEASE_TRUST_DIR" --validate-install-manifest \
             || die "$label signature or strict manifest validation failed"
     else
         python3 "$INSTALLER_DIR/verify-release-signature.py" \
             --signature "$signature_file" --payload "$payload_file" \
-            --trust-dir "$KELSON_RELEASE_TRUST_DIR" \
+            --trust-dir "$EGHIL_RELEASE_TRUST_DIR" \
             || die "$label signature verification failed against the pinned release trust directory"
     fi
 }
@@ -298,7 +298,7 @@ esac
 
 provenance_file="kelson-${manifest_version}.intoto.json"
 if [ "$REQUIRE_PROVENANCE" -eq 1 ] && [ -z "$SBOM_FILE" ]; then
-    die "KELSON_REQUIRE_PROVENANCE=1 but the manifest declares no SBOM evidence to chain"
+    die "EGHIL_REQUIRE_PROVENANCE=1 but the manifest declares no SBOM evidence to chain"
 fi
 
 say "release $manifest_version for $TARGET (min $min_os)"

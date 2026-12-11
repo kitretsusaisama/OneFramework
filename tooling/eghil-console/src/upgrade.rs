@@ -23,7 +23,7 @@ use eghil_registry::ModuleManifest;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use crate::KELSON_DIST_VERSION;
+use crate::EGHIL_DIST_VERSION;
 
 /// Machine-readable plan written by `--dry-run` / `--apply`.
 pub const PLAN_FILE: &str = "kelson-upgrade-plan.json";
@@ -205,7 +205,7 @@ impl ContractSurface {
         graph_input.push(json!({ "capabilities": capabilities }));
 
         let config = hash_files(root, &["config"], &["toml"])?;
-        let profile = hash_named_files(root, &[Path::new("kelson.toml")])?;
+        let profile = hash_named_files(root, &[Path::new("eghil.toml")])?;
         let migrations = migration_inventory(root)?;
         let packages = package_inventory(root)?;
         let views_files = hash_files(root, &["resources/views"], &["html", "htm"])?;
@@ -624,7 +624,7 @@ fn target_dependency(
     // (stable lockstep). A no-op plan is detected later and reported as such.
     let resolved = to_version
         .clone()
-        .unwrap_or_else(|| KELSON_DIST_VERSION.to_string());
+        .unwrap_or_else(|| EGHIL_DIST_VERSION.to_string());
     if current.path.is_some() {
         notes.push(format!(
             "the dependency is path-resolved; the manifest keeps its path — \
@@ -677,8 +677,8 @@ fn rewrite_profile(root: &Path, to: &str) -> Result<FileChange, String> {
 /// transaction writes the bytes — computing the rewrite twice would let the
 /// preview and the apply drift apart.
 fn profile_rewrite(root: &Path, to: &str) -> Result<(FileChange, Option<String>), String> {
-    let path = root.join("kelson.toml");
-    let file = "kelson.toml".to_string();
+    let path = root.join("eghil.toml");
+    let file = "eghil.toml".to_string();
     let Ok(raw) = std::fs::read_to_string(&path) else {
         return Ok((
             FileChange {
@@ -730,7 +730,7 @@ fn profile_rewrite(root: &Path, to: &str) -> Result<(FileChange, Option<String>)
         let header = lines
             .iter()
             .position(|l| l.trim() == "[project]")
-            .ok_or_else(|| "kelson.toml has no [project] table".to_string())?;
+            .ok_or_else(|| "eghil.toml has no [project] table".to_string())?;
         lines.insert(header + 1, format!("framework = \"{to}\""));
     }
     let mut after = lines.join("\n");
@@ -739,7 +739,7 @@ fn profile_rewrite(root: &Path, to: &str) -> Result<(FileChange, Option<String>)
     }
     after
         .parse::<toml::Value>()
-        .map_err(|e| format!("rewritten kelson.toml does not parse: {e}"))?;
+        .map_err(|e| format!("rewritten eghil.toml does not parse: {e}"))?;
     let line_after = after
         .lines()
         .find(|l| l.trim_start().starts_with("framework"))
@@ -802,7 +802,7 @@ pub fn fix_plan_with_registry(
         .collect();
     plan.up_to_date = plan.codemods.is_empty();
     plan.notes.push(
-        "kelson fix: codemods only — the dependency pin and the kelson.toml framework line \
+        "kelson fix: codemods only — the dependency pin and the eghil.toml framework line \
          are not moved; `kelson upgrade --apply` owns the version move"
             .into(),
     );
@@ -850,7 +850,7 @@ pub fn plan_with_registry(
     }
     if profile.changed {
         notes.push(
-            "kelson.toml [project].framework follows the dependency; the profile hash delta \
+            "eghil.toml [project].framework follows the dependency; the profile hash delta \
              is declared by the engine"
                 .into(),
         );
@@ -896,7 +896,7 @@ pub fn plan_with_registry(
 }
 
 fn project_name(root: &Path) -> Result<String, String> {
-    let profile = root.join("kelson.toml");
+    let profile = root.join("eghil.toml");
     if let Ok(raw) = std::fs::read_to_string(&profile) {
         if let Ok(value) = raw.parse::<toml::Value>() {
             if let Some(name) = value
@@ -1647,7 +1647,7 @@ fn run_steps(
 
     if plan.profile.changed {
         fault("profile")?;
-        let raw = std::fs::read_to_string(root.join("kelson.toml"))
+        let raw = std::fs::read_to_string(root.join("eghil.toml"))
             .map_err(|e| ApplyFailure::new("profile", e.to_string()))?;
         if let Some(before_line) = &plan.profile.line_before {
             let current = raw
@@ -1657,7 +1657,7 @@ fn run_steps(
             if current.as_ref() != Some(before_line) {
                 return Err(ApplyFailure::new(
                     "profile",
-                    "kelson.toml changed after the plan was written; re-run the plan",
+                    "eghil.toml changed after the plan was written; re-run the plan",
                 ));
             }
         }
@@ -1667,15 +1667,15 @@ fn run_steps(
         let Some(updated) = content else {
             return Err(ApplyFailure::new(
                 "profile",
-                "kelson.toml did not need the planned rewrite",
+                "eghil.toml did not need the planned rewrite",
             ));
         };
-        tx.write("kelson.toml", updated.as_bytes())
+        tx.write("eghil.toml", updated.as_bytes())
             .map_err(|e| ApplyFailure::new("profile", e))?;
         if !change.changed {
             return Err(ApplyFailure::new(
                 "profile",
-                "kelson.toml did not need the planned rewrite",
+                "eghil.toml did not need the planned rewrite",
             ));
         }
         steps.push(step_ok("profile"));
@@ -1737,7 +1737,7 @@ fn touched_files(plan: &UpgradePlan) -> Vec<String> {
         set.insert("Cargo.toml".to_string());
     }
     if plan.profile.changed {
-        set.insert("kelson.toml".to_string());
+        set.insert("eghil.toml".to_string());
     }
     for codemod in &plan.codemods {
         set.insert(codemod.file.clone());
@@ -2064,12 +2064,12 @@ fn rfc3339_now() -> String {
         .unwrap_or_default()
 }
 
-/// Locate the project the operator is standing in: the nearest `kelson.toml`
+/// Locate the project the operator is standing in: the nearest `eghil.toml`
 /// above the cwd, else the workspace root (the framework's own lockstep tree).
 pub fn locate_project() -> Result<PathBuf, String> {
     let mut dir = std::env::current_dir().map_err(|e| e.to_string())?;
     loop {
-        if dir.join("kelson.toml").exists() {
+        if dir.join("eghil.toml").exists() {
             return Ok(dir);
         }
         if !dir.pop() {
@@ -2082,7 +2082,7 @@ pub fn locate_project() -> Result<PathBuf, String> {
 /// A framework checkout owns its versions through `[workspace.package]` — the
 /// upgrade engine refuses to rewrite its own lockstep manifests.
 pub fn is_framework_workspace(root: &Path) -> bool {
-    !root.join("kelson.toml").exists()
+    !root.join("eghil.toml").exists()
         && root.join("framework/keel/Cargo.toml").exists()
         && read_dependency(root).is_err()
 }
@@ -2310,7 +2310,7 @@ capability = "guest_read"
             )
             .unwrap();
             fs::write(
-                dir.join("kelson.toml"),
+                dir.join("eghil.toml"),
                 format!(
                     "[project]\nname = \"fixture\"\nplane = \"tenant\"\n\
                      template = \"api\"\nframework = \"{framework}\"\n\n\
@@ -2358,7 +2358,7 @@ capability = "guest_read"
     }
 
     fn snapshot(dir: &Path) -> BTreeMap<String, Vec<u8>> {
-        ["Cargo.toml", "kelson.toml", "module.toml", "app.rs"]
+        ["Cargo.toml", "eghil.toml", "module.toml", "app.rs"]
             .iter()
             .map(|rel| (rel.to_string(), fs::read(dir.join(rel)).unwrap()))
             .collect()
@@ -2445,7 +2445,7 @@ capability = "guest_read"
         let manifest = fs::read_to_string(fx.path().join("Cargo.toml")).unwrap();
         assert!(manifest
             .contains("kelson = { version = \"=0.2.0\", features = [\"caching-tenant-ports\"] }"));
-        let profile = fs::read_to_string(fx.path().join("kelson.toml")).unwrap();
+        let profile = fs::read_to_string(fx.path().join("eghil.toml")).unwrap();
         assert!(profile.contains("framework = \"0.2.0\""));
         assert_eq!(
             fs::read_to_string(fx.path().join("app.rs")).unwrap(),
@@ -2656,7 +2656,7 @@ capability = "guest_read"
     fn a_fix_applies_the_codemod_and_leaves_the_pin_and_profile_byte_exact() {
         let fx = Fixture::new("fix-apply", "0.1.0", "0.1.0");
         let manifest_before = fs::read(fx.path().join("Cargo.toml")).unwrap();
-        let profile_before = fs::read(fx.path().join("kelson.toml")).unwrap();
+        let profile_before = fs::read(fx.path().join("eghil.toml")).unwrap();
         let plan = fix_plan_with_registry(fx.path(), &to("0.2.0"), &registry_with(neutral_rule()))
             .unwrap();
         let report = apply(fx.path(), &plan, &ApplyOptions::default(), &ContractOnly).unwrap();
@@ -2675,7 +2675,7 @@ capability = "guest_read"
             "the pin is untouched"
         );
         assert_eq!(
-            fs::read(fx.path().join("kelson.toml")).unwrap(),
+            fs::read(fx.path().join("eghil.toml")).unwrap(),
             profile_before,
             "the profile is untouched"
         );

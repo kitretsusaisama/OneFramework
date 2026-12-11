@@ -179,7 +179,7 @@ fn project_features(root: &Path) -> Vec<String> {
     features
 }
 
-/// What the project claims to enforce, read from `kelson.toml`.
+/// What the project claims to enforce, read from `eghil.toml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ComplianceClaims {
     pub consent: bool,
@@ -190,7 +190,7 @@ pub struct ComplianceClaims {
 
 /// Read the project's compliance claims.
 pub fn read_claims(root: &Path) -> ComplianceClaims {
-    let Ok(raw) = std::fs::read_to_string(root.join("kelson.toml")) else {
+    let Ok(raw) = std::fs::read_to_string(root.join("eghil.toml")) else {
         return ComplianceClaims {
             consent: false,
             phi_read_audit: false,

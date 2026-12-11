@@ -9,7 +9,7 @@ DROP FUNCTION IF EXISTS kf23_recipient_key_epoch_guard();
 DROP TRIGGER IF EXISTS trg_kf23_peer_certificate_epoch_guard ON keel_runtime_hpke_peer_certificates;
 DROP FUNCTION IF EXISTS kf23_peer_certificate_epoch_guard();
 DROP TABLE IF EXISTS keel_runtime_hpke_key_lifecycle_events;
-REVOKE ALL ON keel_runtime_hpke_credential_epoch_counters FROM kelson_trust_verifier,kelson_platform,kelson_key_agent,kelson_tenant,PUBLIC;
+REVOKE ALL ON keel_runtime_hpke_credential_epoch_counters FROM eghil_trust_verifier,eghil_platform,eghil_key_agent,eghil_tenant,PUBLIC;
 DROP TABLE IF EXISTS keel_runtime_hpke_credential_epoch_counters;
 DROP INDEX IF EXISTS uq_kf23_recipient_key_epoch;
 DROP INDEX IF EXISTS uq_kf23_peer_certificate_epoch;

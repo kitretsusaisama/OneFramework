@@ -144,11 +144,11 @@ DELIMITER ;
 
 -- MySQL has no PostgreSQL-style row policies. Create separate accounts outside
 -- migrations and grant only the following table/column rights:
---   kelson_key_agent: SELECT on KF17/KF18/KF19/KF20 state tables and peer,
+--   eghil_key_agent: SELECT on KF17/KF18/KF19/KF20 state tables and peer,
 --     recipient and grant tables; UPDATE(updated_at) on expected_host_identities
 --     solely to acquire the parent-row FK fence with FOR UPDATE; UPDATE(consumed_at)
 --     on grants; INSERT on audit. Do not grant broader UPDATE.
---   kelson_trust_verifier: KF20 issuer rights plus SELECT on the authority/serving
+--   eghil_trust_verifier: KF20 issuer rights plus SELECT on the authority/serving
 --     projections, peer/recipient registries, and SELECT/INSERT on grants.
 -- Both CURRENT_BINDING_SQL paths use FOR SHARE (read-only state locks). The
 -- separate identity-parent fence uses FOR UPDATE; grant consumption uses FOR

@@ -903,7 +903,7 @@ def write_catalog(root: Path, packages: list[Package], registry_path: Path | Non
 
 def write_dot(path: Path, packages: list[Package], edges: list[dict[str, str]]) -> None:
     present = {p.name for p in packages if p.manifest_present}
-    lines = ["digraph KEEL_Package_Dependencies {", "  rankdir=LR;", "  graph [label=\"KF-01 shipped package dependency graph (source-derived)\", labelloc=t];"]
+    lines = ["digraph EGHIL_Package_Dependencies {", "  rankdir=LR;", "  graph [label=\"KF-01 shipped package dependency graph (source-derived)\", labelloc=t];"]
     for p in sorted(packages, key=lambda x: x.name):
         if p.manifest_present:
             safe = p.name.replace('"', '\\"')

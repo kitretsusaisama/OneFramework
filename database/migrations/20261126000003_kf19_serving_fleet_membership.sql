@@ -76,20 +76,20 @@ CREATE TABLE keel_runtime_fleet_head_events (
 
 ALTER TABLE keel_runtime_fleet_heads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_heads FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf19_fleet_heads_platform_only ON keel_runtime_fleet_heads FOR ALL USING(current_user='kelson_platform') WITH CHECK(current_user='kelson_platform');
+CREATE POLICY kf19_fleet_heads_platform_only ON keel_runtime_fleet_heads FOR ALL USING(current_user='eghil_platform') WITH CHECK(current_user='eghil_platform');
 ALTER TABLE keel_runtime_fleet_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_members FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf19_fleet_members_platform_only ON keel_runtime_fleet_members FOR ALL USING(current_user='kelson_platform') WITH CHECK(current_user='kelson_platform');
+CREATE POLICY kf19_fleet_members_platform_only ON keel_runtime_fleet_members FOR ALL USING(current_user='eghil_platform') WITH CHECK(current_user='eghil_platform');
 ALTER TABLE keel_runtime_fleet_member_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_member_events FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf19_fleet_member_events_platform_only ON keel_runtime_fleet_member_events FOR ALL USING(current_user='kelson_platform') WITH CHECK(current_user='kelson_platform');
+CREATE POLICY kf19_fleet_member_events_platform_only ON keel_runtime_fleet_member_events FOR ALL USING(current_user='eghil_platform') WITH CHECK(current_user='eghil_platform');
 ALTER TABLE keel_runtime_fleet_head_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keel_runtime_fleet_head_events FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf19_fleet_head_events_platform_only ON keel_runtime_fleet_head_events FOR ALL USING(current_user='kelson_platform') WITH CHECK(current_user='kelson_platform');
+CREATE POLICY kf19_fleet_head_events_platform_only ON keel_runtime_fleet_head_events FOR ALL USING(current_user='eghil_platform') WITH CHECK(current_user='eghil_platform');
 
 REVOKE ALL ON keel_runtime_fleet_heads,keel_runtime_fleet_members,keel_runtime_fleet_member_events,keel_runtime_fleet_head_events FROM PUBLIC;
-GRANT SELECT,INSERT,UPDATE ON keel_runtime_fleet_heads,keel_runtime_fleet_members TO kelson_platform;
-GRANT SELECT,INSERT ON keel_runtime_fleet_member_events,keel_runtime_fleet_head_events TO kelson_platform;
+GRANT SELECT,INSERT,UPDATE ON keel_runtime_fleet_heads,keel_runtime_fleet_members TO eghil_platform;
+GRANT SELECT,INSERT ON keel_runtime_fleet_member_events,keel_runtime_fleet_head_events TO eghil_platform;
 CREATE TRIGGER trg_kf19_fleet_member_events_immutable BEFORE UPDATE OR DELETE ON keel_runtime_fleet_member_events FOR EACH ROW EXECUTE FUNCTION kf17_reject_runtime_activation_event_mutation();
 CREATE TRIGGER trg_kf19_fleet_head_events_immutable BEFORE UPDATE OR DELETE ON keel_runtime_fleet_head_events FOR EACH ROW EXECUTE FUNCTION kf17_reject_runtime_activation_event_mutation();
 

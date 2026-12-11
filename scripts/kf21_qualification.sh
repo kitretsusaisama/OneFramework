@@ -26,11 +26,11 @@ cargo clippy --locked -p adapters --features mysql --all-targets -- -D warnings
 
 if [[ "${KF21_RUN_DB_TESTS:-0}" == "1" ]]; then
   : "${KF20_MIGRATIONS_POSTGRES_URL:?Set migration-owner PostgreSQL URL}"
-  : "${DATABASE_URL:?Set kelson_platform PostgreSQL URL}"
-  : "${KF20_TRUST_DATABASE_URL:?Set kelson_trust_verifier PostgreSQL URL}"
+  : "${DATABASE_URL:?Set eghil_platform PostgreSQL URL}"
+  : "${KF20_TRUST_DATABASE_URL:?Set eghil_trust_verifier PostgreSQL URL}"
   : "${KF20_MIGRATIONS_MYSQL_URL:?Set MySQL migration-admin URL}"
-  : "${MYSQL_URL:?Set kelson_platform MySQL URL}"
-  : "${KF20_TRUST_MYSQL_URL:?Set kelson_trust_verifier MySQL URL}"
+  : "${MYSQL_URL:?Set eghil_platform MySQL URL}"
+  : "${KF20_TRUST_MYSQL_URL:?Set eghil_trust_verifier MySQL URL}"
   cargo test --locked -p adapters --features postgres --test kf20_fleet_trust_tests -- --ignored
   cargo test --locked -p adapters --features mysql --test kf20_fleet_trust_tests -- --ignored
 else

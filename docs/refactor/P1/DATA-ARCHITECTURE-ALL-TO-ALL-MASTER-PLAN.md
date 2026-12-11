@@ -27,7 +27,7 @@
 | Buffer/Pipeline | WAL checksums+`BoundedQueue`+`shed_level`,`decide`; `PipelineGraph`,processors,restricted-grammar policy,`TelemetryRouter`,`enforce_tenant_consistency`; `keel-export` = TELEMETRY exporters not data export |
 | Kernel data | `DataContract`,`DataClassification`,`DataValue`,`DataFilter`,`DataSchema`,`DataSource`,`DataProduct`,`owner_team`,`jurisdiction`; `kernel::data` pure |
 | Adapters | `crates/adapters`; `adapter-kit`; `keel-storage` `StoragePort` NO production adapter; `PostgresDataAdapter` in-memory reference!; `adapters/*` manifests not crates |
-| PG/MySQL | `kelson_*`; `kelson.tenant_id`+RLS KF10; `kelson_platform`; `kelson_t_*`; MySQL no RLS + schema binding; migrations `migrations`,`migrations-pairs`,`migrations-mysql`,`tenant-migrations-mysql`,`rls`,`roles`, advisory lock 7259; `TenantGuardedPool`; `PgFencingAuthority`; `PgIdempotency` nil `PLATFORM_TENANT_SCOPE` |
+| PG/MySQL | `kelson_*`; `kelson.tenant_id`+RLS KF10; `eghil_platform`; `kelson_t_*`; MySQL no RLS + schema binding; migrations `migrations`,`migrations-pairs`,`migrations-mysql`,`tenant-migrations-mysql`,`rls`,`roles`, advisory lock 7259; `TenantGuardedPool`; `PgFencingAuthority`; `PgIdempotency` nil `PLATFORM_TENANT_SCOPE` |
 | Fencing | `PgFencingAuthority`,`FencingToken`,`CoordinationScope`,`claim_generation`,`PgOutboxStorage` fenced, `PgScheduleStore`, `KF05`, `DistributedLock`,`LeaderElection`,`Fenced*`, Redis `RedisDistributedLock` |
 
 ## 2. Disposition
@@ -49,7 +49,7 @@
 | Buffer/Pipeline | keep; wire durable sinks; telemetry exporters | DA-16..DA-17 |
 | Kernel data | contracts unchanged (pure) | DA-18 |
 | Adapters | `keel-storage` adapters; `PostgresDataAdapter` real sqlx; `adapter-kit` conformance | DA-19..DA-20 |
-| PG/MySQL | `kelson_*`; KF10; fencing; tenant; migration pairs; `kelson_platform` | DA-21 |
+| PG/MySQL | `kelson_*`; KF10; fencing; tenant; migration pairs; `eghil_platform` | DA-21 |
 | Migrations | pairs atomic; lock; pair filtering; `roles.sql`; `kelson_*` | DA-22 |
 
 ## 3. Task register (DA-01..DA-22)
@@ -64,7 +64,7 @@
 | DA-06 | `PgJobStore` fenced + tenant + worker + retry | claim-gen; lease; DB clock | G5 |
 | DA-07 | `UniqueLock` SQL + batch/chain + broker | KF06 | G5 |
 | DA-08 | `DurableScheduleStore` + `ScheduleLock` SQL | `materialize_due`; misfire; occurrence | G5 |
-| DA-09 | `PgOutboxStorage` fenced canonical | `OutboxStorage`; `kelson_platform` | G5 |
+| DA-09 | `PgOutboxStorage` fenced canonical | `OutboxStorage`; `eghil_platform` | G5 |
 | DA-10 | `IdempotencyGate` durable PG/MySQL | `IdempotencyPort` parity; `tenant_scope` | G5 |
 | DA-11 | `PgInboxStorage` exactly-once + DLQ | `ON CONFLICT`; `execute_once_ordered`; `IntegrationConsumer` | G5 |
 | DA-12 | `CachePort` memory+Redis impl + conformance | `TenantCacheShard`; `cache_contract` | G5 |
@@ -76,7 +76,7 @@
 | DA-18 | `kernel::data` contracts stable | pure; classification | G1 |
 | DA-19 | `PostgresDataAdapter` real sqlx + `StoragePort` impl | no in-memory reference | G5 |
 | DA-20 | `keel-adapter-kit` conformance + manifests | `adapter.toml`; `RuntimeQualification` | G5/G8 |
-| DA-21 | `kelson_*` KF10 + fencing + `kelson_platform` + tenant pools | RLS; MySQL schema | G4/G5 |
+| DA-21 | `kelson_*` KF10 + fencing + `eghil_platform` + tenant pools | RLS; MySQL schema | G4/G5 |
 | DA-22 | Migration pairs + lock + `roles.sql` + `kelson_*` | atomic; reversible; ordered | G5/G8 |
 
 ## 4. Exit criteria

@@ -115,7 +115,7 @@ pub struct ConfigAdapter {
 
 impl ConfigAdapter {
     /// Boot a runtime over the same source `load_config` reads
-    /// (`KEEL_CONFIG` or `config/dev.toml`).
+    /// (`EGHIL_CONFIG` or `config/dev.toml`).
     pub fn boot(root: &Path) -> Result<Self, AppError> {
         let source_path = crate::config_path(root);
         let runtime = eghil_config::ConfigRuntime::from_source(eghil_config::FileConfigSource::new(

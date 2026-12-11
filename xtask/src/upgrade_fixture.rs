@@ -8,7 +8,7 @@
 //!    version and must not touch a byte — the fixture is snapshotted before
 //!    and compared after;
 //! 2. `kelson upgrade --apply --no-verify` rewrites the one-line dependency
-//!    and the `kelson.toml` framework line, and its report says `applied`;
+//!    and the `eghil.toml` framework line, and its report says `applied`;
 //! 3. `cargo test` builds the upgraded project against the fused package, so
 //!    a green report over an unbuildable project cannot pass this lane;
 //! 4. `kelson fix --apply` is codemod-only: with no pending adaptations in
@@ -33,10 +33,10 @@ const PLAN_FILE: &str = "kelson-upgrade-plan.json";
 const REPORT_FILE: &str = "kelson-upgrade-report.json";
 /// The fixture's committed pin; an edit to the fixture must revisit this lane.
 const FIXTURE_FROM: &str = "0.0.9";
-const PROJECT_FILES: &[&str] = &["Cargo.toml", "kelson.toml", "module.toml", "src/lib.rs"];
+const PROJECT_FILES: &[&str] = &["Cargo.toml", "eghil.toml", "module.toml", "src/lib.rs"];
 const FAULT_FILES: &[&str] = &[
     "Cargo.toml",
-    "kelson.toml",
+    "eghil.toml",
     "module.toml",
     "src/lib.rs",
     "packages.toml",
@@ -338,20 +338,20 @@ fn run_steps(
         );
         return Err("the upgraded manifest is not path-pinned at the fused package".into());
     }
-    let profile_text = std::fs::read_to_string(project.join("kelson.toml"))
-        .map_err(|e| format!("cannot read the upgraded kelson.toml: {e}"))?;
+    let profile_text = std::fs::read_to_string(project.join("eghil.toml"))
+        .map_err(|e| format!("cannot read the upgraded eghil.toml: {e}"))?;
     if !profile_text.contains(&format!("framework = \"{version}\"")) {
         log.fail(
             "profile rewritten",
-            &format!("kelson.toml does not record framework = {version}"),
+            &format!("eghil.toml does not record framework = {version}"),
         );
-        return Err("kelson.toml does not record the upgraded framework version".into());
+        return Err("eghil.toml does not record the upgraded framework version".into());
     }
     log.pass(
         "kelson upgrade --apply",
         &format!(
             "outcome=applied; {steps} step(s); dependency rewritten to {dep_line}; \
-             kelson.toml framework = {version} (backup {backup})"
+             eghil.toml framework = {version} (backup {backup})"
         ),
     );
 
@@ -366,7 +366,7 @@ fn run_steps(
     );
 
     log.section("Codemod-only fix (no-op)");
-    let pinned = snapshot(project, &["Cargo.toml", "kelson.toml"])?;
+    let pinned = snapshot(project, &["Cargo.toml", "eghil.toml"])?;
     run_capture(
         kelson,
         &[

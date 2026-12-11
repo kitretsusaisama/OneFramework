@@ -27,7 +27,7 @@
 - PostgreSQL and MySQL use database time for durable lease expiry; MySQL does not derive the lease cutoff from a worker host clock.
 - Legacy ID-only `complete`, `fail`, `complete_for`, `fail_for` and `defer` compatibility methods fail closed. Tenant-scoped extension methods accept a claimed `DurableJob` and delegate to generation-fenced store methods.
 - Unfenced administrative `kill` is restricted to unclaimed pending/failed jobs. Running jobs require `kill_claim` with the current generation and worker identity.
-- The worker's `KEEL_JOBS_ENGINE_PATH=0` direct-handler bypass has been removed. The verified engine path now fails closed when no trusted issuer is configured.
+- The worker's `EGHIL_JOBS_ENGINE_PATH=0` direct-handler bypass has been removed. The verified engine path now fails closed when no trusted issuer is configured.
 - Default implementations of the fenced trait methods fail closed so new stores cannot accidentally inherit unfenced behavior.
 - PostgreSQL, MySQL and reversible migration-pair DDL add `claim_generation BIGINT NOT NULL DEFAULT 0` with a nonnegative constraint.
 - The signed `DurableJob` application binding serializes the complete record, which now includes `claim_generation`.

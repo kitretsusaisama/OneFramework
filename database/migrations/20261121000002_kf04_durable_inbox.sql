@@ -25,5 +25,5 @@ CREATE INDEX ix_platform_inbox_tenant_processed
     ON platform_inbox (tenant_scope_id, processed_at_epoch_ms, event_id);
 ALTER TABLE platform_inbox ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_inbox ON platform_inbox
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');

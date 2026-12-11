@@ -60,14 +60,14 @@ fuse-check:
 # The target dir is short and out-of-tree on purpose: Windows MAX_PATH is 260,
 # and `wasmtime-internal-component-macro`'s build script alone adds ~90 chars
 # to this repository's ~150-char prefix — link.exe then fails with LNK1104
-# "cannot open file". Override with KELSON_FUSE_TARGET.
+# "cannot open file". Override with EGHIL_FUSE_TARGET.
 fuse-verify: fuse
-    cargo check --config 'profile.dev.debug=0' --target-dir "${KELSON_FUSE_TARGET:-$HOME/.cache/kelson/fuse-verify}" --manifest-path target/fuse/kelson/Cargo.toml
+    cargo check --config 'profile.dev.debug=0' --target-dir "${EGHIL_FUSE_TARGET:-$HOME/.cache/kelson/fuse-verify}" --manifest-path target/fuse/kelson/Cargo.toml
 
 # the same compile proof with every fused feature on (the wasm component-model
 # lane pulls wasmtime's WIT bindgen, whose `path:` the packager re-bases)
 fuse-verify-all: fuse
-    cargo check --all-features --config 'profile.dev.debug=0' --target-dir "${KELSON_FUSE_TARGET:-$HOME/.cache/kelson/fuse-verify}" --manifest-path target/fuse/kelson/Cargo.toml
+    cargo check --all-features --config 'profile.dev.debug=0' --target-dir "${EGHIL_FUSE_TARGET:-$HOME/.cache/kelson/fuse-verify}" --manifest-path target/fuse/kelson/Cargo.toml
 
 # package + validate the single crate without uploading (--no-verify: the
 # compile proof is `just fuse-verify`; CI runs the full dry-run)

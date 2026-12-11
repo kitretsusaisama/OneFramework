@@ -1,7 +1,7 @@
 # KELSON P0 Refactor Programme — RF01 to RF18
 
 **Programme status:** IN PROGRESS — source-audited; architecture approval and Rust qualification remain pending.  
-**Source archive:** `KELSON_COMPLETE_PROJECT_DOCUMENTATION_HANDBOOK (1).zip`  
+**Source archive:** `EGHIL_COMPLETE_PROJECT_DOCUMENTATION_HANDBOOK (1).zip`  
 **Pre-refactor source fingerprint (initial KF00 baseline):** `e62a0be9a1f7c3b6a4f8f596fd489f47c9451123691838615d3a95813d666fd7`
 
 ## Objective

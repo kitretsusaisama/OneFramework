@@ -13,7 +13,7 @@ services:
     environment:
       POSTGRES_USER: keel
       POSTGRES_PASSWORD: keel
-      POSTGRES_DB: keel
+      POSTGRES_DB: eghil
     ports:
       - "5432:5432"
     volumes:
@@ -31,7 +31,7 @@ services:
     image: mysql:8.0
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: keel
+      MYSQL_DATABASE: eghil
       MYSQL_USER: keel
       MYSQL_PASSWORD: keel
     ports:

@@ -169,7 +169,7 @@ check("MySQL paired and mirror migrations match",
       my_up == (ROOT / "database/migrations-mysql/20261126000003_kf19_serving_fleet_membership.sql").read_text(),
       "MySQL paired up migration equals the deployable single-file mirror")
 check("PostgreSQL migration has RLS, grants and append-only history",
-      all(token in pg_up for token in ["ENABLE ROW LEVEL SECURITY", "FORCE ROW LEVEL SECURITY", "kelson_platform", "BEFORE UPDATE OR DELETE"]),
+      all(token in pg_up for token in ["ENABLE ROW LEVEL SECURITY", "FORCE ROW LEVEL SECURITY", "eghil_platform", "BEFORE UPDATE OR DELETE"]),
       "platform-only policy and immutable event triggers found")
 check("MySQL migration has InnoDB and append-only triggers",
       all(token in my_up for token in ["ENGINE=InnoDB", "BEFORE UPDATE", "BEFORE DELETE"]),

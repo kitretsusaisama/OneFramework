@@ -26,10 +26,10 @@ CREATE INDEX ix_kf13_recovery_operation_commit_action
 ALTER TABLE platform_workflow_recovery_operation_commits ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_recovery_operation_commits
     ON platform_workflow_recovery_operation_commits
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'kelson_platform');
-REVOKE ALL ON TABLE platform_workflow_recovery_operation_commits FROM kelson_platform, kelson_tenant;
-GRANT SELECT, INSERT ON TABLE platform_workflow_recovery_operation_commits TO kelson_platform, kelson_tenant;
+    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+REVOKE ALL ON TABLE platform_workflow_recovery_operation_commits FROM eghil_platform, eghil_tenant;
+GRANT SELECT, INSERT ON TABLE platform_workflow_recovery_operation_commits TO eghil_platform, eghil_tenant;
 
 ALTER TABLE platform_workflow_recovery_audit DROP CONSTRAINT ck_kf06_recovery_audit_kind;
 ALTER TABLE platform_workflow_recovery_audit ADD CONSTRAINT ck_kf06_recovery_audit_kind CHECK (

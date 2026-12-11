@@ -1326,13 +1326,13 @@ async fn shutdown_signal() {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
-    let cfg_path = std::env::var("KEEL_CONFIG").unwrap_or_else(|_| "config/dev.toml".into());
+    let cfg_path = std::env::var("EGHIL_CONFIG").unwrap_or_else(|_| "config/dev.toml".into());
     let cfg = PlatformConfig::load(Some(std::path::Path::new(&cfg_path)))?.freeze();
 
     // Sentinel (S5): the telemetry runtime replaces S1 `init_logging` as the
     // single logging init point. Layering: compiled defaults <- `[telemetry]`
     // section <- env overlay; the S1 env conventions stay honored (RUST_LOG,
-    // KEEL_LOG_FILE, environment-driven console format).
+    // EGHIL_LOG_FILE, environment-driven console format).
     let mut telemetry_config = eghil_observability::TelemetryConfig::from_section(cfg.telemetry());
     if cfg.telemetry().and_then(|s| s.get("format")).is_none() {
         telemetry_config.format =
@@ -1345,7 +1345,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Ok(level) = std::env::var("RUST_LOG") {
         telemetry_config.level = level;
     }
-    if let Ok(path) = std::env::var("KEEL_LOG_FILE") {
+    if let Ok(path) = std::env::var("EGHIL_LOG_FILE") {
         telemetry_config.exporters.insert(
             "file".into(),
             eghil_observability::ExporterConfig {
@@ -1359,17 +1359,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             },
         );
     }
-    telemetry_config.apply_env(); // KEEL_TELEMETRY_* wins over the S1 knobs
+    telemetry_config.apply_env(); // EGHIL_TELEMETRY_* wins over the S1 knobs
 
     let env = cfg.app().env.clone();
     // The current worker source wires process-local cache coordination only.
     // Never silently deploy that fallback as a cluster-wide unique-job or
     // scheduler lock: there is no cross-process cache adapter in this binary.
-    let cluster_mode = cluster_mode_enabled(std::env::var("KEEL_CLUSTER_MODE").ok().as_deref());
+    let cluster_mode = cluster_mode_enabled(std::env::var("EGHIL_CLUSTER_MODE").ok().as_deref());
     if cluster_mode {
         return Err(std::io::Error::new(
             std::io::ErrorKind::Unsupported,
-            "KEEL_CLUSTER_MODE is enabled but the worker is wired to process-local coordination; configure an approved distributed lock adapter before cluster deployment",
+            "EGHIL_CLUSTER_MODE is enabled but the worker is wired to process-local coordination; configure an approved distributed lock adapter before cluster deployment",
         ).into());
     }
     // Wave 4 Phase 5: frozen here — post-boot mutation is impossible by type.

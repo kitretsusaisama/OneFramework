@@ -20,7 +20,7 @@ KF00/KF01 are blocked by the missing `crates/build` package and its workspace/de
 
 - Host-owned Ed25519 context issuer and pinned verifier.
 - Production-only protected signing-key and replay-database secret loading.
-- Dedicated PostgreSQL replay pool requiring `session_user = current_user = kelson_platform` and a writable primary.
+- Dedicated PostgreSQL replay pool requiring `session_user = current_user = eghil_platform` and a writable primary.
 - Startup qualification of replay insert, expired-nonce conflict update and delete under the expected RLS permissions, inside a rolled-back transaction.
 - Cluster-wide atomic replay reservation.
 - A `JoinSet`-owned cleanup supervisor. The worker prunes at 30-second intervals, caps each pass at 100,000 rows, and restarts after unexpected exit with backoff capped at 30 seconds. Host shutdown aborts and joins the supervisor.

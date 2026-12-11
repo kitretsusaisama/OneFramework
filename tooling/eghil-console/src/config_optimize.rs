@@ -8,7 +8,7 @@
 //!
 //! This command audits the project's sources *lexically* — the same honest
 //! level as an import scan, no compiler required — against the two framework
-//! areas the fused crate feature-gates, plus `kelson.toml`'s
+//! areas the fused crate feature-gates, plus `eghil.toml`'s
 //! `[runtime] realtime` intent, and rewrites only the `features` list of the
 //! one dependency line. Unknown features are preserved verbatim; the
 //! dependency's version/path/package identity is verified unchanged before
@@ -274,11 +274,11 @@ fn collect_sources(dir: &Path, out: &mut Vec<PathBuf>, depth: usize) {
     }
 }
 
-/// `kelson.toml` records the project's intent, so an explicit
+/// `eghil.toml` records the project's intent, so an explicit
 /// `[runtime] realtime = true` keeps the feature even before the first
 /// import is written.
 fn profile_realtime(project: &Path) -> bool {
-    std::fs::read_to_string(project.join("kelson.toml"))
+    std::fs::read_to_string(project.join("eghil.toml"))
         .ok()
         .and_then(|raw| raw.parse::<toml::Value>().ok())
         .and_then(|parsed| {
@@ -723,7 +723,7 @@ mod tests {
         let root = fixture_root("profile");
         write(
             &root,
-            "kelson.toml",
+            "eghil.toml",
             "[project]\nname = \"app\"\n\n[runtime]\nrealtime = true\n",
         );
         assert!(profile_realtime(&root));

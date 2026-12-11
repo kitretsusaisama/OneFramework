@@ -164,6 +164,6 @@ BEGIN
 END$$
 DELIMITER ;
 
-GRANT SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events TO 'kelson_trust_verifier'@'%';
-GRANT SELECT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events TO 'kelson_platform'@'%';
-REVOKE ALL PRIVILEGES ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events FROM 'kelson_key_agent'@'%';
+GRANT SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events TO 'eghil_trust_verifier'@'%';
+GRANT SELECT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events TO 'eghil_platform'@'%';
+REVOKE ALL PRIVILEGES ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events FROM 'eghil_key_agent'@'%';

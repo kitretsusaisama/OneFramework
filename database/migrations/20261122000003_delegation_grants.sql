@@ -63,5 +63,5 @@ CREATE TRIGGER trg_delegation_grants_no_delete
     BEFORE DELETE ON delegation_grants
     FOR EACH ROW EXECUTE FUNCTION kf09_reject_delegation_grant_delete();
 ALTER TABLE delegation_grants FORCE ROW LEVEL SECURITY;
-REVOKE UPDATE, DELETE ON TABLE delegation_grants FROM kelson_platform, kelson_tenant;
-GRANT UPDATE (revoked_at) ON TABLE delegation_grants TO kelson_platform, kelson_tenant;
+REVOKE UPDATE, DELETE ON TABLE delegation_grants FROM eghil_platform, eghil_tenant;
+GRANT UPDATE (revoked_at) ON TABLE delegation_grants TO eghil_platform, eghil_tenant;

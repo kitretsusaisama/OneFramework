@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # No-silent-skip gate (TST-06 / MNC-P1-2 / T1-12):
 # Live-gated test suites under adapters/*/tests/ may not silently `return;`
-# when DATABASE_URL or KEEL_REDIS_URL is unset.
+# when DATABASE_URL or EGHIL_REDIS_URL is unset.
 set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"

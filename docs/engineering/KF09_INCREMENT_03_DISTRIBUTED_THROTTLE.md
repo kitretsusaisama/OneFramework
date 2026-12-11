@@ -33,7 +33,7 @@ New adapter: `crates/adapters/src/coordination/rate_limit.rs`.
 - Computes key expiry so a depleted bucket is not removed before a full refill window plus a safety margin.
 - Enforces a finite Redis `maxmemory` and `maxmemory-policy noeviction` at startup.
 - Bounds connection, probe and command timeouts; backend timeout/error is propagated.
-- Includes an ignored live multi-connection concurrency test, requiring a dedicated Redis service and `KEEL_TEST_REDIS_URL`.
+- Includes an ignored live multi-connection concurrency test, requiring a dedicated Redis service and `EGHIL_TEST_REDIS_URL`.
 
 **Deployment boundary:** this adapter uses a standalone Redis multiplexed connection. It does not implement Redis Cluster routing. TLS/network ACL, persistence/replication behavior and failover semantics are not qualified in this increment.
 
@@ -45,7 +45,7 @@ The host creates one `Arc<dyn RateLimitStore>` and injects the same instance int
 - named route middleware;
 - credential endpoints.
 
-Staging/Prod refuse to boot without `KEEL_RATE_LIMIT_REDIS_URL` or the configured `REDIS_URL` fallback. Dev/Test can use bounded process-local in-memory buckets. There is no production fallback to local state.
+Staging/Prod refuse to boot without `EGHIL_RATE_LIMIT_REDIS_URL` or the configured `REDIS_URL` fallback. Dev/Test can use bounded process-local in-memory buckets. There is no production fallback to local state.
 
 ### 4. Defensible client identity
 

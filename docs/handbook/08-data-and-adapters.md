@@ -26,10 +26,10 @@ Feature names are manifest declarations. They do not imply that the feature is a
 `database/roles.sql` separates database ownership and runtime identities. The current source creates:
 
 - `kelson_owner`: owns schema objects and runs migrations; not the ordinary application runtime.
-- `kelson_platform`: platform-plane runtime; no DDL, no `BYPASSRLS`.
-- `kelson_trust_verifier`: isolated verifier-plane identity for KF20/KF23 attestation/grant operations.
-- `kelson_key_agent`: narrower KF23 key-agent identity, `NOINHERIT`, `NOBYPASSRLS`, and explicitly not a member of the platform or verifier roles.
-- `kelson_tenant`: non-login group role; per-tenant login principals are mapped separately.
+- `eghil_platform`: platform-plane runtime; no DDL, no `BYPASSRLS`.
+- `eghil_trust_verifier`: isolated verifier-plane identity for KF20/KF23 attestation/grant operations.
+- `eghil_key_agent`: narrower KF23 key-agent identity, `NOINHERIT`, `NOBYPASSRLS`, and explicitly not a member of the platform or verifier roles.
+- `eghil_tenant`: non-login group role; per-tenant login principals are mapped separately.
 - `kelson_report`: read-only reporting identity.
 
 Do not share the key-agent or trust-verifier credential with the normal API or general platform runtime. Supply passwords using bootstrap variables/secret management, never by committing them to the repository. Run migration SQL using the owner/migration identity, not the application runtime identity.

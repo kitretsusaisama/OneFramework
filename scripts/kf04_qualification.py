@@ -93,8 +93,8 @@ def main() -> int:
             add(check_id, title, {"status": "BLOCKED", "reason": "cargo executable is not installed in this environment"})
 
     db_env = {
-        "postgres": bool(os.getenv("KEEL_TEST_POSTGRES_PLATFORM_URL")),
-        "mysql": bool(os.getenv("KEEL_TEST_MYSQL_PLATFORM_URL")),
+        "postgres": bool(os.getenv("EGHIL_TEST_POSTGRES_PLATFORM_URL")),
+        "mysql": bool(os.getenv("EGHIL_TEST_MYSQL_PLATFORM_URL")),
     }
     if tools["cargo"] and db_env["postgres"] and db_env["mysql"]:
         add("KF04-DB-001", "PostgreSQL and MySQL live integration environment", {

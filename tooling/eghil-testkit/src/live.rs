@@ -48,7 +48,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "this is a gate FAILURE, not a skip")]
     fn require_service_env_panics_when_unset() {
-        let missing_var = "KEEL_TEST_DEFINITELY_UNSET_SERVICE_VAR_12345";
+        let missing_var = "EGHIL_TEST_DEFINITELY_UNSET_SERVICE_VAR_12345";
         std::env::remove_var(missing_var);
         let _ = require_service_env(missing_var);
     }
