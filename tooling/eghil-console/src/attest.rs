@@ -188,9 +188,32 @@ pub struct ComplianceClaims {
     pub declared: bool,
 }
 
+/// The project profile file, preferring `eghil.toml` (ADR-0054 §3.1).
+///
+/// `kelson.toml` is what a project created before the rename carries. It is a
+/// file the *user* authored, so it resolves until the one-release window closes
+/// instead of failing the project outright.
+fn profile_path(root: &Path) -> Option<std::path::PathBuf> {
+    ["eghil.toml", "kelson.toml"]
+        .iter()
+        .map(|name| root.join(name))
+        .find(|candidate| candidate.is_file())
+}
+
 /// Read the project's compliance claims.
 pub fn read_claims(root: &Path) -> ComplianceClaims {
-    let Ok(raw) = std::fs::read_to_string(root.join("eghil.toml")) else {
+    // ADR-0054 section 3.1: prefer eghil.toml, fall back to the kelson.toml a
+    // not-yet-upgraded project still carries. The console does not link the
+    // configuration crate (D-62 dependency budget), so the two-name probe lives
+    // here rather than in `eghil_configuration::project_profile_path`.
+    let Some(profile) = profile_path(root) else {
+        return ComplianceClaims {
+            consent: false,
+            phi_read_audit: false,
+            declared: false,
+        };
+    };
+    let Ok(raw) = std::fs::read_to_string(&profile) else {
         return ComplianceClaims {
             consent: false,
             phi_read_audit: false,

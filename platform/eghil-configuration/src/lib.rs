@@ -1202,6 +1202,49 @@ pub fn schema_violations(raw: &str) -> Vec<ConfigSchemaViolation> {
     out
 }
 
+    /// ADR-0054 §3.1: the project profile file, with a one-release fallback.
+///
+/// `eghil.toml` is the name; `kelson.toml` is what every project created before
+/// the rename carries, and it is a file the *user* authored and committed. The
+/// upgrader rewrites it, but a project that has not been upgraded must still
+/// boot, so the old name resolves here until the same one-release window the
+/// environment fallback uses closes.
+///
+/// Returns the first of the two that exists, preferring the new name; `None`
+/// when the project has no profile at all (which several commands treat as
+/// "nothing declared" rather than an error).
+pub fn project_profile_path(root: &std::path::Path) -> Option<std::path::PathBuf> {
+    for name in ["eghil.toml", "kelson.toml"] {
+        let candidate = root.join(name);
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    None
+}
+
+/// ADR-0054 §3.1: one-release fallback for the pre-rename environment.
+///
+/// A deployed system's environment is user-authored — it lives in a compose
+/// file, a systemd unit, a Kubernetes Secret — so cutting `KEEL_*`/`KELSON_*`
+/// off with no window would break running installations for a cosmetic gain.
+/// `EGHIL_*` is always preferred; this reads the old spelling only when the new
+/// one is absent, so an operator migrating at their own pace keeps booting.
+///
+/// The legacy name is `KEEL_` first because that is the prefix the engine layer
+/// actually used for every variable this function can be asked about; `KELSON_`
+/// covered product-level knobs that never reached the config loader.
+fn legacy_env_fallback(key: &str) -> Option<String> {
+    let suffix = key.strip_prefix("EGHIL_")?;
+    for legacy in ["KEEL_", "KELSON_"] {
+        if let Ok(value) = std::env::var(format!("{legacy}{suffix}")) {
+            return Some(value);
+        }
+    }
+    None
+}
+
+
 impl PlatformConfig {
     /// Layered load: defaults <- package `[config]` <- published copy <-
     /// file <- .env <- .env.<env> <- environment. `.env` files only fill
@@ -1210,7 +1253,7 @@ impl PlatformConfig {
     /// `packages.toml` index, overlaid by its published
     /// `config/packages/<name>.toml` copy (Wave 8 B-24/B-25), and fill only
     /// keys the config file omits.
-    pub fn load(path: Option<&std::path::Path>) -> Result<Self, AppError> {
+pub fn load(path: Option<&std::path::Path>) -> Result<Self, AppError> {
         let app_env_hint = std::env::var("APP_ENV")
             .or_else(|_| std::env::var("EGHIL_APP_ENV"))
             .unwrap_or_else(|_| "dev".to_string());
@@ -1272,6 +1315,7 @@ impl PlatformConfig {
             std::env::var(k)
                 .ok()
                 .or_else(|| dotenv_overlay.get(k).cloned())
+                .or_else(|| legacy_env_fallback(k))
         });
         if let Some(p) = path {
             if dotenv::should_autoload_dotenv(cfg.app.env.as_str(), false) {
@@ -1283,6 +1327,7 @@ impl PlatformConfig {
                     std::env::var(k)
                         .ok()
                         .or_else(|| dotenv_overlay.get(k).cloned())
+                        .or_else(|| legacy_env_fallback(k))
                 });
             }
         }
