@@ -56,7 +56,6 @@ struct Migration {
 }
 
 struct ValidatedShipment {
-    profile: String,
     migrations: Vec<(Migration, String)>,
     digest: String,
 }
@@ -261,7 +260,6 @@ fn validate_shipment(root: &Path) -> Result<ValidatedShipment, AppError> {
     }
 
     Ok(ValidatedShipment {
-        profile: shipment.profile,
         migrations: validated,
         digest: format!("{:x}", digest.finalize()),
     })

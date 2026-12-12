@@ -5,6 +5,13 @@ use eghil_foundation::{futures::BoxFuture, AppError};
 use sqlx::{MySql, MySqlPool, Row, Transaction};
 use uuid::Uuid;
 
+// Wide `sqlx::query_as` row tuple, named because it is longer than the query
+// that produces it and clippy refuses to let it appear inline.
+type ServingNodeEventRow = (String, Uuid, Uuid, i64, i64, i64, String, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>);
+type FleetMemberRow = (String, Option<Uuid>, i32, i64, Option<String>, Option<String>);
+type FleetMemberLatestRow = (String, Option<Uuid>, i32, Option<String>, Option<String>);
+type ServingAdmissionLeaseRow = (Uuid, Uuid, Uuid, i64, i64, i64, String, bool);
+
 #[derive(Clone)]
 pub struct MySqlRuntimeServingAdmissionAuthority {
     pool: MySqlPool,
@@ -115,7 +122,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
         {
             return Err(AppError::conflict("admission requires a durable ready acknowledgement for the exact activation and node incarnation"));
         }
-        let event: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
+        let event: Option<ServingNodeEventRow> = sqlx::query_as(
             "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND state_sequence=? FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).bind(node_state_sequence).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("read immutable serving readiness event", e))?;
@@ -168,7 +175,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
         if sealed && !inventory_complete {
             return Err(AppError::conflict("KF19 fleet roster changed after retirement seal; all serving admission is blocked until inventory is re-attested"));
         }
-        let member: Option<(String, Option<Uuid>, i32, i64, Option<String>, Option<String>)> = sqlx::query_as(
+        let member: Option<FleetMemberRow> = sqlx::query_as(
             "SELECT status,node_incarnation_id,protocol_version,membership_epoch,capabilities_sha256,failure_code FROM eghil_runtime_fleet_members WHERE authority_key=? AND node_id=? FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("lock KF19 fleet member for admission",e))?;
@@ -198,7 +205,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
                 "KF19 fleet member event history is incomplete or discontinuous",
             ));
         }
-        let latest: Option<(String, Option<Uuid>, i32, Option<String>, Option<String>)> = sqlx::query_as(
+        let latest: Option<FleetMemberLatestRow> = sqlx::query_as(
             "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_member_events WHERE authority_key=? AND node_id=? AND node_membership_epoch=? FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).bind(member_epoch).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("read latest immutable KF19 membership event",e))?;
@@ -260,7 +267,7 @@ impl RuntimeServingAdmissionAuthority for MySqlRuntimeServingAdmissionAuthority 
                 .map_err(|e| Self::err("begin MySQL admission lease acquire", e))?;
             Self::verify_head(&mut tx, &lease, false).await?;
             let i = &lease.identity;
-            let existing: Option<(Uuid,Uuid,Uuid,i64,i64,i64,String,bool)> = sqlx::query_as("SELECT lease_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at > UTC_TIMESTAMP(6) FROM eghil_runtime_serving_admission_leases WHERE authority_key=? AND node_id=? FOR UPDATE")
+            let existing: Option<ServingAdmissionLeaseRow> = sqlx::query_as("SELECT lease_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at > UTC_TIMESTAMP(6) FROM eghil_runtime_serving_admission_leases WHERE authority_key=? AND node_id=? FOR UPDATE")
                 .bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut *tx).await.map_err(|e| Self::err("lock existing MySQL serving lease", e))?;
             if let Some((
                 lease_id,
@@ -385,3 +392,5 @@ impl RuntimeServingAdmissionAuthority for MySqlRuntimeServingAdmissionAuthority 
         })
     }
 }
+
+

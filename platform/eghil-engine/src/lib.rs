@@ -2,6 +2,10 @@
 //! Execution kernel (TCB): `ExecutionPlan`, the engine pipeline, backend ports and
 //! the in-memory reference backend. The postgres backend lives in `eghil-postgres`.
 
+// `result_large_err`: `AppError` is the framework's rich by-value error context
+// (see crates/kernel/src/lib.rs). Boxing it would churn every caller signature.
+#![allow(clippy::result_large_err)]
+
 pub mod concurrency;
 pub mod engine;
 pub mod handlers;

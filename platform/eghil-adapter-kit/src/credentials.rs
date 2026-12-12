@@ -172,6 +172,12 @@ impl<T> CredentialGenerationRegistry<T> {
     /// Validates a newly fetched provider credential before atomically activating it.
     /// The callback must verify that a real provider connection can authenticate; it is
     /// bounded by `validation_timeout` and runs before any registry state is changed.
+    ///
+    /// Nine parameters is the rotation contract: the new generation, its version,
+    /// its expiry, the caller's clock, the validator and its timeout, plus the
+    /// audit identity. Folding them into a struct would add a type whose only job
+    /// is to be a parameter list for a call made once per rotation.
+    #[allow(clippy::too_many_arguments)]
     pub async fn prepare_and_rotate<F, Fut>(
         &self,
         generation: u64,

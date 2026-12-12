@@ -5,6 +5,13 @@ use eghil_foundation::{futures::BoxFuture, AppError};
 use sqlx::{PgPool, Postgres, Row, Transaction};
 use uuid::Uuid;
 
+// The wide `sqlx::query_as` row tuples are named here: they are longer than
+// the queries they describe, and clippy refuses to let them appear inline.
+type ServingNodeEventRow = (String, Uuid, Uuid, i64, i64, i64, String, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>);
+type FleetMemberRow = (String, Option<Uuid>, i32, i64, Option<String>, Option<String>);
+type FleetMemberLatestRow = (String, Option<Uuid>, i32, Option<String>, Option<String>);
+type ServingAdmissionLeaseRow = (Uuid, Uuid, Uuid, i64, i64, i64, String, bool);
+
 #[derive(Clone)]
 pub struct PgRuntimeServingAdmissionAuthority {
     pool: PgPool,
@@ -114,7 +121,7 @@ impl PgRuntimeServingAdmissionAuthority {
         {
             return Err(AppError::conflict("serving admission lease requires a durable ready record for the exact activation and node incarnation"));
         }
-        let event: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
+        let event: Option<ServingNodeEventRow> = sqlx::query_as(
             "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND state_sequence=$3 FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).bind(node_state_sequence).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("read immutable serving readiness event", e))?;
@@ -169,7 +176,7 @@ impl PgRuntimeServingAdmissionAuthority {
         if sealed && !inventory_complete {
             return Err(AppError::conflict("KF19 fleet roster changed after retirement seal; all serving admission is blocked until inventory is re-attested"));
         }
-        let member: Option<(String, Option<Uuid>, i32, i64, Option<String>, Option<String>)> = sqlx::query_as(
+        let member: Option<FleetMemberRow> = sqlx::query_as(
             "SELECT status,node_incarnation_id,protocol_version,membership_epoch,capabilities_sha256,failure_code FROM eghil_runtime_fleet_members WHERE authority_key=$1 AND node_id=$2 FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("lock KF19 fleet member for admission",e))?;
@@ -199,7 +206,7 @@ impl PgRuntimeServingAdmissionAuthority {
                 "KF19 fleet member event history is incomplete or discontinuous",
             ));
         }
-        let latest: Option<(String, Option<Uuid>, i32, Option<String>, Option<String>)> = sqlx::query_as(
+        let latest: Option<FleetMemberLatestRow> = sqlx::query_as(
             "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2 AND node_membership_epoch=$3 FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).bind(member_epoch).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("read latest immutable KF19 membership event",e))?;
@@ -277,7 +284,7 @@ impl RuntimeServingAdmissionAuthority for PgRuntimeServingAdmissionAuthority {
             Self::verify_platform_role(&mut tx).await?;
             Self::verify_head(&mut tx, &lease, false).await?;
             let i = &lease.identity;
-            let existing: Option<(Uuid, Uuid, Uuid, i64, i64, i64, String, bool)> = sqlx::query_as(
+            let existing: Option<ServingAdmissionLeaseRow> = sqlx::query_as(
                 "SELECT lease_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at > clock_timestamp() FROM eghil_runtime_serving_admission_leases WHERE authority_key=$1 AND node_id=$2 FOR UPDATE"
             ).bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut *tx).await
                 .map_err(|e| Self::err("lock existing serving admission lease", e))?;
@@ -410,3 +417,4 @@ impl RuntimeServingAdmissionAuthority for PgRuntimeServingAdmissionAuthority {
         })
     }
 }
+

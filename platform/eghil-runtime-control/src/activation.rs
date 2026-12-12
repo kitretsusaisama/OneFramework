@@ -524,7 +524,7 @@ impl Activator {
             // Otherwise roll RAM back to the pre-attempt value. A torn tail is
             // deliberately excluded by Journal::read and will be repaired by
             // the next append.
-            if !durable_epoch.is_some_and(|durable| durable >= self.epoch) {
+            if durable_epoch.is_none_or(|durable| durable < self.epoch) {
                 self.epoch = previous_epoch;
             }
             self.uncertain_epoch_previous = None;

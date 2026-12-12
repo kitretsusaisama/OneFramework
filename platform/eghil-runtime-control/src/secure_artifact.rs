@@ -15,8 +15,12 @@ use base64::Engine;
 use eghil_foundation::BoxFuture;
 use eghil_integrity::artifact::{
     decrypt_bytes, encrypt_reader, ArtifactCryptoError, ArtifactCryptoSummary, ArtifactKey,
-    ArtifactKeyContext, ArtifactPlaintext, GeneratedArtifactKey, WrappedDataKey,
+    ArtifactKeyContext, ArtifactPlaintext,
 };
+
+// Used by the #[cfg(test)] release/decrypt path below.
+#[cfg(test)]
+use eghil_integrity::artifact::{GeneratedArtifactKey, WrappedDataKey};
 pub use eghil_integrity::artifact::{ArtifactEncryptionManifestV1, ArtifactKeyProvider};
 
 const MAX_GRANT_TTL_SECONDS: u64 = 300;
@@ -565,6 +569,7 @@ where
 /// plaintext visible to the caller. The plaintext owner wipes its allocation
 /// on drop. The host must keep it only until Wasmtime compilation/prepare
 /// completes and must not log or persist it.
+#[cfg(test)]
 pub(crate) fn decrypt_verified_artifact<'a, A, K, L>(
     authorizer: &'a A,
     key_provider: &'a K,
@@ -845,7 +850,10 @@ mod grant_validation_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::{SystemTime, UNIX_EPOCH};
+    // `GeneratedArtifactKey` and `WrappedDataKey` are exercised only by the
+    // test-only key provider below, so they are imported here rather than in
+    // the module's production import list.
+    use eghil_integrity::artifact::{GeneratedArtifactKey, WrappedDataKey};
 
     use sha2::Digest;
 

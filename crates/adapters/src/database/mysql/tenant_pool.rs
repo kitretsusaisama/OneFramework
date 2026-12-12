@@ -20,6 +20,11 @@ use sqlx::{
 };
 use std::str::FromStr;
 
+// The tenant-binding rows are wide because the SELECTs join the binding
+// table to the lifecycle record; named so the field list is not repeated.
+type TenantBindingRow = (String, String, String, String, String, Option<String>, String, String);
+type TenantMigrationBindingRow = (String, String, String, String, String, String, String, i64, String);
+
 #[derive(Clone, Default)]
 pub struct MySqlTenantPoolRegistry {
     pools: Arc<RwLock<HashMap<TenantId, TenantPoolBinding>>>,
@@ -131,16 +136,7 @@ impl MySqlTenantPoolRegistry {
                 "tenant pool max_connections must be between 1 and 16",
             ));
         }
-        let binding: Option<(
-            String,
-            String,
-            String,
-            String,
-            String,
-            Option<String>,
-            String,
-            String,
-        )> = sqlx::query_as(
+        let binding: Option<TenantBindingRow> = sqlx::query_as(
             "SELECT b.schema_name, b.principal_name, b.account_host, \
                  b.credential_secret_provider, b.credential_secret_name, b.schema_version, \
                  b.binding_state, l.state \
@@ -531,17 +527,7 @@ impl MySqlTenantSchemaCoordinator {
             ));
         }
 
-        let binding: Option<(
-            String,
-            String,
-            String,
-            String,
-            String,
-            String,
-            String,
-            i64,
-            String,
-        )> = sqlx::query_as(
+        let binding: Option<TenantMigrationBindingRow> = sqlx::query_as(
             "SELECT b.schema_name, b.principal_name, b.account_host, \
              b.migration_principal_name, b.migration_secret_provider, b.migration_secret_name, \
              b.binding_state, b.binding_revision, l.state \

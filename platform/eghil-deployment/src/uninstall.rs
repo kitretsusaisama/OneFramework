@@ -430,7 +430,7 @@ impl FilesystemUninstaller {
         Ok(current)
     }
 
-    async fn persist(&self, mut journal: UninstallJournal) -> Result<UninstallJournal, AppError> {
+    async fn persist(&self, journal: UninstallJournal) -> Result<UninstallJournal, AppError> {
         self.journal
             .save(journal.clone(), Some(journal.revision))
             .await
@@ -598,7 +598,7 @@ fn is_link_or_reparse(metadata: &fs::Metadata) -> bool {
     {
         use std::os::windows::fs::MetadataExt;
         const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
-        return metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0;
+        metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
     }
     #[cfg(not(windows))]
     {

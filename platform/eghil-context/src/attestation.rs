@@ -499,8 +499,7 @@ impl ContextVerifier {
         }
         let expected_audience = expected_audience.into();
         if !valid_identifier(&expected_audience, MAX_AUDIENCE_BYTES)
-            || max_clock_skew_ms < 0
-            || max_clock_skew_ms > 30_000
+            || !(0..=30_000).contains(&max_clock_skew_ms)
         {
             return Err(AppError::validation(
                 "invalid context verifier configuration",
@@ -919,7 +918,7 @@ fn encode_hex(value: &[u8]) -> String {
 }
 
 fn decode_hex(value: &str) -> Option<Vec<u8>> {
-    if value.len() % 2 != 0 {
+    if !value.len().is_multiple_of(2) {
         return None;
     }
     value

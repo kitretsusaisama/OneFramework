@@ -151,7 +151,7 @@ impl WorkflowEventWaitService {
             signal_id: request.signal_id,
             event_type: request.event_type,
             correlation_key: request.correlation_key,
-            producer_id: producer_id.clone(),
+            producer_id,
             payload: request.payload,
             retention_ms: request.retention_ms,
         };

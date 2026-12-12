@@ -6,7 +6,7 @@
 //! variants are never discovered as independent migrations.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use eghil_foundation::AppError;
 use sha2::{Digest, Sha256};
@@ -16,6 +16,9 @@ const MANIFEST: &str = "manifest.toml";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MigrationDialect {
+    /// Constructed only by the PostgreSQL backend; a MySQL-only build compiles
+    /// the variant without a constructor, which is a feature-graph artifact.
+    #[cfg_attr(not(feature = "postgres"), allow(dead_code))]
     Postgres,
     MySql,
 }

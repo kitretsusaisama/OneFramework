@@ -10,6 +10,10 @@ use kernel::digest::ContentDigest;
 use sqlx::{MySql, MySqlPool, Row, Transaction};
 use uuid::Uuid;
 
+// Wide `sqlx::query_as` row tuple, named because it is longer than the query
+// that produces it and clippy refuses to let it appear inline.
+type FleetMemberLatestRow = (String, Option<Uuid>, i32, Option<String>, Option<String>);
+
 #[derive(Clone)]
 pub struct MySqlRuntimeServingFleetAuthority {
     pool: MySqlPool,
@@ -107,7 +111,7 @@ impl MySqlRuntimeServingFleetAuthority {
                 "KF19 member event history is incomplete or discontinuous",
             ));
         }
-        let latest:Option<(String,Option<Uuid>,i32,Option<String>,Option<String>)>=sqlx::query_as("SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_member_events WHERE authority_key=? AND node_id=? AND node_membership_epoch=?")
+        let latest:Option<FleetMemberLatestRow>=sqlx::query_as("SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_member_events WHERE authority_key=? AND node_id=? AND node_membership_epoch=?")
             .bind(authority).bind(node).bind(Self::to_i64(current.membership_epoch,"member epoch")?).fetch_optional(&mut **tx).await.map_err(|e|Self::err("read latest immutable KF19 member event",e))?;
         let Some((status, incarnation, protocol, capabilities, failure)) = latest else {
             return Err(AppError::persistence(
@@ -510,3 +514,4 @@ impl RuntimeServingFleetAuthority for MySqlRuntimeServingFleetAuthority {
         })
     }
 }
+

@@ -359,7 +359,7 @@ impl ExecutionContext {
     pub fn ensure_verified_host(&self) -> Result<(), AppError> {
         #[cfg(not(target_arch = "wasm32"))]
         {
-            return self.ensure_verified_host_at(crate::attestation::system_unix_ms()?);
+            self.ensure_verified_host_at(crate::attestation::system_unix_ms()?)
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -443,7 +443,7 @@ impl ExecutionContext {
             authorization: self.authorization.clone(),
             feature: self.feature.clone(),
             profile: self.profile.clone(),
-            deadline: self.deadline.clone(),
+            deadline: self.deadline,
             locale: self.locale.clone(),
             timezone: self.timezone.clone(),
             credential_abilities: self.credential_abilities.clone(),

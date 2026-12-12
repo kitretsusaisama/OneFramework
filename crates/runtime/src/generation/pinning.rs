@@ -17,6 +17,10 @@ pub struct EpochRegistry {
 
 impl Default for EpochRegistry {
     fn default() -> Self {
+        // A per-thread counter initialised once; the const is a template for
+        // the atomic, not a shared value (clippy reads const + interior
+        // mutability as a footgun, which it is for static, not for this).
+        #[allow(clippy::declare_interior_mutable_const)]
         const INIT: AtomicUsize = AtomicUsize::new(0);
         let id = kernel::identity::GenerationId::new();
         let initial_set = ActivationSet::new(id, 1);
@@ -59,6 +63,10 @@ impl Drop for RequestLease {
 
 impl EpochRegistry {
     pub fn new(initial_set: ActivationSet) -> Arc<Self> {
+        // A per-thread counter initialised once; the const is a template for
+        // the atomic, not a shared value (clippy reads const + interior
+        // mutability as a footgun, which it is for static, not for this).
+        #[allow(clippy::declare_interior_mutable_const)]
         const INIT: AtomicUsize = AtomicUsize::new(0);
         let epoch = initial_set.sequence;
         Arc::new(Self {

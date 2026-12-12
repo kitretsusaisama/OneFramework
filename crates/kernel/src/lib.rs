@@ -7,6 +7,16 @@
 //! - ZERO database clients, zero HTTP frameworks, zero cloud SDKs, zero async runtime.
 //! - Small enough to audit completely.
 
+// `result_large_err`: `AppError` is a deliberately rich error context (code,
+// message, category, severity, retryability, correlation id, details, public
+// message). It is passed BY VALUE through the whole framework, and it is a
+// public API contract: boxing it would change every signature downstream and
+// every caller's `match`, to save a stack copy on the cold path. The lint is
+// about a hot-path allocation trade-off that does not apply to a once-per-
+// request error value, so it is allowed here with the reasoning recorded rather
+// than silencing it repo-wide.
+#![allow(clippy::result_large_err)]
+
 pub mod agent;
 pub mod cancellation;
 pub mod clock;

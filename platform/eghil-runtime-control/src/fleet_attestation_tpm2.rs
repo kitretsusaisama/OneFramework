@@ -966,7 +966,7 @@ fn validate_hex_len(value: &str, bytes: usize, name: &str) -> Result<(), AppErro
 
 fn decode_hex_bounded(value: &str, max_bytes: usize, name: &str) -> Result<Vec<u8>, AppError> {
     if value.is_empty()
-        || value.len() % 2 != 0
+        || !value.len().is_multiple_of(2)
         || value.len() / 2 > max_bytes
         || !value
             .bytes()

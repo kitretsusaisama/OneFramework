@@ -2,6 +2,9 @@
 
 pub mod activation_set;
 pub mod behaviour;
+// generation::generation is the module that owns the Generation type; the
+// path is historical, and renaming the file would move a public module path.
+#[allow(clippy::module_inception)]
 pub mod generation;
 pub mod generation_lease;
 pub mod generation_registry;

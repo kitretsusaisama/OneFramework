@@ -263,7 +263,7 @@ fn development_pkcs8_der() -> Vec<u8> {
 }
 
 fn decode_hex(value: &str) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
-    if value.is_empty() || value.len() % 2 != 0 || value.len() > 4096 {
+    if value.is_empty() || !value.len().is_multiple_of(2) || value.len() > 4096 {
         return Err("context signing key must be bounded even-length hexadecimal".into());
     }
     let mut bytes = Vec::with_capacity(value.len() / 2);

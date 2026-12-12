@@ -26,7 +26,7 @@ use eghil_foundation::{AppError, TenantId};
 use eghil_models::{json_value_to_bind, FieldFilter, FilterOp, ListOpts, Record};
 use eghil_query::select::{Direction, Ident, Operator};
 use eghil_query::{CompiledSelect, Select, Value as Bind};
-use sqlx::postgres::{PgArguments, PgPool, PgRow};
+use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{Column, Row};
 use std::future::Future;
 use std::pin::Pin;

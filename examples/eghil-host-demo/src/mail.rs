@@ -12,6 +12,13 @@ pub enum TransportKind {
     Smtp,
 }
 
+/// A demo mailer profile.
+///
+/// The SMTP fields are populated from the demo's config and surfaced by the
+/// profile's own accessors; the health check reads only the transport and host,
+/// so clippy reports the rest as unread. They are the documented shape of the
+/// profile, so they stay.
+#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct MailerSpec {
     pub name: String,

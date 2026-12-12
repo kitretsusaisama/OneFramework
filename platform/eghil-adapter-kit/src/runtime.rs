@@ -341,6 +341,10 @@ impl OperationAdmissionGate {
         self.lock().accepting = false;
     }
 
+    /// Only the admission tests poll this; production callers observe closure
+    /// through `try_enter` returning `None`. Gated to test builds so the release
+    /// binary carries no dead accessor.
+    #[cfg(test)]
     fn is_accepting(&self) -> bool {
         self.lock().accepting
     }

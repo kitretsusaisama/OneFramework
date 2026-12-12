@@ -99,7 +99,7 @@ impl FleetGenerationCoordinator {
             .map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
         let state = lock
             .get_mut(environment_id)
-            .ok_or_else(|| FleetGenerationError::EnvironmentNotFound(*environment_id))?;
+            .ok_or(FleetGenerationError::EnvironmentNotFound(*environment_id))?;
 
         if candidate_sequence <= state.active_sequence {
             return Err(FleetGenerationError::StaleGenerationPromotion {
@@ -125,7 +125,7 @@ impl FleetGenerationCoordinator {
             .map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
         let state = lock
             .get_mut(environment_id)
-            .ok_or_else(|| FleetGenerationError::EnvironmentNotFound(*environment_id))?;
+            .ok_or(FleetGenerationError::EnvironmentNotFound(*environment_id))?;
 
         let candidate = state.candidate_generation.take().ok_or_else(|| {
             FleetGenerationError::Storage("No candidate generation proposed for promotion".into())
@@ -154,7 +154,7 @@ impl FleetGenerationCoordinator {
             .map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
         let state = lock
             .get_mut(environment_id)
-            .ok_or_else(|| FleetGenerationError::EnvironmentNotFound(*environment_id))?;
+            .ok_or(FleetGenerationError::EnvironmentNotFound(*environment_id))?;
         state.in_flight_leases = count;
         state.updated_at = OffsetDateTime::now_utc();
         Ok(())

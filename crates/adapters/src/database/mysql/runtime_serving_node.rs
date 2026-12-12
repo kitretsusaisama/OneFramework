@@ -9,6 +9,10 @@ use kernel::digest::ContentDigest;
 use sqlx::{MySql, MySqlPool, Row, Transaction};
 use uuid::Uuid;
 
+// Wide `sqlx::query_as` row tuple, named because it is longer than the query
+// that produces it and clippy refuses to let it appear inline.
+type ServingNodeEventRow = (String, Uuid, Uuid, i64, i64, i64, String, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>);
+
 #[derive(Clone)]
 pub struct MySqlRuntimeServingNodeLedger {
     pool: MySqlPool,
@@ -199,7 +203,7 @@ impl MySqlRuntimeServingNodeLedger {
                     "serving node event history is incomplete or discontinuous",
                 ));
             }
-            let latest: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
+            let latest: Option<ServingNodeEventRow> = sqlx::query_as(
                 "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND state_sequence=?"
             ).bind(authority).bind(node).bind(Self::to_i64(record.state_sequence,"state sequence")?)
                 .fetch_optional(&mut **tx).await.map_err(|e| Self::err("read latest node event", e))?;
@@ -372,7 +376,7 @@ impl RuntimeServingNodeLedger for MySqlRuntimeServingNodeLedger {
                         "serving node event history is incomplete or discontinuous",
                     ));
                 }
-                let latest: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
+                let latest: Option<ServingNodeEventRow> = sqlx::query_as(
                     "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND state_sequence=?"
                 ).bind(authority_key).bind(node_id).bind(Self::to_i64(record.state_sequence,"state sequence")?)
                     .fetch_optional(&mut *tx).await.map_err(|e| Self::err("read latest node event", e))?;
@@ -541,3 +545,4 @@ impl RuntimeServingNodeLedger for MySqlRuntimeServingNodeLedger {
         })
     }
 }
+

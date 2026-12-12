@@ -81,7 +81,7 @@ impl LineageGraph {
 
         while let Some(current) = queue.pop() {
             for edge in &self.edges {
-                if &edge.from_id == &current && visited.insert(edge.to_id.clone()) {
+                if edge.from_id == current && visited.insert(edge.to_id.clone()) {
                     if let Some(node) = self.nodes.get(&edge.to_id) {
                         impacted.push(node);
                     }

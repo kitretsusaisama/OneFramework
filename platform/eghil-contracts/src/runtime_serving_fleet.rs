@@ -120,7 +120,7 @@ impl RuntimeFleetMembershipTransition {
             RuntimeFleetMemberStatus::Enrolled | RuntimeFleetMemberStatus::Serving => {
                 if self
                     .node_incarnation_id
-                    .map_or(true, |value| value.is_nil())
+                    .is_none_or(|value| value.is_nil())
                     || self.protocol_version < KF19_SERVING_PROTOCOL_VERSION
                     || self.capabilities_sha256.is_none()
                 {
@@ -130,7 +130,7 @@ impl RuntimeFleetMembershipTransition {
             RuntimeFleetMemberStatus::Draining | RuntimeFleetMemberStatus::Drained => {
                 if self
                     .node_incarnation_id
-                    .map_or(true, |value| value.is_nil())
+                    .is_none_or(|value| value.is_nil())
                 {
                     return Err(AppError::validation(
                         "draining/drained fleet member requires a process incarnation",
@@ -233,7 +233,7 @@ pub trait RuntimeServingFleetAuthority: Send + Sync {
     ) -> BoxFuture<'a, Result<RuntimeServingFleetStatus, AppError>>;
 
     /// Must require the exact stable member + process incarnation, protocol
-    /// >= KF19, and `enrolled` or `serving` status. Called before each serving
+    /// \>= KF19, and `enrolled` or `serving` status. Called before each serving
     /// open and renewal; adapters repeat the check in lease acquire/renew SQL.
     fn assert_node_eligible<'a>(
         &'a self,

@@ -7,6 +7,10 @@
 //! - monotonic credential generations with redacted diagnostic handles;
 //! - deterministic conformance evidence that never treats declarations as passes.
 
+// `result_large_err`: `AppError` is the framework's rich by-value error context
+// (see crates/kernel/src/lib.rs). Boxing it would churn every adapter signature.
+#![allow(clippy::result_large_err)]
+
 pub mod bridge;
 pub mod conformance;
 pub mod contract;

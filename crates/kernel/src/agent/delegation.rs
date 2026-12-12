@@ -88,6 +88,12 @@ fn parse_expiry(value: &str) -> Option<time::OffsetDateTime> {
 
 impl DelegationGrant {
     /// Creates a root delegation grant issued directly by a human principal.
+    ///
+    /// Eight parameters is the shape of a root grant: an id, an issuer, a
+    /// target, an expiry window, and four authority dimensions. Folding them
+    /// into a builder would add a type whose only job is to be a parameter
+    /// list, and this is a constructor called once per grant, not a hot path.
+    #[allow(clippy::too_many_arguments)]
     pub fn root(
         grant_id: impl Into<String>,
         issuer_principal: PrincipalId,
@@ -153,7 +159,7 @@ impl DelegationGrant {
         let next_depth =
             self.current_depth
                 .checked_add(1)
-                .ok_or_else(|| DelegationError::DepthExceeded {
+                .ok_or(DelegationError::DepthExceeded {
                     max: self.max_delegation_depth,
                     attempted: u32::MAX,
                 })?;

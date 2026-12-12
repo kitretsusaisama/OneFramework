@@ -150,12 +150,15 @@ fn validate_active_lease(
     Ok(())
 }
 
+/// Deduplication index: optional partition key plus the idempotency token.
+type IdempotencyIndex = Arc<RwLock<HashSet<(Option<String>, String)>>>;
+
 /// Thread-safe in-memory transactional outbox store with lease fencing CAS and inbox deduplication.
 #[derive(Default, Clone)]
 pub struct InMemoryOutboxStore {
     events: Arc<RwLock<HashMap<Uuid, OutboxEvent>>>,
     records: Arc<RwLock<HashMap<Uuid, OutboxRecord>>>,
-    idempotency_index: Arc<RwLock<HashSet<(Option<String>, String)>>>,
+    idempotency_index: IdempotencyIndex,
     inbox_processed: Arc<RwLock<HashSet<String>>>,
 }
 

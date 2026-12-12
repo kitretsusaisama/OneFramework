@@ -109,8 +109,7 @@ impl ApplicationBuilder {
         };
 
         // Phase 2: Boot all providers with compensating rollback on failure
-        let mut booted_count = 0;
-        for provider in &ordered_providers {
+        for (booted_count, provider) in ordered_providers.iter().enumerate() {
             if let Err(boot_err) = provider.boot(&instance) {
                 // Compensating rollback for previously booted providers in reverse order
                 for p in ordered_providers[..booted_count].iter().rev() {
@@ -125,7 +124,6 @@ impl ApplicationBuilder {
                     boot_err.message
                 )));
             }
-            booted_count += 1;
         }
 
         // Transition: Booting -> Ready

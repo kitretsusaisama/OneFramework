@@ -500,14 +500,14 @@ pub async fn run_migrations(
             // The distinction is made by RE-CHECKING THE STATE, not by
             // guessing: if the migrations are applied by the time the holder
             // releases the lock, this runner's work is done.
-            if !wait_for_lock_release(&mut *conn, MIGRATION_LOCK_WAIT).await {
+            if !wait_for_lock_release(&mut conn, MIGRATION_LOCK_WAIT).await {
                 return Err(lock_error);
             }
             // The observed lock release is only a hint: another process may
             // acquire it between the check and this point. Re-acquire the
             // named lock before inspecting or mutating migration state.
-            acquire_migration_lock(&mut *conn).await?;
-            let outcome = run_migrations_held(&mut *conn, root).await;
+            acquire_migration_lock(&mut conn).await?;
+            let outcome = run_migrations_held(&mut conn, root).await;
             let released = release_migration_lock(&mut conn).await;
             let names = outcome?;
             released?;
@@ -516,8 +516,8 @@ pub async fn run_migrations(
     }
     // The run's outcome wins over a release failure, but the release is
     // always attempted first — a held lock would wedge every later run.
-    let outcome = run_migrations_held(&mut *conn, root).await;
-    let released = release_migration_lock(&mut *conn).await;
+    let outcome = run_migrations_held(&mut conn, root).await;
+    let released = release_migration_lock(&mut conn).await;
     let names = outcome?;
     released?;
     Ok(names)

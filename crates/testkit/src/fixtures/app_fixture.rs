@@ -58,7 +58,7 @@ impl TestResponse {
             .headers
             .get(key)
             .or_else(|| self.headers.get(&key.to_lowercase()))
-            .expect(&format!("Header '{key}' was not present in response"));
+            .unwrap_or_else(|| panic!("Header '{key}' was not present in response"));
         assert_eq!(actual, expected_value, "Header '{key}' mismatch");
         self
     }

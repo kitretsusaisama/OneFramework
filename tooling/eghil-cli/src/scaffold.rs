@@ -270,10 +270,7 @@ pub fn application_files_for(
     // entries are several hundred lines of template text each, and the literal
     // form made a delimiter error invisible. Clippy's `vec_init_then_push`
     // fires on this shape; readability wins here.
-    #[allow(clippy::vec_init_then_push)]
-    let mut files = Vec::new();
-
-    files.push((
+    let mut files = vec![(
         "Cargo.toml".to_string(),
         render(
             r#"[package]
@@ -308,7 +305,7 @@ eghil_framework = { package = "eghil", path = "{{eghil_path}}" }
         )
         .replace("{{app_version}}", app_version)
         .replace("{{eghil_path}}", &eghil_path),
-    ));
+    )];
 
     // ----------------------------------------------------------------- main
     files.push((

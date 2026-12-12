@@ -58,8 +58,7 @@ pub fn encrypt_reader<R: Read, W: Write>(
 ) -> Result<ArtifactCryptoSummary, ArtifactCryptoError> {
     if plaintext_size == 0
         || plaintext_size > MAX_PLAINTEXT_SIZE
-        || chunk_size < 16 * 1024
-        || chunk_size > 4 * 1024 * 1024
+        || !(16 * 1024..=4 * 1024 * 1024).contains(&chunk_size)
         || context.is_empty()
         || context.len() > 4096
     {

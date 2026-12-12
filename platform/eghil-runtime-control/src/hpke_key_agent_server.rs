@@ -147,6 +147,15 @@ pub struct AuthenticatedKeyAgentPeer {
 }
 
 impl AuthenticatedKeyAgentPeer {
+    /// Constructs a peer only from a certificate the TLS layer already verified.
+    ///
+    /// Reachable from `hpke_key_agent_listener`, which is gated on
+    /// `key-agent-server`. This module is gated on `encrypted-artifacts`, so a
+    /// build with artifacts-but-no-listener compiles this function with no
+    /// caller. That is a feature-graph artifact, not dead code, so it is
+    /// annotated here rather than deleted — deleting it would break the
+    /// listener that does need it.
+    #[cfg_attr(not(feature = "key-agent-server"), allow(dead_code))]
     pub(crate) fn from_verified_mtls(
         client_certificate_sha256: String,
         identity: ResolvedKeyAgentPeerIdentity,

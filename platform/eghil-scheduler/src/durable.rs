@@ -11,21 +11,16 @@ use uuid::Uuid;
 pub type ScheduleFuture<'a, T> =
     Pin<Box<dyn Future<Output = Result<T, ScheduleStoreError>> + Send + 'a>>;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(tag = "mode", rename_all = "snake_case")]
 pub enum MisfirePolicy {
     /// Ignore occurrences older than the grace window; occurrences inside it fire.
     Skip { grace_ms: u64 },
     /// Coalesce an arbitrarily long outage into the latest due occurrence.
+    #[default]
     FireOnce,
     /// Replay at most `max_occurrences` oldest missed occurrences per scan.
     CatchUp { max_occurrences: u16 },
-}
-
-impl Default for MisfirePolicy {
-    fn default() -> Self {
-        Self::FireOnce
-    }
 }
 
 impl MisfirePolicy {

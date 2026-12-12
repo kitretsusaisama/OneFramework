@@ -10,6 +10,10 @@
 //! alone; the store bridges to the `eghil_foundation` identity/money family at the
 //! persistence boundary.
 
+// `result_large_err`: `AppError` is the framework's rich by-value error context
+// (see crates/kernel/src/lib.rs). Boxing it would churn every caller signature.
+#![allow(clippy::result_large_err)]
+
 pub mod binding;
 pub mod events;
 pub mod model;

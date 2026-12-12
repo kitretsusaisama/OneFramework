@@ -530,11 +530,11 @@ where
         .map_err(|e| AppError::persistence(format!("pair migrations: begin run: {e}")))?;
     let scanned = scan_pairs(root)?;
     install(&mut *conn).await?;
-    verify_no_incomplete_attempts(&mut *conn).await?;
+    verify_no_incomplete_attempts(&mut conn).await?;
     let initial_applied = applied(&mut *conn).await?;
-    adopt_sqlx_pairs(&mut *conn, &scanned, &initial_applied).await?;
+    adopt_sqlx_pairs(&mut conn, &scanned, &initial_applied).await?;
     let applied = applied(&mut *conn).await?;
-    verify_recorded_checksums(&mut *conn, &applied, &scanned).await?;
+    verify_recorded_checksums(&mut conn, &applied, &scanned).await?;
     let queued = pending_pairs(&applied, &scanned);
     if queued.is_empty() {
         return Ok(Vec::new());
@@ -598,14 +598,14 @@ where
         .map_err(|e| AppError::persistence(format!("pair migrations: begin rollback: {e}")))?;
     let scanned = scan_pairs(root)?;
     install(&mut *conn).await?;
-    verify_no_incomplete_attempts(&mut *conn).await?;
+    verify_no_incomplete_attempts(&mut conn).await?;
     // Adopt successful pre-transition SQLx pair rows before computing the
     // rollback order; otherwise an applied pair missing from the new ledger
     // could be hidden by the forward-only SQLx-history filter.
     let initial_applied = applied(&mut *conn).await?;
-    adopt_sqlx_pairs(&mut *conn, &scanned, &initial_applied).await?;
+    adopt_sqlx_pairs(&mut conn, &scanned, &initial_applied).await?;
     let applied = applied(&mut *conn).await?;
-    verify_recorded_checksums(&mut *conn, &applied, &scanned).await?;
+    verify_recorded_checksums(&mut conn, &applied, &scanned).await?;
     let order = rollback_order(&applied, steps);
     if order.is_empty() {
         return Ok(Vec::new());

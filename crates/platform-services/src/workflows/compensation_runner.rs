@@ -24,7 +24,7 @@ use super::contracts::{
     CompensationStore, DefinitionReference, DurableWorkflowExecutionLeaseStore, EffectId,
     EffectRequestDigest, FailureClass, HandlerKey, OutcomeCertainty, RetryPolicy, StepAttemptState,
     WakeupReason, WorkerId, WorkflowDefinitionManifest, WorkflowDefinitionRegistry,
-    WorkflowEventType, WorkflowExecutionLeaseStore, WorkflowInstanceId, WorkflowInstanceRecord,
+    WorkflowEventType, WorkflowInstanceId, WorkflowInstanceRecord,
     WorkflowLease, WorkflowPortError, WorkflowRepository, WorkflowScope, WorkflowWakeup,
     MAX_RETRY_DELAY_MS,
 };
@@ -769,15 +769,13 @@ fn find_compensation_step<'a>(
         .ok_or(WorkflowCompensationError::DefinitionMismatch)
 }
 
-fn wait_for_lease_loss(mut receiver: watch::Receiver<bool>) -> impl Future<Output = ()> + Send {
-    async move {
-        loop {
-            if *receiver.borrow() {
-                return;
-            }
-            if receiver.changed().await.is_err() {
-                return;
-            }
+async fn wait_for_lease_loss(mut receiver: watch::Receiver<bool>) {
+    loop {
+        if *receiver.borrow() {
+            return;
+        }
+        if receiver.changed().await.is_err() {
+            return;
         }
     }
 }

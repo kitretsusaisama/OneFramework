@@ -48,16 +48,16 @@ pub struct RecoveryPlan {
 impl RecoveryPlan {
     /// Advances the recovery phase validating monotonic transition order.
     pub fn advance_to(&mut self, next_phase: RestorePhase) -> Result<(), RecoveryError> {
-        let valid = match (&self.current_phase, &next_phase) {
-            (RestorePhase::Preflight, RestorePhase::FreezeTarget) => true,
-            (RestorePhase::FreezeTarget, RestorePhase::RestoreData) => true,
-            (RestorePhase::RestoreData, RestorePhase::VerifyIntegrity) => true,
-            (RestorePhase::VerifyIntegrity, RestorePhase::ReplayLogs) => true,
-            (RestorePhase::ReplayLogs, RestorePhase::Unfreeze) => true,
-            (RestorePhase::Unfreeze, RestorePhase::Completed) => true,
-            (_, RestorePhase::Failed { .. }) => true,
-            _ => false,
-        };
+        let valid = matches!(
+            (&self.current_phase, &next_phase),
+            (RestorePhase::Preflight, RestorePhase::FreezeTarget)
+                | (RestorePhase::FreezeTarget, RestorePhase::RestoreData)
+                | (RestorePhase::RestoreData, RestorePhase::VerifyIntegrity)
+                | (RestorePhase::VerifyIntegrity, RestorePhase::ReplayLogs)
+                | (RestorePhase::ReplayLogs, RestorePhase::Unfreeze)
+                | (RestorePhase::Unfreeze, RestorePhase::Completed)
+                | (_, RestorePhase::Failed { .. })
+        );
 
         if !valid {
             return Err(RecoveryError::InvalidStateTransition {

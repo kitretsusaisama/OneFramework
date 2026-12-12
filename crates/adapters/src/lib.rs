@@ -77,4 +77,5 @@ pub use database::postgres::{
 pub use database::mysql::MySqlWorkflowStorage;
 #[cfg(feature = "postgres")]
 pub use database::postgres::PgWorkflowStorage;
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 pub use database::WorkflowAccessScope;

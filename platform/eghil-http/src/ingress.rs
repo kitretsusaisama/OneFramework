@@ -597,6 +597,11 @@ fn safe_header_fragment(value: &str) -> bool {
 }
 
 fn valid_http_date(value: &str) -> bool {
+    // `parse` is deprecated in favour of `parse_borrowed`, which needs an explicit
+    // format version. The description here is version-independent, so the
+    // deprecation is silenced at this one call rather than pinning a version the
+    // format does not use.
+    #[allow(deprecated)]
     let Ok(format) = time::format_description::parse(
         "[weekday repr:short], [day padding:zero] [month repr:short] [year] [hour]:[minute]:[second] GMT",
     ) else {

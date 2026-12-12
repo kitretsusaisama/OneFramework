@@ -225,11 +225,7 @@ impl AdmissionLeaseDeadline {
             Ok(value) => value,
             Err(_) => return true,
         };
-        let skew = if monotonic_elapsed >= wall_elapsed {
-            monotonic_elapsed - wall_elapsed
-        } else {
-            wall_elapsed - monotonic_elapsed
-        };
+        let skew = monotonic_elapsed.abs_diff(wall_elapsed);
         skew > self.max_clock_skew
     }
 }

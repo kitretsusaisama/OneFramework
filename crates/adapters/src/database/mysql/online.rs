@@ -47,6 +47,11 @@ pub enum Strategy {
 
 impl Strategy {
     /// The report spelling.
+    ///
+    /// Copy is deprecated (live shadow-copy migration is disabled) but must
+    /// still round-trip to its historical string so previously written reports
+    /// stay readable. Referring to it here is the compatibility surface, not use.
+    #[allow(deprecated)]
     pub fn as_str(self) -> &'static str {
         match self {
             Strategy::Instant => "instant",

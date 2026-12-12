@@ -166,7 +166,7 @@ impl WorkflowApprovalService {
                     scope: scope.clone(),
                     instance_id,
                     gate_id: request.gate_id.clone(),
-                    principal_id: principal_id.clone(),
+                    principal_id,
                     persisted_policy_version: gate.policy_version.clone(),
                     approved: request.approved,
                 })
@@ -210,7 +210,7 @@ impl WorkflowApprovalService {
                 instance_id,
                 gate_id: request.gate_id.clone(),
                 idempotency_id: request.idempotency_id,
-                principal: principal_id.clone(),
+                principal: principal_id,
                 policy_version: grant.policy_version.clone(),
                 approved: request.approved,
                 evidence_reference: request.evidence_reference.clone(),
@@ -347,7 +347,7 @@ impl WorkflowApprovalService {
                 scope: scope.clone(),
                 instance_id,
                 gate_id: request.gate_id.clone(),
-                principal_id: principal_id.clone(),
+                principal_id: *principal_id,
                 persisted_policy_version: gate.policy_version.clone(),
                 approved: request.approved,
             })

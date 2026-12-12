@@ -8,6 +8,11 @@
 //! - Sandboxed WebAssembly component execution (Wasmtime =36.0.19).
 //! - Background job execution under generation leases.
 
+// `result_large_err`: same reasoning as `crates/kernel/src/lib.rs`. `AppError`
+// is the framework's rich, by-value error context and a public API contract;
+// boxing it would change every signature downstream to save a cold-path copy.
+#![allow(clippy::result_large_err)]
+
 pub mod agent;
 pub mod component;
 pub mod engine;

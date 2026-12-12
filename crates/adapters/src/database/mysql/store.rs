@@ -13,6 +13,13 @@ use serde_json::Value;
 use sqlx::mysql::MySqlPool;
 use uuid::Uuid;
 
+// Wide `sqlx::query_as` row tuple, named because it is longer than the query
+// that produces it and clippy refuses to let it appear inline.
+type IdempotencyReserveRow = (String, String, Option<Value>, Option<Uuid>, i64);
+
+// Wide `sqlx::query_as` row tuple, named because it is longer than the query
+// that produces it and clippy refuses to let it appear inline.
+
 const RESERVATION_LEASE_SECONDS: i64 = 120;
 const PLATFORM_TENANT_SCOPE: Uuid = Uuid::nil();
 
@@ -113,7 +120,7 @@ impl IdempotencyPort for MySqlIdempotency {
                 AppError::persistence(format!("MySQL idempotency reserve insert: {error}"))
             })?;
 
-            let row: Option<(String, String, Option<Value>, Option<Uuid>, i64)> = sqlx::query_as(
+            let row: Option<IdempotencyReserveRow> = sqlx::query_as(
                 r"SELECT payload_hash, status, result, claim_token,
                           CAST(COALESCE(lease_expires_at > NOW(6), 0) AS SIGNED) AS lease_live
                    FROM idempotency_keys
@@ -267,3 +274,6 @@ impl IdempotencyPort for MySqlIdempotency {
         })
     }
 }
+
+
+

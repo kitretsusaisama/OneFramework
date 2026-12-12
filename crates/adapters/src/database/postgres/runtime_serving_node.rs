@@ -9,6 +9,10 @@ use kernel::digest::ContentDigest;
 use sqlx::{PgPool, Postgres, Row, Transaction};
 use uuid::Uuid;
 
+// The wide `sqlx::query_as` row tuple is named here: it is longer than the
+// query it describes, and clippy refuses to let it appear inline.
+type ServingNodeEventRow = (String, Uuid, Uuid, i64, i64, i64, String, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>);
+
 #[derive(Clone)]
 pub struct PgRuntimeServingNodeLedger {
     pool: PgPool,
@@ -151,7 +155,7 @@ impl PgRuntimeServingNodeLedger {
                     "serving node event history is incomplete or discontinuous",
                 ));
             }
-            let latest: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
+            let latest: Option<ServingNodeEventRow> = sqlx::query_as(
                 "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND state_sequence=$3"
             ).bind(authority_key).bind(node_id).bind(Self::to_i64(record.state_sequence, "node state sequence")?)
                 .fetch_optional(&mut **tx).await.map_err(|e| Self::db_error("read latest serving node event", e))?;
@@ -358,7 +362,7 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
                         "serving node event history is incomplete or discontinuous",
                     ));
                 }
-                let latest: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
+                let latest: Option<ServingNodeEventRow> = sqlx::query_as(
                     "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND state_sequence=$3"
                 ).bind(authority_key).bind(node_id).bind(Self::to_i64(record.state_sequence,"node state sequence")?)
                     .fetch_optional(&mut *tx).await.map_err(|e| Self::db_error("read latest serving node event", e))?;
@@ -557,3 +561,4 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
         })
     }
 }
+

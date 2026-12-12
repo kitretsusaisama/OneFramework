@@ -5,6 +5,10 @@
 //! The build matrix (which binaries, which profile) is documented in
 //! RELEASE.md at the workspace root and encoded here for `eghil build`.
 
+// `result_large_err`: `AppError` is the framework's rich by-value error context
+// (see crates/kernel/src/lib.rs). Boxing it would churn every caller signature.
+#![allow(clippy::result_large_err)]
+
 pub mod cache;
 pub mod channel_governance;
 pub mod channels;

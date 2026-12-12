@@ -431,7 +431,7 @@ impl RadixRouter {
         let segments = Self::split_path(path);
         for segment in segments {
             if segment.starts_with(':') {
-                let param_name = segment[1..].to_string();
+                let param_name = segment.strip_prefix(':').unwrap_or(segment).to_string();
                 let child_idx =
                     match current.children.iter().position(
                         |c| matches!(&c.node_type, NodeType::Param(p) if p == &param_name),
@@ -446,7 +446,7 @@ impl RadixRouter {
                     };
                 current = &mut current.children[child_idx];
             } else if segment.starts_with('*') {
-                let wildcard_name = segment[1..].to_string();
+                let wildcard_name = segment.strip_prefix('*').unwrap_or(segment).to_string();
                 let child_idx = match current.children.iter().position(
                     |c| matches!(&c.node_type, NodeType::CatchAll(w) if w == &wildcard_name),
                 ) {
@@ -536,10 +536,11 @@ impl RadixRouter {
 
         // 1. Static match
         for child in &current.children {
-            if child.node_type == NodeType::Static && child.prefix == segment {
-                if Self::match_node(child, segments, depth + 1, full_path, params) {
-                    return true;
-                }
+            if child.node_type == NodeType::Static
+                && child.prefix == segment
+                && Self::match_node(child, segments, depth + 1, full_path, params)
+            {
+                return true;
             }
         }
 

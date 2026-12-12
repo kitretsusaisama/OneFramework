@@ -19,11 +19,11 @@ use uuid::Uuid;
 
 use super::contracts::{
     validate_lease_ttl, AttemptId, DefinitionReference, DurableWorkflowExecutionLeaseStore,
-    EffectId, EffectKind, EffectRequestDigest, FailureClass, FenceGeneration, HandlerKey,
-    InstanceVersion, OutcomeCertainty, RunGeneration, StepAttemptIntent, StepAttemptRecord,
+    EffectId, EffectKind, EffectRequestDigest, FailureClass, HandlerKey,
+    OutcomeCertainty, RunGeneration, StepAttemptIntent, StepAttemptRecord,
     StepAttemptState, StepAttemptStore, StepCompletionCommit, StepId, WakeupReason, WorkerId,
     WorkflowCheckpointRecord, WorkflowCheckpointStore, WorkflowDefinitionManifest,
-    WorkflowDefinitionRegistry, WorkflowEventType, WorkflowExecutionLeaseStore, WorkflowInstanceId,
+    WorkflowDefinitionRegistry, WorkflowEventType, WorkflowInstanceId,
     WorkflowInstanceRecord, WorkflowLease, WorkflowPortError, WorkflowRepository, WorkflowScope,
     WorkflowWakeup, MAX_RETRY_DELAY_MS, MAX_STEPS_PER_WORKFLOW,
 };
@@ -505,7 +505,7 @@ impl WorkflowDispatcher {
         if existing_or_new.state != StepAttemptState::Intent {
             if existing_or_new.state == StepAttemptState::Running {
                 let lease = lease_state.read().await.clone();
-                return Ok(self
+                return self
                     .commit_indeterminate(
                         &instance,
                         step,
@@ -513,7 +513,7 @@ impl WorkflowDispatcher {
                         lease,
                         "attempt was already Running before this worker could invoke the handler",
                     )
-                    .await?);
+                    .await;
             }
             return Err(WorkflowDispatchError::AttemptLedgerInconsistent);
         }
@@ -530,8 +530,8 @@ impl WorkflowDispatcher {
                 .ok_or(WorkflowDispatchError::AttemptLedgerInconsistent)?;
             if refreshed.state == StepAttemptState::Running {
                 let lease = lease_state.read().await.clone();
-                return Ok(self.commit_indeterminate(&instance, step, &refreshed, lease,
-                    "attempt transition was observed as already Running; refusing duplicate invocation").await?);
+                return self.commit_indeterminate(&instance, step, &refreshed, lease,
+                    "attempt transition was observed as already Running; refusing duplicate invocation").await;
             }
             return Err(WorkflowDispatchError::AttemptLedgerInconsistent);
         }
@@ -1117,7 +1117,7 @@ mod tests {
     #[test]
     fn dependency_input_uses_only_current_run_checkpoints() {
         use crate::workflows::contracts::{
-            InstanceVersion, RunGeneration, WorkflowCheckpointRecord, WorkflowInstanceId,
+            RunGeneration, WorkflowCheckpointRecord, WorkflowInstanceId,
         };
         let instance_id = WorkflowInstanceId::new();
         let step = super::super::contracts::WorkflowStepManifest {

@@ -14,7 +14,9 @@ use tokio::sync::RwLock;
 
 /// Operational lifecycle status of a tenant.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Default)]
 pub enum TenantStatus {
+    #[default]
     Active,
     Suspended {
         reason: String,
@@ -25,11 +27,6 @@ pub enum TenantStatus {
     },
 }
 
-impl Default for TenantStatus {
-    fn default() -> Self {
-        TenantStatus::Active
-    }
-}
 
 /// Thread-safe registry governing tenant kill-switch status across the cluster.
 #[derive(Clone, Default)]

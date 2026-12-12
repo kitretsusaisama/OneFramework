@@ -219,7 +219,7 @@ impl Container {
         for &node in deps.keys() {
             if !visited.contains(&node) {
                 let mut path = Vec::new();
-                if self.check_cycle(node, &deps, &names, &mut visited, &mut rec_stack, &mut path) {
+                if self.check_cycle(node, &deps, &mut visited, &mut rec_stack, &mut path) {
                     let formatted_path = path
                         .iter()
                         .map(|id| names.get(id).copied().unwrap_or("Unknown"))
@@ -237,7 +237,6 @@ impl Container {
         &self,
         node: TypeId,
         deps: &BTreeMap<TypeId, Vec<TypeId>>,
-        names: &HashMap<TypeId, &'static str>,
         visited: &mut HashSet<TypeId>,
         rec_stack: &mut HashSet<TypeId>,
         path: &mut Vec<TypeId>,
@@ -249,7 +248,7 @@ impl Container {
         if let Some(neighbors) = deps.get(&node) {
             for &neighbor in neighbors {
                 if !visited.contains(&neighbor) {
-                    if self.check_cycle(neighbor, deps, names, visited, rec_stack, path) {
+                    if self.check_cycle(neighbor, deps, visited, rec_stack, path) {
                         return true;
                     }
                 } else if rec_stack.contains(&neighbor) {

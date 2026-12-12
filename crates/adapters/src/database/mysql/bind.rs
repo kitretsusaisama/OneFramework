@@ -49,6 +49,7 @@ pub(crate) fn bind_params<'q>(
 /// The single entry point the read side uses, so the bind table above is the
 /// only place a value is converted. `EXPLAIN ANALYZE` and the read-model
 /// queries both route through it.
+#[cfg_attr(not(all(feature = "postgres", test)), allow(dead_code))]
 pub(crate) async fn fetch_all(
     pool: &MySqlPool,
     sql: &str,

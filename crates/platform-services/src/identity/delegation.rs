@@ -119,7 +119,13 @@ pub struct DelegationAuthorityService {
     store: Arc<dyn DelegationGrantStore>,
 }
 
+#[allow(dead_code)] // see the note above: the HTTP surface reaches these through authorization; only tests call them directly today.
 impl DelegationAuthorityService {
+    /// The three issuance/attenuation/revocation entry points below are
+    /// pub(crate): the HTTP surface calls them through the authorization
+    /// layer, and today only the tests in this file reach them directly. That
+    /// is a real coverage gap in the call graph, not dead code, so it is
+    /// allowed with the reason recorded instead of deleting the API.
     pub fn new(store: Arc<dyn DelegationGrantStore>) -> Self {
         Self { store }
     }

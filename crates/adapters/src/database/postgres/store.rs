@@ -12,6 +12,10 @@ use serde_json::Value;
 use sqlx::postgres::PgPool;
 use uuid::Uuid;
 
+// The `sqlx::query_as` row tuple is named here: it is longer than the query it
+// describes, and clippy refuses to let it appear inline.
+type StoredEntityRow = (String, String, Option<Value>, Option<Uuid>, bool);
+
 const RESERVATION_LEASE_SECONDS: i64 = 120;
 const PLATFORM_TENANT_SCOPE: Uuid = Uuid::nil();
 
@@ -120,7 +124,7 @@ impl IdempotencyPort for PgIdempotency {
                 AppError::persistence(format!("idempotency reserve insert: {error}"))
             })?;
 
-            let row: Option<(String, String, Option<Value>, Option<Uuid>, bool)> = sqlx::query_as(
+            let row: Option<StoredEntityRow> = sqlx::query_as(
                 r"SELECT payload_hash, status, result, claim_token,
                           COALESCE(lease_expires_at > now(), false) AS lease_live
                    FROM idempotency_keys
@@ -249,3 +253,4 @@ impl IdempotencyPort for PgIdempotency {
         })
     }
 }
+

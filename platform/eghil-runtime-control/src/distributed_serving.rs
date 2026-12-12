@@ -817,7 +817,13 @@ impl DistributedServingReconciler {
                         )
                         .await;
                     self.serving.set_admission_blocked(true);
-                    return Err(error);
+                    // `publish_with_handlers` reports `kernel::error::AppError`, while
+                    // this module is built on the foundation alias. There is no `From`
+                    // between the two, so the refusal is restated rather than leaking a
+                    // second error type out of `reconcile`.
+                    return Err(AppError::conflict(format!(
+                        "serving plane refused the verified KF18 generation: {error}"
+                    )));
                 }
             }
         } else {

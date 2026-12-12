@@ -100,7 +100,7 @@ impl EntityResolutionEngine {
             entity_type: a.entity_type.clone(),
             properties: merged_props,
             classification: final_classification,
-            tenant_id: a.tenant_id.clone(),
+            tenant_id: a.tenant_id,
         };
 
         Ok(EntityMergeResult {

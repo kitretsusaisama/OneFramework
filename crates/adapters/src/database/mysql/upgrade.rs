@@ -203,7 +203,7 @@ where
     match pair_history {
         Ok(history) => {
             let scanned = super::pairs::scan_pairs(root)?;
-            super::pairs::verify_recorded_checksums(&mut *conn, &history, &scanned).await?;
+            super::pairs::verify_recorded_checksums(&mut conn, &history, &scanned).await?;
         }
         Err(error) if is_missing_table(&error) => {}
         Err(error) => {
@@ -265,9 +265,9 @@ where
         .acquire()
         .await
         .map_err(|error| AppError::persistence(format!("upgrade: connect: {error}")))?;
-    super::acquire_migration_lock(&mut *conn).await?;
-    let outcome = upgrade_pairs_held(&mut *conn, root).await;
-    let released = super::release_migration_lock(&mut *conn).await;
+    super::acquire_migration_lock(&mut conn).await?;
+    let outcome = upgrade_pairs_held(&mut conn, root).await;
+    let released = super::release_migration_lock(&mut conn).await;
     let applied = outcome?;
     released?;
     Ok(applied)

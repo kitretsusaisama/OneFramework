@@ -168,7 +168,9 @@ async fn boot_and_spawn(
     ServingBridge,
     Arc<ServingPlane>,
     String,
-    tokio::task::JoinHandle<()>,
+    // `spawn` from `runtime::serving::http` reports the kernel error type, not
+    // the foundation alias this crate's own surface uses.
+    tokio::task::JoinHandle<Result<(), kernel::error::AppError>>,
 ) {
     let plane = Arc::new(ServingPlane::new(serving_generation_for_snapshot(
         &snapshot(generation),
@@ -176,7 +178,7 @@ async fn boot_and_spawn(
         behaviour_v1(),
     )));
     register_controllers(&plane);
-    let bridge = ServingBridge::boot(
+    let mut bridge = ServingBridge::boot(
         dir,
         Arc::new(snapshot(generation)),
         epoch,

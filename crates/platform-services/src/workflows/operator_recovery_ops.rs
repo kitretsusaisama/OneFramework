@@ -34,6 +34,12 @@ pub const OPERATOR_RECOVERY_ZERO_HASH: &str =
 #[serde(transparent)]
 pub struct WorkflowRecoveryActionId(pub Uuid);
 
+impl Default for WorkflowRecoveryActionId {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl WorkflowRecoveryActionId {
     pub fn new() -> Self {
         Self(Uuid::now_v7())
@@ -43,6 +49,12 @@ impl WorkflowRecoveryActionId {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct WorkflowRecoveryApprovalId(pub Uuid);
+
+impl Default for WorkflowRecoveryApprovalId {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl WorkflowRecoveryApprovalId {
     pub fn new() -> Self {

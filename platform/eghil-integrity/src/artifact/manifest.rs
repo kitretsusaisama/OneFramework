@@ -71,7 +71,7 @@ impl ArtifactEncryptionManifestV1 {
 }
 
 fn validate_wrapped_key_base64(value: &str) -> Result<(), String> {
-    if value.is_empty() || value.len() > 24 * 1024 || value.len() % 4 != 0 {
+    if value.is_empty() || value.len() > 24 * 1024 || !value.len().is_multiple_of(4) {
         return Err("wrapped DEK must be bounded standard base64".into());
     }
     let bytes = value.as_bytes();

@@ -68,6 +68,11 @@ pub struct DynamicResourceEnvelope {
 }
 
 impl DynamicResourceEnvelope {
+    /// A resource envelope's dimensions ARE its parameter list - id, kind,
+    /// trust tier, scope, schema version, revision, content digest and owner.
+    /// A builder here would only restate the fields, and this is constructed
+    /// once per envelope rather than in a loop, so the arity is deliberate.
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         resource_id: impl Into<String>,
         resource_kind: DynamicResourceKind,

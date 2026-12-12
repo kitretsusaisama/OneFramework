@@ -106,14 +106,19 @@ impl OrganizationService for InMemoryOrganizationRepository {
     }
 
     async fn get_by_slug(&self, slug: &str) -> Result<Organization, OrganizationError> {
-        let slugs = self
-            .by_slug
-            .read()
-            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
-        let id = slugs
-            .get(slug)
-            .ok_or_else(|| OrganizationError::NotFound(OrganizationId::root()))?;
-        self.get_organization(id).await
+        // The read guard must be dropped before the `await`: it is not `Send`,
+        // and holding it across a suspension point would make this future
+        // non-Send and deadlock any writer waiting on the same lock.
+        let id = {
+            let slugs = self
+                .by_slug
+                .read()
+                .map_err(|e| OrganizationError::Storage(e.to_string()))?;
+            *slugs
+                .get(slug)
+                .ok_or_else(|| OrganizationError::NotFound(OrganizationId::root()))?
+        };
+        self.get_organization(&id).await
     }
 
     async fn update_member_role(

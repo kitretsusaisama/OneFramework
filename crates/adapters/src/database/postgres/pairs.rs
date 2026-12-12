@@ -395,9 +395,9 @@ where
         .map_err(|e| AppError::persistence(format!("pair migrations: begin run: {e}")))?;
     install(&mut *conn).await?;
     let initial_applied = applied(&mut *conn).await?;
-    adopt_sqlx_pairs(&mut *conn, selected, &initial_applied).await?;
+    adopt_sqlx_pairs(&mut conn, selected, &initial_applied).await?;
     let applied = applied(&mut *conn).await?;
-    verify_recorded_checksums(&mut *conn, &applied, all_scanned).await?;
+    verify_recorded_checksums(&mut conn, &applied, all_scanned).await?;
     let queued = pending_pairs(&applied, selected);
     if queued.is_empty() {
         return Ok(Vec::new());
@@ -485,9 +485,9 @@ where
     // SQLx duplicate by the forward-only migration guard below.
     let scanned = scan_pairs(root)?;
     let initial_applied = applied(&mut *conn).await?;
-    adopt_sqlx_pairs(&mut *conn, &scanned, &initial_applied).await?;
+    adopt_sqlx_pairs(&mut conn, &scanned, &initial_applied).await?;
     let applied = applied(&mut *conn).await?;
-    verify_recorded_checksums(&mut *conn, &applied, &scanned).await?;
+    verify_recorded_checksums(&mut conn, &applied, &scanned).await?;
     let order = rollback_order(&applied, steps);
     if order.is_empty() {
         return Ok(Vec::new());

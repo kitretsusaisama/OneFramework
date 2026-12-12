@@ -78,7 +78,7 @@ pub fn build_evidence(manifests: &[AdapterManifest]) -> Result<ConformanceEviden
             .capabilities
             .iter()
             .filter_map(|(key, value)| {
-                matches!(value, CapabilityValue::Bool(true)).then(|| key.clone())
+                matches!(value, CapabilityValue::Bool(true)).then_some(key.clone())
             })
             .collect();
         let mut case_statuses = BTreeMap::new();

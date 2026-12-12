@@ -17,7 +17,7 @@ use super::contracts::{
 };
 use super::operator_recovery_ops::{
     RecoveryEvidenceReference, WorkflowOperatorRecoveryStore, WorkflowRecoveryActionId,
-    WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus, WorkflowRecoveryOperation,
+    WorkflowRecoveryActionRecord, WorkflowRecoveryOperation,
 };
 
 pub const MAX_RECOVERY_EXECUTION_ATTEMPTS: u8 = 5;

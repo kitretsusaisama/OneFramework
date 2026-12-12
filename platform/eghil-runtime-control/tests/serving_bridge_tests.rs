@@ -165,7 +165,7 @@ fn boot_bridge(
         behaviour_v1(),
     )));
     register_controllers(&plane);
-    let bridge = ServingBridge::boot(
+    let mut bridge = ServingBridge::boot(
         dir,
         Arc::new(snapshot(generation)),
         epoch,

@@ -6,9 +6,10 @@ use crate::error::AppError;
 use uuid::Uuid;
 
 /// Buffer state tracking the transactional lifecycle of domain events.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum BufferState {
     /// Normal recording state; new events can be added.
+    #[default]
     Recorded,
     /// Events are staged for persistence under an atomic batch transaction.
     PendingPersistence(Uuid),
@@ -16,12 +17,6 @@ pub enum BufferState {
     Acknowledged,
     /// Persistence failed or transaction rolled back; events retained for retry.
     Retained,
-}
-
-impl Default for BufferState {
-    fn default() -> Self {
-        BufferState::Recorded
-    }
 }
 
 /// An Aggregate Root is the primary entry point to an aggregate consistency boundary.

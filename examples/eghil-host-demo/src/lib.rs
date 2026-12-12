@@ -2336,7 +2336,7 @@ fn session_secret_for(
     configured: Option<&str>,
 ) -> Result<Vec<u8>, eghil_foundation::AppError> {
     if let Some(raw) = configured {
-        if raw.as_bytes().len() < 32 {
+        if raw.len() < 32 {
             return Err(eghil_foundation::AppError::validation(
                 "EGHIL_SESSION_SECRET must contain at least 32 bytes",
             ));

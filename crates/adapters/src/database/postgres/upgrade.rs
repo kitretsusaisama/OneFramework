@@ -201,7 +201,7 @@ where
     match pair_history {
         Ok(history) => {
             let scanned = super::pairs::scan_pairs(root)?;
-            super::pairs::verify_recorded_checksums(&mut *conn, &history, &scanned).await?;
+            super::pairs::verify_recorded_checksums(&mut conn, &history, &scanned).await?;
         }
         Err(error) if is_missing_table(&error) => {}
         Err(error) => {

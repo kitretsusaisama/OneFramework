@@ -1006,6 +1006,11 @@ impl OutboxStorage for InMemoryOutboxStore {
 pub struct AtomicDomainContext<T> {
     state: RwLock<T>,
     outbox: Arc<dyn OutboxStorage>,
+    /// Serializes mutate_and_enqueue so two concurrent callers cannot both
+    /// stage from the same snapshot and then overwrite each other's commit.
+    /// An async mutex (not the RwLock above) because it is held across the
+    /// outbox .await, which a std guard may not be.
+    mutation_gate: tokio::sync::Mutex<()>,
 }
 
 impl<T: Clone> AtomicDomainContext<T> {
@@ -1017,6 +1022,7 @@ impl<T: Clone> AtomicDomainContext<T> {
         Self {
             state: RwLock::new(initial_state),
             outbox,
+            mutation_gate: tokio::sync::Mutex::new(()),
         }
     }
 
@@ -1033,8 +1039,14 @@ impl<T: Clone> AtomicDomainContext<T> {
         F: FnOnce(&mut T) -> Result<(R, Vec<OutboxRecord>), E>,
         E: From<OutboxStorageError>,
     {
-        let mut write_guard = self.state.write().unwrap();
-        let mut staging_state = write_guard.clone();
+        // One mutation at a time: without this gate two callers could each stage
+        // from the same snapshot and the second commit would silently discard
+        // the first. The std RwLock below is taken only for the snapshot read
+        // and the final commit, never across the outbox await, so this future
+        // stays Send.
+        let _gate = self.mutation_gate.lock().await;
+
+        let mut staging_state = self.state.read().unwrap().clone();
 
         // 1. Execute domain mutation on staging copy
         let (result, outbox_records) = mutation(&mut staging_state)?;
@@ -1043,7 +1055,7 @@ impl<T: Clone> AtomicDomainContext<T> {
         self.outbox.enqueue_batch_atomic(outbox_records).await?;
 
         // 3. Commit mutated state only after the complete outbox batch succeeds
-        *write_guard = staging_state;
+        *self.state.write().unwrap() = staging_state;
 
         Ok(result)
     }

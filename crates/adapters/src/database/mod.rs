@@ -3,15 +3,20 @@ pub mod connection_pool;
 pub mod events;
 pub mod migration_runner;
 pub mod model;
+// Only the driver backends consume the access-scope helpers; declaring them
+// unconditionally compiled four dead items into every non-driver build.
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 pub mod outbox_scope;
 #[cfg(any(feature = "postgres", feature = "mysql"))]
 pub(crate) mod pair_manifest;
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 pub use outbox_scope::OutboxAccessScope;
 #[cfg(feature = "mysql")]
 pub mod mysql;
 #[cfg(feature = "postgres")]
 pub mod postgres;
 pub mod query_builder;
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 pub(crate) mod recovery_commit;
 pub mod repository;
 pub mod resource_manager;
@@ -19,7 +24,9 @@ pub mod resource_manager;
 pub mod tenant_authority;
 pub mod tenant_lifecycle;
 pub mod transaction;
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 pub mod workflow_scope;
+#[cfg(any(feature = "postgres", feature = "mysql"))]
 pub use workflow_scope::WorkflowAccessScope;
 
 // ADR 0050 §2 is the contract `TenantGuardedPool` claims: a bound-parameter

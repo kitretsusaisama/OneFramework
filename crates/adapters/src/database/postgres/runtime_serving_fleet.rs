@@ -10,6 +10,10 @@ use kernel::digest::ContentDigest;
 use sqlx::{PgPool, Postgres, Row, Transaction};
 use uuid::Uuid;
 
+// The wide `sqlx::query_as` row tuples are named here: they are longer than the
+// queries they describe, and clippy refuses to let them appear inline.
+type FleetMemberLatestRow = (String, Option<Uuid>, i32, Option<String>, Option<String>);
+
 #[derive(Clone)]
 pub struct PgRuntimeServingFleetAuthority {
     pool: PgPool,
@@ -108,7 +112,7 @@ impl PgRuntimeServingFleetAuthority {
                 "KF19 member event history is incomplete or discontinuous",
             ));
         }
-        let latest: Option<(String,Option<Uuid>,i32,Option<String>,Option<String>)> = sqlx::query_as(
+        let latest: Option<FleetMemberLatestRow> = sqlx::query_as(
             "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2 AND node_membership_epoch=$3"
         ).bind(authority).bind(node).bind(Self::to_i64(current.membership_epoch,"member epoch")?)
             .fetch_optional(&mut **tx).await.map_err(|e| Self::err("read latest immutable KF19 member event",e))?;
@@ -555,3 +559,4 @@ impl RuntimeServingFleetAuthority for PgRuntimeServingFleetAuthority {
         })
     }
 }
+

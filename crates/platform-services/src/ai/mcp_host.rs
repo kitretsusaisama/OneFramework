@@ -50,11 +50,17 @@ struct RegisteredTool {
     handler: Arc<ToolHandlerFn>,
 }
 
+/// Per-tenant capability grants, keyed by the acting principal.
+///
+/// Named rather than inlined: the map-of-vec shape appears in the struct and in
+/// every accessor, and spelling it out at each site is what clippy flags.
+type TenantCapabilityIndex = HashMap<(TenantId, PrincipalId), Vec<String>>;
+
 /// Multi-tenant Model Context Protocol (MCP) runtime host.
 #[derive(Clone, Default)]
 pub struct McpRuntimeHost {
     tools: Arc<RwLock<HashMap<String, RegisteredTool>>>,
-    tenant_capabilities: Arc<RwLock<HashMap<(TenantId, PrincipalId), Vec<String>>>>,
+    tenant_capabilities: Arc<RwLock<TenantCapabilityIndex>>,
 }
 
 impl McpRuntimeHost {
@@ -121,7 +127,7 @@ impl McpRuntimeHost {
         let caps_lock = self.tenant_capabilities.read().await;
         let empty = Vec::new();
         let user_caps = caps_lock
-            .get(&(tenant_id, principal_id.clone()))
+            .get(&(tenant_id, *principal_id))
             .unwrap_or(&empty);
 
         let tools: Vec<serde_json::Value> = tools_lock
@@ -190,7 +196,7 @@ impl McpRuntimeHost {
             let caps_lock = self.tenant_capabilities.read().await;
             let empty = Vec::new();
             let caps = caps_lock
-                .get(&(tenant_id, principal_id.clone()))
+                .get(&(tenant_id, principal_id))
                 .unwrap_or(&empty);
 
             if !caps.contains(&required_cap) {

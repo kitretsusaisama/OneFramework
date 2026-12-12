@@ -78,9 +78,13 @@ where
     }
 }
 
+/// Tenant-and-id keyed store shape, named so the struct field and its accessors
+/// do not each restate it.
+type TenantScopedStore<T> = Arc<RwLock<HashMap<(TenantId, <T as Entity>::Id), T>>>;
+
 /// In-memory repository for domain entities that automatically extracts identity.
 pub struct EntityInMemoryRepository<T: Entity> {
-    store: Arc<RwLock<HashMap<(TenantId, T::Id), T>>>,
+    store: TenantScopedStore<T>,
 }
 
 impl<T> Default for EntityInMemoryRepository<T>

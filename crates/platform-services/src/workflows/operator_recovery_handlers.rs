@@ -761,7 +761,11 @@ pub trait WorkflowRecoveryOperationCommitStore: Send + Sync {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum WorkflowRecoveryOperationRunOutcome {
-    Committed(WorkflowRecoveryOperationCommitReceipt),
+    /// Boxed: the commit receipt embeds a full instance record and an execution
+    /// record, making this variant ~500 bytes against three pointer-sized
+    /// siblings. Boxing keeps the enum cheap to move on the retry path, where it
+    /// is returned by value.
+    Committed(Box<WorkflowRecoveryOperationCommitReceipt>),
     RetryableNotAccepted(WorkflowRecoveryExecutionRecord),
     PermanentFailure(WorkflowRecoveryExecutionRecord),
     Indeterminate(WorkflowRecoveryExecutionRecord),
@@ -1184,7 +1188,9 @@ impl WorkflowRecoveryOperationExecutor {
         };
         command.validate()?;
         let receipt = self.commits.commit(command).await?;
-        Ok(WorkflowRecoveryOperationRunOutcome::Committed(receipt))
+        Ok(WorkflowRecoveryOperationRunOutcome::Committed(Box::new(
+            receipt,
+        )))
     }
 }
 

@@ -673,8 +673,11 @@ impl Journal {
             detail: error.to_string(),
         })?;
 
+        // Append in place: `truncate(false)` is explicit so an existing journal
+        // is never silently emptied when it is re-opened for appending.
         let mut file = OpenOptions::new()
             .create(true)
+            .truncate(false)
             .read(true)
             .write(true)
             .open(&self.path)?;

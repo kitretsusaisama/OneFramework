@@ -205,6 +205,10 @@ impl Order {
     /// Reconstruct a persisted order (store load). Raises no events and takes
     /// the stored version/status as given; the persistence adapter is the only
     /// caller. `currency` is re-validated as an ISO-4217 code.
+    ///
+    /// Eight parameters because a stored order has eight columns; a builder
+    /// here would only restate them, and rehydration runs once per load.
+    #[allow(clippy::too_many_arguments)]
     pub fn rehydrate(
         id: OrderId,
         tenant_id: TenantId,

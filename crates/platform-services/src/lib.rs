@@ -13,6 +13,10 @@
 //! - Jobs: durable jobs, queues, and retry policies.
 //! - Workflows: sagas, compensation steps, and state machines.
 
+// `result_large_err`: `AppError` is the framework's rich by-value error context
+// (see crates/kernel/src/lib.rs). Boxing it would churn every caller signature.
+#![allow(clippy::result_large_err)]
+
 pub mod ai;
 pub mod authorization;
 pub mod cache;

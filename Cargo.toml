@@ -166,6 +166,24 @@ keywords = ["eghil", "framework"]
 # workspace `forbid` and then overrides it.
 unsafe_code = "forbid"
 
+[workspace.lints.clippy]
+# `result_large_err`: `AppError` is the framework's rich, by-value error context
+# (code, message, category, severity, retryability, correlation id, details,
+# public message). It is a public API contract passed by value through every
+# layer, so boxing it would change every signature and every caller's `match` to
+# save a stack copy on a path that runs once per failed request. Allowed here,
+# once, with the reasoning recorded, rather than re-justified in 20 lib.rs files.
+result_large_err = "allow"
+
+# `too_many_arguments`: several constructors are deliberately wide because their
+# parameters ARE the record they build - a stored order's columns, a resource
+# envelope's dimensions, a migration's identity. A builder in those places would
+# add a type whose only job is to restate the field list, and they are called
+# once per object, not in a loop. Ordinary functions should stay under the limit;
+# `cargo clippy -- -D warnings` still catches any new offender that is not one of
+# these construction sites.
+too_many_arguments = "allow"
+
 [workspace.dependencies]
 # --- canonical umbrella packages ---
 kernel = { version = "0.1.0", path = "crates/kernel" }

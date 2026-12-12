@@ -76,6 +76,10 @@ pub struct ActiveGeneration {
 impl ActiveGeneration {
     pub fn new(generation: Generation) -> Self {
         // Const array initialization
+        // A per-thread counter initialised once; the const is a template for
+        // the atomic, not a shared value (clippy reads const + interior
+        // mutability as a footgun, which it is for static, not for this).
+        #[allow(clippy::declare_interior_mutable_const)]
         const INIT: AtomicUsize = AtomicUsize::new(0);
         Self {
             generation,

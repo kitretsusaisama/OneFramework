@@ -25,7 +25,7 @@ pub const MAX_EVENT_CORRELATION_KEY_BYTES: usize = 256;
 pub const MAX_WORKFLOW_SIGNAL_PAYLOAD_BYTES: usize = MAX_EVENT_PAYLOAD_BYTES - 4096;
 pub const MAX_RETRY_DELAY_MS: u64 = 7 * 24 * 60 * 60 * 1_000;
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
-pub const MAX_WORKFLOW_PAYLOAD_BYTES: usize = 1 * 1024 * 1024;
+pub const MAX_WORKFLOW_PAYLOAD_BYTES: usize = 1024 * 1024;
 pub const MAX_EVENT_PAYLOAD_BYTES: usize = 64 * 1024;
 pub const MAX_EVENT_PAGE_SIZE: usize = 1_000;
 pub const MIN_LEASE_TTL_MS: u64 = 1_000;
@@ -312,6 +312,12 @@ impl Default for WorkflowInstanceId {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct AttemptId(pub Uuid);
+
+impl Default for AttemptId {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl AttemptId {
     pub fn new() -> Self {

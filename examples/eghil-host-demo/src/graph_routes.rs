@@ -1203,7 +1203,7 @@ impl eghil_http::BearerVerifier for DemoBearerVerifier {
                         return Ok(None);
                     }
                 }
-                Ok(Some(eghil_http::guarded_with_abilities(
+                Ok(Some(eghil_http::guarded_unchecked_with_abilities(
                     auth_token.principal_id,
                     tenant,
                     eghil_http::GuardStrategy::Token,
@@ -1228,7 +1228,7 @@ impl eghil_http::BearerVerifier for DemoBearerVerifier {
                         return Ok(None);
                     }
                 }
-                Ok(Some(eghil_http::guarded(
+                Ok(Some(eghil_http::guarded_unchecked(
                     principal_id,
                     tenant,
                     eghil_http::GuardStrategy::Jwt,
