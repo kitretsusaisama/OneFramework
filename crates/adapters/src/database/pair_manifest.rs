@@ -487,6 +487,7 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     static NEXT: AtomicUsize = AtomicUsize::new(0);

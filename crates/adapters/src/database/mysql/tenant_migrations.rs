@@ -56,6 +56,9 @@ struct Migration {
 }
 
 struct ValidatedShipment {
+    /// The profile the shipment declares; the migration runner verifies it
+    /// matches the tenant's expected schema profile before applying anything.
+    profile: String,
     migrations: Vec<(Migration, String)>,
     digest: String,
 }
@@ -260,6 +263,7 @@ fn validate_shipment(root: &Path) -> Result<ValidatedShipment, AppError> {
     }
 
     Ok(ValidatedShipment {
+        profile: shipment.profile,
         migrations: validated,
         digest: format!("{:x}", digest.finalize()),
     })

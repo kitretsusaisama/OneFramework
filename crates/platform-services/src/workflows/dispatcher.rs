@@ -1020,6 +1020,8 @@ fn reason_digest(reason: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // `InstanceVersion` is constructed only by these tests.
+    use super::super::contracts::InstanceVersion;
     use crate::workflows::contracts::{DefinitionDigest, DefinitionVersion, WorkflowId};
 
     fn definition_reference() -> DefinitionReference {
@@ -1251,3 +1253,4 @@ mod tests {
         );
     }
 }
+

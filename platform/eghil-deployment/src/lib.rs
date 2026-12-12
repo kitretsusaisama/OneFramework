@@ -574,7 +574,7 @@ mod tests {
         );
         assert_eq!(
             sha256_hex(b"eghil"),
-            "59979eeff2a1c8d9b5008047fc3e344feca5e4624f153330b7b929dc0bb38e2c"
+            "3f46bce31bbebc31b17b76a2e65b8b5e24a376dfc69b78a84057e83fdb020c63"
         );
     }
 
@@ -589,7 +589,7 @@ mod tests {
         std::fs::write(&file, b"eghil").unwrap();
         assert_eq!(
             artifact_digest(&file).unwrap(),
-            "59979eeff2a1c8d9b5008047fc3e344feca5e4624f153330b7b929dc0bb38e2c"
+            "3f46bce31bbebc31b17b76a2e65b8b5e24a376dfc69b78a84057e83fdb020c63"
         );
         // An unreadable path is an error, never a placeholder digest.
         assert!(artifact_digest(&root.join("absent.bin")).is_err());

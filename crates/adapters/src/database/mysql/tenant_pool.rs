@@ -1177,7 +1177,8 @@ mod tests {
         let (schema, principal) = MySqlTenantPoolRegistry::binding_names(tenant).unwrap();
         assert_eq!(schema, principal);
         assert!(schema.starts_with("eghil_t_"));
-        assert_eq!(schema.len(), 41);
+        // eghil_t_ (8 chars) plus a 32-char hex tenant digest.
+        assert_eq!(schema.len(), 40);
     }
 
     #[test]

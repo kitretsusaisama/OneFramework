@@ -167,17 +167,24 @@ mod tests {
     /// The templates must import through the crate the generated manifest
     /// actually declares.
     ///
-    /// They used to say `use eghil::...`, but no package named `eghil` exists
-    /// in this tree: the facade is `[package] name = "eghil"` with `[lib] name =
-    /// "eghil_framework"`, and cargo links the LIB name. A template naming
-    /// `eghil::` generates a project that cannot compile, which is the exact
-    /// failure class this crate exists to prevent.
+    /// The dependency key is `eghil_framework`, not `eghil`: `framework/eghil`
+    /// declares `[package] name = "eghil"` but `[lib] name = "eghil_framework"`,
+    /// and cargo links the LIB name. A template that *imports* `eghil::`
+    /// generates a project that cannot compile, which is the exact failure class
+    /// this crate exists to prevent.
+    ///
+    /// Comments are exempt: the manifest template documents this pitfall by name
+    /// ("`use eghil::` fails with E0433"), and that sentence is the reason a
+    /// future editor does not reintroduce the bug.
     #[test]
     fn the_templates_import_only_through_the_declared_facade() {
         for (label, template) in [("starter", STARTER_TEMPLATE), ("project", PROJECT_TEMPLATE)] {
             for (rel, body) in template {
                 for line in body.lines() {
                     let code = line.trim();
+                    if code.starts_with('#') || code.starts_with("//") {
+                        continue;
+                    }
                     assert!(
                         !code.contains("use eghil::"),
                         "{label}: {rel} imports the dead `eghil` package: {code}"
