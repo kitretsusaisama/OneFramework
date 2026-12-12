@@ -93,7 +93,7 @@ fn find_project_manifest(workspace: &Path, cwd: &Path) -> anyhow::Result<PathBuf
     let mut dir = cwd.to_path_buf();
     loop {
         let candidate = dir.join("Cargo.toml");
-        if candidate.is_file() && declares_kelson(&candidate) {
+        if candidate.is_file() && declares_eghil(&candidate) {
             return Ok(candidate);
         }
         if dir == workspace || !dir.pop() {
@@ -108,7 +108,7 @@ fn find_project_manifest(workspace: &Path, cwd: &Path) -> anyhow::Result<PathBuf
     )
 }
 
-fn declares_kelson(manifest: &Path) -> bool {
+fn declares_eghil(manifest: &Path) -> bool {
     std::fs::read_to_string(manifest)
         .ok()
         .and_then(|raw| raw.parse::<toml::Value>().ok())
@@ -734,7 +734,7 @@ mod tests {
 
     #[test]
     fn an_inline_entry_is_rewritten_without_losing_identity_or_the_comment() {
-        let raw = "[package]\nname = \"app\"\n\n[dependencies]\nkelson = { version = \"=0.1.0\", features = [\"framework-realtime\"] } # pinned\n";
+        let raw = "[package]\nname = \"app\"\n\n[dependencies]\neghil = { version = \"=0.1.0\", features = [\"framework-realtime\"] } # pinned\n";
         let rewritten = rewrite_dependency(raw, &features(&["realtime", "std-http"])).unwrap();
         assert!(
             rewritten.contains(
@@ -750,7 +750,7 @@ mod tests {
 
     #[test]
     fn removing_every_feature_drops_the_member_entirely() {
-        let raw = "[dependencies]\nkelson = { path = \"../eghil\", features = [\"realtime\"] }\n";
+        let raw = "[dependencies]\neghil = { path = \"../eghil\", features = [\"realtime\"] }\n";
         let rewritten = rewrite_dependency(raw, &[]).unwrap();
         assert!(
             rewritten.contains("eghil = { path = \"../eghil\" }"),
@@ -788,11 +788,11 @@ mod tests {
 
     #[test]
     fn a_version_shorthand_grows_into_an_inline_table() {
-        let raw = "[dependencies]\nkelson = \"=0.1.0\"\n";
+        let raw = "[dependencies]\neghil = \"=0.1.0\"\n";
         let rewritten = rewrite_dependency(raw, &features(&["realtime"])).unwrap();
         assert_eq!(
             rewritten,
-            "[dependencies]\nkelson = { version = \"=0.1.0\", features = [\"realtime\"] }\n"
+            "[dependencies]\neghil = { version = \"=0.1.0\", features = [\"realtime\"] }\n"
         );
         assert_eq!(
             features_of(&rewritten.parse::<toml::Value>().unwrap()["dependencies"]["eghil"]),
@@ -802,7 +802,7 @@ mod tests {
 
     #[test]
     fn a_multiline_inline_entry_is_refused_rather_than_reformatted() {
-        let raw = "[dependencies]\nkelson = {\n  version = \"=0.1.0\",\n  features = [\"realtime\"],\n}\n";
+        let raw = "[dependencies]\neghil = {\n  version = \"=0.1.0\",\n  features = [\"realtime\"],\n}\n";
         let error = rewrite_dependency(raw, &features(&["realtime"])).unwrap_err();
         assert!(
             format!("{error}").contains("spans multiple lines"),
@@ -817,7 +817,7 @@ mod tests {
         write(
             &root,
             "Cargo.toml",
-            "[package]\nname = \"app\"\n\n[dependencies]\nkelson = { version = \"=0.1.0\", features = [\"realtime\", \"std-http\"] }\n",
+            "[package]\nname = \"app\"\n\n[dependencies]\neghil = { version = \"=0.1.0\", features = [\"realtime\", \"std-http\"] }\n",
         );
         write(&root, "src/lib.rs", "pub fn boot() {}\n");
         let code = run_at(&manifest, true, false).unwrap();
@@ -834,7 +834,7 @@ mod tests {
     fn a_real_run_rewrites_only_the_features_and_keeps_the_rest() {
         let root = fixture_root("rewrite");
         let manifest = root.join("Cargo.toml");
-        let original = "[package]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\nkelson = { version = \"=0.1.0\", features = [\"realtime\", \"std-http\"] }\n";
+        let original = "[package]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\neghil = { version = \"=0.1.0\", features = [\"realtime\", \"std-http\"] }\n";
         write(&root, "Cargo.toml", original);
         write(
             &root,
@@ -863,7 +863,7 @@ mod tests {
         write(
             &root,
             "applications/app/Cargo.toml",
-            "[package]\nname = \"app\"\n\n[dependencies]\nkelson = { path = \"../../..\" }\n",
+            "[package]\nname = \"app\"\n\n[dependencies]\neghil = { path = \"../../..\" }\n",
         );
         let found = find_project_manifest(&root, &root.join("applications/app/src")).unwrap();
         assert_eq!(found, root.join("applications/app/Cargo.toml"));

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# Kelson runtime - non-root, minimal image.
-# Build: docker build -t kelson:latest -f platform/keel-platform/Dockerfile platform/keel-platform
+# eghil runtime - non-root, minimal image.
+# Build: docker build -t eghil:latest -f Dockerfile .
 #
 # The image is checked against the runtime it ships by
 # `the_container_image_agrees_with_the_runtime` (the console's suite): the
@@ -21,17 +21,17 @@ COPY . .
 # Build with pinned env
 ENV CARGO_BUILD_JOBS=1
 ENV CARGO_INCREMENTAL=0
-RUN cargo build --release --package keel-host-demo 2>&1 | tail -5
+RUN cargo build --release --package eghil-host-demo 2>&1 | tail -5
 
 # ---- Runtime stage ----
 FROM debian:bookworm-slim AS runtime
 # curl is here for the healthcheck only; there is no shell tooling beyond it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl && rm -rf /var/lib/apt/lists/* && \
-    useradd --create-home --shell /bin/bash kelson
+    useradd --create-home --shell /bin/bash eghil
 WORKDIR /app
 # Copy binary
-COPY --from=builder /app/target/release/kelson-demo /app/kelson-demo
+COPY --from=builder /app/target/release/eghil-demo /app/eghil-demo
 # The config: the boot reads `config/dev.toml` from the working directory,
 # so without it the host refuses to start.
 COPY --from=builder /app/config /app/config
@@ -42,7 +42,7 @@ COPY --from=builder /app/packages.toml /app/packages.toml
 COPY --from=builder /app/examples /app/examples
 COPY --from=builder /app/tooling /app/tooling
 # Non-root user
-USER kelson
+USER eghil
 # The port the config listens on (config/dev.toml: `listen = 127.0.0.1:8180`).
 # MNC-039: the committed dev config binds loopback, which no Service/Ingress/
 # probe outside the pod can reach. The image overrides the bind to `0.0.0.0`
@@ -58,4 +58,4 @@ EXPOSE 8180
 # artifact before it binds, which takes tens of seconds.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
     CMD curl -f http://127.0.0.1:8180/healthz || exit 1
-ENTRYPOINT ["/app/kelson-demo"]
+ENTRYPOINT ["/app/eghil-demo"]

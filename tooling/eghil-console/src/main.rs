@@ -5820,12 +5820,12 @@ enum ProjectLayout {
     /// umbrella crate carries the whole framework surface under `eghil::`.
     Workspace { umbrella: PathBuf },
     /// Self-contained project beside the cwd: its own `[workspace]` table.
-    Standalone { dep: KelsonDep },
+    Standalone { dep: EghilDep },
 }
 
 /// How a generated project resolves `eghil`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-enum KelsonDep {
+enum EghilDep {
     /// The published crate, pinned to the exact version this console ships in.
     Version,
     /// A local fused package directory (the `xtask fuse` staging tree or an
@@ -5889,14 +5889,14 @@ fn relative_path(from_dir: &Path, to: &Path) -> PathBuf {
 }
 
 /// The one dependency line a generated manifest carries.
-fn eghil_dep_line(dep: &KelsonDep, features: &[String]) -> String {
+fn eghil_dep_line(dep: &EghilDep, features: &[String]) -> String {
     let mut parts = Vec::new();
     match dep {
-        KelsonDep::Version => parts.push(format!("version = \"={EGHIL_DIST_VERSION}\"")),
-        KelsonDep::FusedPath(path) => {
+        EghilDep::Version => parts.push(format!("version = \"={EGHIL_DIST_VERSION}\"")),
+        EghilDep::FusedPath(path) => {
             parts.push(format!("path = \"{}\"", toml_path(path)));
         }
-        KelsonDep::UmbrellaPath(path) => {
+        EghilDep::UmbrellaPath(path) => {
             parts.push("package = \"eghil\"".to_string());
             parts.push(format!("path = \"{}\"", toml_path(path)));
         }
@@ -5924,7 +5924,7 @@ fn render_manifest(
         anyhow::bail!("template manifest has no {EGHIL_DEP_MARKER} placeholder");
     }
     let dep = match layout {
-        ProjectLayout::Workspace { umbrella } => KelsonDep::UmbrellaPath(umbrella.clone()),
+        ProjectLayout::Workspace { umbrella } => EghilDep::UmbrellaPath(umbrella.clone()),
         ProjectLayout::Standalone { dep } => dep.clone(),
     };
     let mut out = raw.replace(EGHIL_DEP_MARKER, &eghil_dep_line(&dep, features));
@@ -5959,7 +5959,7 @@ fn verify_manifest(text: &str, layout: &ProjectLayout) -> anyhow::Result<()> {
             }
         }
         ProjectLayout::Standalone { dep } => match dep {
-            KelsonDep::Version => {
+            EghilDep::Version => {
                 let version = spec
                     .and_then(|t| t.get("version"))
                     .and_then(|v| v.as_str())
@@ -5974,7 +5974,7 @@ fn verify_manifest(text: &str, layout: &ProjectLayout) -> anyhow::Result<()> {
                     anyhow::bail!("version-pinned project must not carry a path dependency");
                 }
             }
-            KelsonDep::FusedPath(_) | KelsonDep::UmbrellaPath(_) => {
+            EghilDep::FusedPath(_) | EghilDep::UmbrellaPath(_) => {
                 if declared_path.is_none() {
                     anyhow::bail!("contributor project must carry a path dependency");
                 }
@@ -5997,7 +5997,7 @@ fn verify_manifest(text: &str, layout: &ProjectLayout) -> anyhow::Result<()> {
 /// Resolve `--deps-root` into the dependency mode it names. Contributor mode
 /// only: the default emitted manifest is version-pinned and touches no
 /// checkout.
-fn classify_deps_root(raw: &str) -> anyhow::Result<KelsonDep> {
+fn classify_deps_root(raw: &str) -> anyhow::Result<EghilDep> {
     let path = PathBuf::from(raw);
     let path = path.canonicalize().map_err(|e| {
         anyhow::anyhow!(
@@ -6021,14 +6021,25 @@ fn classify_deps_root(raw: &str) -> anyhow::Result<KelsonDep> {
         .get("package")
         .and_then(|p| p.get("name"))
         .and_then(|n| n.as_str());
-    match name {
-        Some("eghil") => return Ok(KelsonDep::FusedPath(path)),
-        Some("eghil") => return Ok(KelsonDep::UmbrellaPath(path)),
-        _ => {}
+    // Both distribution shapes are, after the ADR-0054 rename, a package named
+    // eghil. They are told apart by the marker the fusion step emits:
+    // 	arget/fuse/eghil carries [package.metadata.eghil] (the installer
+    // reads it), while the in-tree umbrella at ramework/eghil does not.
+    if name == Some("eghil") {
+        let fused = parsed
+            .get("package")
+            .and_then(|p| p.get("metadata"))
+            .and_then(|m| m.get("eghil"))
+            .is_some();
+        return Ok(if fused {
+            EghilDep::FusedPath(path)
+        } else {
+            EghilDep::UmbrellaPath(path)
+        });
     }
     let umbrella = path.join("framework/eghil");
     if umbrella.join("Cargo.toml").exists() {
-        return Ok(KelsonDep::UmbrellaPath(umbrella));
+        return Ok(EghilDep::UmbrellaPath(umbrella));
     }
     anyhow::bail!(
         "--deps-root {} is neither a fused `eghil` package nor a eghil \
@@ -6086,7 +6097,7 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
     } else {
         let dep = match options.deps_root {
             Some(raw) => classify_deps_root(raw)?,
-            None => KelsonDep::Version,
+            None => EghilDep::Version,
         };
         target_root = cwd.join(name);
         layout = ProjectLayout::Standalone { dep };
@@ -6194,9 +6205,9 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
             println!(
                 "project {name} created at ./{name} (one dependency: eghil {}).",
                 match dep {
-                    KelsonDep::Version => format!("= \"={EGHIL_DIST_VERSION}\""),
-                    KelsonDep::FusedPath(p) => format!("via path {}", toml_path(p)),
-                    KelsonDep::UmbrellaPath(p) => {
+                    EghilDep::Version => format!("= \"={EGHIL_DIST_VERSION}\""),
+                    EghilDep::FusedPath(p) => format!("via path {}", toml_path(p)),
+                    EghilDep::UmbrellaPath(p) => {
                         format!("via the umbrella crate at {}", toml_path(p))
                     }
                 }
@@ -6260,7 +6271,7 @@ phi-read-audit = {compliance}
 /// same throwaway pair the framework's own dev compose uses.
 fn dev_compose(db: &str) -> String {
     if db == "mysql" {
-        "services:\n  db:\n    image: mysql:8\n    environment:\n      MYSQL_ROOT_PASSWORD: eghil_dev_only\n      MYSQL_DATABASE: eghil_dev_only\n    ports:\n      - \"3306:3306\"\n    healthcheck:\n      test: [\"CMD\", \"mysqladmin\", \"ping\", \"-h\", \"127.0.0.1\", \"-pkeel_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
+        "services:\n  db:\n    image: mysql:8\n    environment:\n      MYSQL_ROOT_PASSWORD: eghil_dev_only\n      MYSQL_DATABASE: eghil_dev_only\n    ports:\n      - \"3306:3306\"\n    healthcheck:\n      test: [\"CMD\", \"mysqladmin\", \"ping\", \"-h\", \"127.0.0.1\", \"-peghil_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
     } else {
         "services:\n  db:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_USER: eghil\n      POSTGRES_PASSWORD: eghil_dev_only\n      POSTGRES_DB: eghil_dev_only\n    ports:\n      - \"5432:5432\"\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U eghil -d eghil_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
     }
@@ -9816,7 +9827,7 @@ mod tests {
     fn version_pinned_manifests_are_one_dependency_and_pathless() {
         let raw = "[package]\nname = \"probe\"\nversion = \"0.1.0\"\n\n[dependencies]\n__KELSON_DEPENDENCY__\n";
         let layout = ProjectLayout::Standalone {
-            dep: KelsonDep::Version,
+            dep: EghilDep::Version,
         };
         let rendered = render_manifest(raw, &layout, &[]).expect("renders");
         assert!(
@@ -9874,14 +9885,14 @@ mod tests {
         );
 
         let standalone = ProjectLayout::Standalone {
-            dep: KelsonDep::UmbrellaPath(umbrella),
+            dep: EghilDep::UmbrellaPath(umbrella),
         };
         let rendered = render_manifest(raw, &standalone, &[]).expect("renders");
         assert!(rendered.contains("path = \"../framework/eghil\""));
         assert!(rendered.contains("[workspace]"));
 
         let fused = ProjectLayout::Standalone {
-            dep: KelsonDep::FusedPath(PathBuf::from("C:/dist/eghil")),
+            dep: EghilDep::FusedPath(PathBuf::from("C:/dist/eghil")),
         };
         let rendered = render_manifest(raw, &fused, &[]).expect("renders");
         assert!(rendered.contains("eghil = { path = \"C:/dist/eghil\" }"));
@@ -9894,7 +9905,7 @@ mod tests {
     #[test]
     fn render_manifest_refuses_templates_that_break_the_one_dep_invariant() {
         let layout = ProjectLayout::Standalone {
-            dep: KelsonDep::Version,
+            dep: EghilDep::Version,
         };
         let two_deps =
             "[package]\nname = \"probe\"\n\n[dependencies]\nserde = \"1\"\n__KELSON_DEPENDENCY__\n";
@@ -9930,15 +9941,18 @@ mod tests {
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
 
+        // The fused package carries the fusion marker; the in-tree umbrella does
+        // not. That marker is what tells the two eghil packages apart now that
+        // the rename gave them the same name.
         let fused = base.join("fused");
         std::fs::create_dir_all(&fused).unwrap();
         std::fs::write(
             fused.join("Cargo.toml"),
-            "[package]\nname = \"eghil\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil\"\nversion = \"0.1.0\"\n\n[package.metadata.eghil]\nfused = true\n",
         )
         .unwrap();
         match classify_deps_root(fused.to_str().unwrap()).expect("fused package classifies") {
-            KelsonDep::FusedPath(path) => {
+            EghilDep::FusedPath(path) => {
                 assert_eq!(path, std::fs::canonicalize(&fused).unwrap())
             }
             other => panic!("expected FusedPath, got {other:?}"),
@@ -9953,7 +9967,7 @@ mod tests {
         .unwrap();
         assert!(matches!(
             classify_deps_root(umbrella.to_str().unwrap()).expect("umbrella classifies"),
-            KelsonDep::UmbrellaPath(_)
+            EghilDep::UmbrellaPath(_)
         ));
 
         let checkout = base.join("checkout");
@@ -9970,7 +9984,7 @@ mod tests {
         )
         .unwrap();
         match classify_deps_root(checkout.to_str().unwrap()).expect("checkout classifies") {
-            KelsonDep::UmbrellaPath(path) => {
+            EghilDep::UmbrellaPath(path) => {
                 assert_eq!(path, std::fs::canonicalize(&framework).unwrap())
             }
             other => panic!("expected UmbrellaPath, got {other:?}"),

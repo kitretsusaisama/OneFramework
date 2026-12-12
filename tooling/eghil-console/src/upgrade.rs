@@ -589,9 +589,9 @@ fn target_dependency(
     if let Some(raw) = &options.deps_root {
         let dep = crate::classify_deps_root(raw).map_err(|e| format!("{e:#}"))?;
         let (package, path) = match dep {
-            crate::KelsonDep::FusedPath(path) => (None, path),
-            crate::KelsonDep::UmbrellaPath(path) => (Some("eghil".to_string()), path),
-            crate::KelsonDep::Version => {
+            crate::EghilDep::FusedPath(path) => (None, path),
+            crate::EghilDep::UmbrellaPath(path) => (Some("eghil".to_string()), path),
+            crate::EghilDep::Version => {
                 return Err("--deps-root resolved to version mode; pass a package directory".into())
             }
         };
@@ -2304,7 +2304,7 @@ capability = "guest_read"
                 dir.join("Cargo.toml"),
                 format!(
                     "[workspace]\n\n[package]\nname = \"fixture\"\nversion = \"0.1.0\"\n\
-                     edition = \"2021\"\n\n[dependencies]\nkelson = {{ version = \"={pin}\", \
+                     edition = \"2021\"\n\n[dependencies]\neghil = {{ version = \"={pin}\", \
                      features = [\"caching-tenant-ports\"] }}\n"
                 ),
             )
@@ -2346,7 +2346,7 @@ capability = "guest_read"
             self.write(
                 "plugins/Cargo.toml",
                 "[package]\nname = \"guest\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n\
-                 [dependencies]\nkelson = { version = \"=0.1.0\" }\n",
+                 [dependencies]\neghil = { version = \"=0.1.0\" }\n",
             );
         }
     }
