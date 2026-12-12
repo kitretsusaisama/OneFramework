@@ -40,3 +40,8 @@ all-features = true
 [lints]
 workspace = true
 
+[dev-dependencies]
+# `test-util` gives the durable outbox tests a paused clock, so the typed
+# retry-after assertion measures elapsed time exactly instead of racing the
+# scheduler on a loaded CI host. Same reasoning as `crates/application`.
+tokio = { workspace = true, features = ["test-util"] }
