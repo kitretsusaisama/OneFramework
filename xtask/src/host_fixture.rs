@@ -48,8 +48,22 @@ pub(crate) fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
 /// an internal workspace crate, in its package spelling or its Rust spelling.
 fn name_leaks(text: &str, members: &BTreeMap<String, String>) -> Vec<String> {
     let mut leaks = Vec::new();
-    if text.to_ascii_lowercase().contains("eghil") {
-        leaks.push("a pre-W16 alias name".to_string());
+    // ADR-0054 retired `kelson`/`keel`; a facade-only fixture that still names
+    // them is naming a package that no longer exists.
+    //
+    // Matched as whole name tokens, never as substrings: "eghil-testkit" ends in
+    // "kit", and a naive `contains("keel")` would flag every correct manifest.
+    let retired = text
+        // Split on every separator, including `-` and `_`: a retired name can
+        // appear as a segment of a longer one (`x-kelson-actor`) as well as a
+        // whole token, and matching only whole tokens missed the former.
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|token| {
+            let t = token.to_ascii_lowercase();
+            t == "kelson" || t == "keel"
+        });
+    if retired {
+        leaks.push("a retired alias name".to_string());
     }
     for package in members.keys() {
         if !package.starts_with("eghil-") {
@@ -269,12 +283,12 @@ mod tests {
         let root = fixture("alias", MANIFEST);
         std::fs::write(
             root.join(FIXTURE_DIR).join("tests/boots.rs"),
-            "use eghil::eghil_http;\n",
+            "use eghil::kelson_http;\n",
         )
         .unwrap();
         let violations = violations(&root);
         assert!(
-            violations.iter().any(|v| v.contains("pre-W16 alias")),
+            violations.iter().any(|v| v.contains("retired alias")),
             "{violations:?}"
         );
     }

@@ -54,8 +54,21 @@ fn is_name_char(c: char) -> bool {
 /// `eghil` spelling may appear at all.
 fn name_leaks(text: &str) -> Vec<String> {
     let mut leaks = Vec::new();
-    if text.to_ascii_lowercase().contains("eghil") {
-        leaks.push("a pre-W16 alias name".to_string());
+    // ADR-0054 retired `kelson`/`keel`. A fixture still naming them is naming a
+    // package that no longer exists, so those are the leak now — not `eghil`.
+    //
+    // Matched as whole name tokens, never as substrings: "eghil-testkit" ends in
+    // "kit", and a naive `contains("keel")` would flag every correct manifest.
+    let retired = text
+        // Split on every separator, including `-` and `_`: a retired name can
+        // appear as a segment of a longer one (`x-kelson-actor`) as well as a
+        // whole token, and matching only whole tokens missed the former.
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .map(str::to_ascii_lowercase)
+        .any(|t| t == "kelson" || t == "keel");
+    if retired {
+        leaks.push("a retired alias name".to_string());
     }
     let chars: Vec<char> = text.chars().collect();
     let mut index = 0;
@@ -70,7 +83,7 @@ fn name_leaks(text: &str) -> Vec<String> {
         }
         let token: String = chars[start..index].iter().collect();
         let lower = token.to_ascii_lowercase();
-        if !(lower.starts_with("keel_") || lower.starts_with("eghil-")) {
+        if !(lower.starts_with("eghil_") || lower.starts_with("eghil-")) {
             continue;
         }
         if DOOR_NAMES.contains(&lower.as_str()) {
@@ -305,7 +318,7 @@ mod tests {
 
     const MANIFEST: &str = "[package]\nname = \"eghil-sdk-fixture\"\nversion = \"0.1.0\"\n\
                             edition = \"2021\"\npublish = false\n\n[workspace]\n\n\
-                            [dependencies]\nkeel = { path = \"../../framework/eghil\" }\n\
+                            [dependencies]\neghil = { path = \"../../framework/eghil\" }\n\
                             eghil-testkit = { path = \"../../tooling/eghil-testkit\" }\n";
 
     /// The freeze itself, against the live tree (ADR 0032 §4): the gate that
@@ -428,12 +441,12 @@ mod tests {
         let root = fixture("retired-name", MANIFEST);
         std::fs::write(
             root.join(FIXTURE_DIR).join("tests/authn.rs"),
-            "const HEADER: &str = \"x-eghil-actor\";\n",
+            "const HEADER: &str = \"x-kelson-actor\";\n",
         )
         .unwrap();
         let violations = violations(&root);
         assert!(
-            violations.iter().any(|v| v.contains("pre-W16 alias")),
+            violations.iter().any(|v| v.contains("retired alias")),
             "{violations:?}"
         );
     }

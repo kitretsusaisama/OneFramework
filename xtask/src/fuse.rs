@@ -2994,13 +2994,13 @@ mod tests {
     fn char_literals_and_raw_strings_do_not_eat_code() {
         // the real console pattern that broke the naive scanner: a char
         // literal containing a double quote, then a crate path
-        let internal = internal_set(&["eghil_deployment"]);
+        let internal = internal_set(&["keel_deployment"]);
         let feats = BTreeMap::new();
         let macros = Macros::default();
         let src =
             "let q = rest.trim_matches(|c| c == '\"' || c == '\\'');\nkeel_deployment::go();\n";
         let out = rewrite_source(src, "eghil_console", &internal, &feats, &macros, false);
-        assert!(out.contains("crate::eghil_deployment::go()"), "{out}");
+        assert!(out.contains("crate::keel_deployment::go()"), "{out}");
     }
 
     #[test]

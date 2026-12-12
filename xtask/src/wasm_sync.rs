@@ -165,6 +165,7 @@ pub fn verify_set_equality(root: &Path) -> Result<Vec<String>, String> {
         .ok_or_else(|| "missing [[wasm]] entries in packages.toml".to_string())?;
 
     let mut indexed = BTreeSet::new();
+    let mut stale: Vec<String> = Vec::new();
     for entry in wasm_arr {
         let path = entry
             .get("path")
@@ -176,7 +177,28 @@ pub fn verify_set_equality(root: &Path) -> Result<Vec<String>, String> {
         if meta.len() == 0 {
             return Err(format!("indexed artifact is empty: {}", full.display()));
         }
-        indexed.insert(path.replace('\\', "/"));
+        // Freshness: set-equality alone cannot see an artifact that was rebuilt
+        // for an older source. `3460110` rebuilt every guest, `4a74433` then
+        // changed guest sources without re-running the sync, and the committed
+        // bytes silently went stale -- a demo test dispatched through them and
+        // failed with KSN_NO_EFFECT while the guest's own source-linked tests
+        // passed. Compare the artifact against the newest source in its crate.
+        let normalized = path.replace('\\', "/");
+        if let Some(manifest) = guest_manifest(root, &normalized) {
+            if let Some(crate_dir) = manifest.parent() {
+                if let (Some(artifact_time), Some(newest_src)) =
+                    (meta.modified().ok(), newest_source_mtime(crate_dir))
+                {
+                    if newest_src > artifact_time {
+                        stale.push(format!(
+                            "{normalized} is older than {} (re-run `cargo xtask wasm-sync`)",
+                            crate_dir.display()
+                        ));
+                    }
+                }
+            }
+        }
+        indexed.insert(normalized);
     }
 
     let mut on_disk = BTreeSet::new();
@@ -192,7 +214,38 @@ pub fn verify_set_equality(root: &Path) -> Result<Vec<String>, String> {
         ));
     }
 
+    if !stale.is_empty() {
+        return Err(format!(
+            "stale guest artifact(s): {}",
+            stale.join("; ")
+        ));
+    }
+
     Ok(indexed.into_iter().collect())
+}
+
+/// Newest modification time anywhere under `crate_dir/src`, or `None` when the
+/// directory is absent or unreadable. Used only for the staleness comparison.
+fn newest_source_mtime(crate_dir: &Path) -> Option<std::time::SystemTime> {
+    let src = crate_dir.join("src");
+    let mut newest: Option<std::time::SystemTime> = None;
+    let mut stack = vec![src];
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if let Ok(modified) = entry.metadata().and_then(|m| m.modified()) {
+                if newest.is_none_or(|current| modified > current) {
+                    newest = Some(modified);
+                }
+            }
+        }
+    }
+    newest
 }
 
 fn collect_artifact_wasms(

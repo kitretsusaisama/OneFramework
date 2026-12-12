@@ -948,9 +948,9 @@ mod tests {
         let lab = Lab::new("group-kept");
         lab.file(
             crate::rename::MANIFEST_FILE,
-            "[[move]]\nsource = \"adapters/eghil-cache-memory\"\ntarget = \"adapters/eghil-cache-memory\"\nstage = \"R4\"\n",
+            "[[move]]\nsource = \"adapters/eghil-cache-memory\"\ntarget = \"adapters/eghil-cache-memory-mod\"\nstage = \"R4\"\n",
         );
-        std::fs::create_dir_all(lab.root.join("adapters/eghil-cache-memory")).unwrap();
+        std::fs::create_dir_all(lab.root.join("adapters/eghil-cache-memory-mod")).unwrap();
         let ms = moves(&lab.root);
         assert!(landed(&lab.root, &ms[0]), "the member has landed");
         assert!(

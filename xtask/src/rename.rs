@@ -804,7 +804,7 @@ mod tests {
         std::fs::create_dir_all(dir.join("xtask")).unwrap();
         std::fs::write(
             dir.join("xtask/Cargo.toml"),
-            "[package]\nname = \"keel-xtask\"\n",
+            "[package]\nname = \"eghil-xtask\"\n",
         )
         .unwrap();
         let (_, violations) = derive(&dir);
@@ -837,7 +837,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             identities(&dir, "a").unwrap(),
-            ("kelson-a".into(), "eghil_a".into())
+            ("kelson-a".into(), "kelson_a".into())
         );
         assert_eq!(
             identities(&dir, "b").unwrap(),
