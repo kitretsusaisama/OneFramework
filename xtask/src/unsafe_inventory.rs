@@ -290,8 +290,8 @@ pub(crate) fn blank_rust_noise(src: &str) -> String {
         }
         if matches!(ch, '"' | '\'' | 'r' | 'b' | 'c') {
             if let Some(end) = literal_end(&c, i) {
-                for k in i..end {
-                    out.push(if c[k] == '\n' { '\n' } else { ' ' });
+                for byte in &c[i..end] {
+                    out.push(if *byte == '\n' { '\n' } else { ' ' });
                 }
                 i = end;
                 continue;
@@ -317,7 +317,7 @@ pub(crate) fn unsafe_lines(src: &str) -> Vec<usize> {
         }
         let boundary_before = i == 0 || !is_word(c[i - 1]);
         let held = c.len() >= i + needle.len() && c[i..i + needle.len()] == needle[..];
-        let boundary_after = c.get(i + needle.len()).map_or(true, |n| !is_word(*n));
+        let boundary_after = c.get(i + needle.len()).is_none_or(|n| !is_word(*n));
         if !(boundary_before && held && boundary_after) {
             i += 1;
             continue;
@@ -353,7 +353,7 @@ fn word_at(c: &[char], at: usize, word: &str) -> bool {
         return false;
     }
     let before_ok = at == 0 || !is_word(c[at - 1]);
-    let after_ok = c.get(at + w.len()).map_or(true, |n| !is_word(*n));
+    let after_ok = c.get(at + w.len()).is_none_or(|n| !is_word(*n));
     before_ok && after_ok
 }
 
@@ -389,11 +389,10 @@ pub fn members(root: &Path) -> Result<Vec<(String, String)>, String> {
 fn owner(members: &[(String, String)], rel: &str) -> (String, String) {
     let mut best: Option<(&String, &String)> = None;
     for (dir, package) in members {
-        if rel == dir.as_str() || rel.starts_with(&format!("{dir}/")) {
-            if best.is_none_or(|(b, _)| dir.len() > b.len()) {
+        if (rel == dir.as_str() || rel.starts_with(&format!("{dir}/")))
+            && best.is_none_or(|(b, _)| dir.len() > b.len()) {
                 best = Some((dir, package));
             }
-        }
     }
     match best {
         Some((dir, package)) => (dir.clone(), package.clone()),

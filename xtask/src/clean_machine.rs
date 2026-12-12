@@ -228,7 +228,7 @@ fn run_steps(
         display_rel(root, &opts.package)
     ));
     log.lines
-        .push(format!("- binary: {}", display_rel(root, &eghil)));
+        .push(format!("- binary: {}", display_rel(root, eghil)));
     log.lines.push(format!(
         "- project: a fresh temporary directory outside this workspace ({})",
         opts.project_name
@@ -255,9 +255,8 @@ fn run_steps(
         ],
         project.parent().expect("the project has a parent"),
     )
-    .map_err(|e| {
-        log.fail("eghil new", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("eghil new", e);
     })?;
     log.pass(
         "eghil new",
@@ -333,9 +332,8 @@ fn run_steps(
         ],
         project,
     )
-    .map_err(|e| {
-        log.fail("cargo test", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("cargo test", e);
     })?;
     log.pass(
         "cargo test",
@@ -353,9 +351,8 @@ fn run_steps(
         ],
         project,
     )
-    .map_err(|e| {
-        log.fail("cargo test --offline", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("cargo test --offline", e);
     })?;
     log.pass(
         "cargo test --offline",
@@ -442,7 +439,7 @@ fn run_steps(
         .and_then(serde_json::Value::as_array)
         .map(|deps| {
             deps.iter()
-                .filter(|dep| dep.get("kind").map_or(true, serde_json::Value::is_null))
+                .filter(|dep| dep.get("kind").is_none_or(serde_json::Value::is_null))
                 .collect()
         })
         .unwrap_or_default();
@@ -466,9 +463,8 @@ fn run_steps(
 
     log.section("Plan");
     let up_output =
-        run_capture(eghil, &["up", "--dry-run", "--no-docker"], project).map_err(|e| {
-            log.fail("eghil up --dry-run", &e);
-            e
+        run_capture(eghil, &["up", "--dry-run", "--no-docker"], project).inspect_err(|e| {
+            log.fail("eghil up --dry-run", e);
         })?;
     let plan_lines: Vec<&str> = up_output
         .lines()

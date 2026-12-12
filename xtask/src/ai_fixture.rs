@@ -221,9 +221,8 @@ fn run_steps(
         ],
         out,
     )
-    .map_err(|e| {
-        log.fail("eghil ai:spec (composer)", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("eghil ai:spec (composer)", e);
     })?;
     let composed_manifest = composed.join("module.toml");
     let composed_page = composed
@@ -278,9 +277,8 @@ fn run_steps(
         ],
         out,
     )
-    .map_err(|e| {
-        log.fail("eghil ai:spec (external)", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("eghil ai:spec (external)", e);
     })?;
     if !external.join("module.toml").exists()
         || !external.join("pages").join(EXTERNAL_PAGE).exists()
@@ -395,9 +393,8 @@ fn run_steps(
         ],
         out,
     )
-    .map_err(|e| {
-        log.fail("eghil ai:spec --print", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("eghil ai:spec --print", e);
     })?;
     if printed.exists() {
         log.fail(
@@ -439,9 +436,8 @@ fn run_steps(
         ],
         out,
     )
-    .map_err(|e| {
-        log.fail("eghil new", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("eghil new", e);
     })?;
     let project = out.join("ai-fixture");
     std::fs::copy(external.join("module.toml"), project.join("module.toml"))
@@ -454,9 +450,8 @@ fn run_steps(
         views.join(EXTERNAL_PAGE),
     )
     .map_err(|e| format!("cannot install the accepted page: {e}"))?;
-    let check_out = run_capture(eghil, &["check"], &project).map_err(|e| {
-        log.fail("eghil check", &e);
-        e
+    let check_out = run_capture(eghil, &["check"], &project).inspect_err(|e| {
+        log.fail("eghil check", e);
     })?;
     log.pass(
         "eghil check",

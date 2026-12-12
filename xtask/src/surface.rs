@@ -292,11 +292,10 @@ pub mod registry {
             }
             if let Some(rest) = trimmed.strip_prefix("pub use ") {
                 let rest = rest.trim_end_matches(';').trim();
-                if !hidden && !rest.contains(" as ") && !rest.contains("::") {
-                    if rest.starts_with("eghil_") {
+                if !hidden && !rest.contains(" as ") && !rest.contains("::")
+                    && rest.starts_with("eghil_") {
                         modules.push(rest.to_string());
                     }
-                }
             }
             if trimmed.starts_with("pub ") || trimmed.starts_with("#[") {
                 hidden = false;

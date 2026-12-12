@@ -22,7 +22,9 @@ use std::process::ExitCode;
 /// unit that fusion folds into it (ADR 0054 §2.2).
 pub const SOLE_PUBLISHED: &str = "framework/eghil";
 
-/// The diagnostic code claims.toml binds the one-crate claim to.
+/// The diagnostic code `claims.toml` binds the one-crate claim to. Read by the
+/// claim registry and by operators reading a failure, not by Rust code.
+#[allow(dead_code)]
 pub const CODE: &str = "PUBLISH-SURFACE";
 
 /// A member that is visible to a registry, and where it says so.
@@ -128,7 +130,7 @@ pub fn violations(root: &Path) -> Vec<String> {
 }
 
 pub fn run(args: &[String], root: &Path) -> ExitCode {
-    for flag in args {
+    if let Some(flag) = args.iter().next() {
         println!("publish-surface [!!] unknown flag {flag}");
         println!("usage: cargo xtask publish-surface");
         return ExitCode::FAILURE;

@@ -143,7 +143,6 @@ mod unsafe_inventory;
 mod upgrade_fixture;
 mod wasm_sync;
 mod zero_build_trace;
-use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -230,7 +229,7 @@ fn main() -> ExitCode {
         "gate-bundle" => gate_evidence::run(&args[1..], root_dir()),
         "rename-plan" => rename::run(&args[1..], root_dir()),
         "classes" => classes::run(&args[1..], root_dir()),
-        "kernel-async-free" => kernel_async_free::run(&root_dir()),
+        "kernel-async-free" => kernel_async_free::run(root_dir()),
         "dep-aliases" => dep_aliases::run(&args[1..], root_dir()),
         "cite-repoint" => repoint::run(&args[1..], root_dir()),
         "cite-fix" => cite_fix::run(&args[1..], root_dir()),
@@ -789,238 +788,6 @@ fn lint() -> ExitCode {
     ExitCode::FAILURE
 }
 
-/// A workspace member prepared for publishing.
-struct Pkg {
-    name: String,
-    member: String,
-    version: String,
-    publishable: bool,
-    /// Dependencies on other workspace members (normal + dev), by package name.
-    internal_deps: Vec<String>,
-}
-
-fn load_workspace(root: &Path) -> Result<Vec<Pkg>, String> {
-    let root_toml = std::fs::read_to_string(root.join("Cargo.toml"))
-        .map_err(|e| format!("cannot read root Cargo.toml: {e}"))?;
-    let root_v: toml::Value = root_toml
-        .parse()
-        .map_err(|e| format!("root toml parse: {e}"))?;
-    let ws_version = root_v
-        .get("workspace")
-        .and_then(|w| w.get("package"))
-        .and_then(|p| p.get("version"))
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| "no [workspace.package].version".to_string())?
-        .to_string();
-    let members = eghil_analyzer::parse_members(&root_toml)?;
-
-    // A workspace-inherited dependency is keyed `eghil-*` while the member it
-    // resolves to may already be named `eghil-*`: W11 renames packages, not the
-    // dependency keys, and `[workspace.dependencies]`'s `package` field is the
-    // alias between them (ADR 0022 Ã‚Â§3, D-84's two-wave window). `publish_order`
-    // visits by package name, so a key is translated as it is collected.
-    let root_value = root_toml.parse::<toml::Value>().ok();
-    let alias: BTreeMap<&str, &str> = root_value
-        .as_ref()
-        .and_then(|rv| {
-            rv.get("workspace")
-                .and_then(|w| w.get("dependencies"))
-                .and_then(|d| d.as_table())
-        })
-        .map(|deps| {
-            deps.iter()
-                .filter_map(|(key, spec)| {
-                    spec.get("package")
-                        .and_then(|p| p.as_str())
-                        .map(|package| (key.as_str(), package))
-                })
-                .collect()
-        })
-        .unwrap_or_default();
-
-    let mut pkgs = Vec::new();
-    for member in members {
-        let manifest_path = root.join(&member).join("Cargo.toml");
-        let raw = std::fs::read_to_string(&manifest_path)
-            .map_err(|e| format!("cannot read {}: {e}", manifest_path.display()))?;
-        let v: toml::Value = raw
-            .parse()
-            .map_err(|e| format!("{member}: manifest parse: {e}"))?;
-        let package = v
-            .get("package")
-            .ok_or_else(|| format!("{member}: no [package] section"))?;
-        let name = package
-            .get("name")
-            .and_then(|n| n.as_str())
-            .ok_or_else(|| format!("{member}: no package name"))?
-            .to_string();
-        let version = match package.get("version") {
-            Some(toml::Value::String(s)) => s.clone(),
-            Some(toml::Value::Table(t)) if t.get("workspace").is_some() => ws_version.clone(),
-            _ => return Err(format!("{member}: no package version")),
-        };
-        let publishable = match package.get("publish") {
-            None => true,
-            Some(toml::Value::Boolean(b)) => *b,
-            // Restricted registry list: still a publish target.
-            Some(toml::Value::Array(_)) => true,
-            _ => return Err(format!("{member}: malformed publish field")),
-        };
-        let mut internal_deps = Vec::new();
-        for table in ["dependencies", "dev-dependencies"] {
-            if let Some(deps) = v.get(table).and_then(|d| d.as_table()) {
-                for key in deps.keys() {
-                    if key.starts_with("eghil-") {
-                        internal_deps.push(
-                            alias
-                                .get(key.as_str())
-                                .copied()
-                                .unwrap_or(key.as_str())
-                                .to_string(),
-                        );
-                    }
-                }
-            }
-        }
-        internal_deps.sort();
-        internal_deps.dedup();
-        pkgs.push(Pkg {
-            name,
-            member,
-            version,
-            publishable,
-            internal_deps,
-        });
-    }
-    pkgs.sort_by(|a, b| a.name.cmp(&b.name));
-    Ok(pkgs)
-}
-
-/// Topologically sort publishable crates so dependencies are published first.
-/// Fails early when a publishable crate depends on a gated (publish = false)
-/// crate, or on a crate that is not a workspace member.
-fn publish_order(pkgs: &[Pkg]) -> Result<Vec<String>, String> {
-    let by_name: BTreeMap<String, &Pkg> = pkgs.iter().map(|p| (p.name.clone(), p)).collect();
-    let mut order = Vec::new();
-    let mut visited: BTreeMap<String, u8> = BTreeMap::new(); // 0 = visiting, 1 = done
-
-    fn visit(
-        name: &str,
-        by_name: &BTreeMap<String, &Pkg>,
-        visited: &mut BTreeMap<String, u8>,
-        order: &mut Vec<String>,
-        stack: &mut Vec<String>,
-    ) -> Result<(), String> {
-        match visited.get(name) {
-            Some(1) => return Ok(()),
-            Some(_) => return Err(format!("dependency cycle detected through {name}")),
-            None => {}
-        }
-        let pkg = by_name
-            .get(name)
-            .ok_or_else(|| format!("dependency {name} is not a workspace member"))?;
-        if !pkg.publishable {
-            return Err(format!(
-                "publishable crate depends on gated crate: {} -> {name} (publish = false)",
-                stack.join(" -> ")
-            ));
-        }
-        visited.insert(name.to_string(), 0);
-        stack.push(name.to_string());
-        for dep in &pkg.internal_deps {
-            visit(dep, by_name, visited, order, stack)?;
-        }
-        stack.pop();
-        visited.insert(name.to_string(), 1);
-        order.push(name.to_string());
-        Ok(())
-    }
-
-    let mut stack = Vec::new();
-    for pkg in pkgs {
-        if pkg.publishable {
-            visit(&pkg.name, &by_name, &mut visited, &mut order, &mut stack)?;
-        }
-    }
-    Ok(order)
-}
-
-const PUBLISH_RETRIES: usize = 5;
-const PUBLISH_RETRY_DELAY_SECS: u64 = 30;
-
-/// Result of one `cargo publish` attempt.
-enum PublishOutcome {
-    /// Uploaded (or dry-run packaged + verified).
-    Ok,
-    /// Dry-run only: cargo refused to package because workspace-internal
-    /// `eghil-*` dependencies are not on crates.io yet (first-publish
-    /// bootstrap gap). The real wave publishes in dependency order, which
-    /// resolves each dep before its dependents are attempted.
-    Deferred(String),
-    /// A real failure (manifest, files, guard, registry).
-    Failed,
-}
-
-/// The unresolved package name when the only failure is the first-publish
-/// bootstrap gap: workspace-internal `eghil-*` crates are absent from the
-/// crates.io index until the wave runs, so cargo cannot package dependents.
-fn bootstrap_missing(stderr: &str) -> Option<&str> {
-    if !stderr.contains("location searched: crates.io index") {
-        return None;
-    }
-    const PAT: &str = "no matching package named `";
-    let rest = stderr.get(stderr.find(PAT)? + PAT.len()..)?;
-    let name = &rest[..rest.find('`')?];
-    name.starts_with("eghil-").then_some(name)
-}
-
-fn publish_one(root: &Path, name: &str, dry_run: bool) -> PublishOutcome {
-    let max_attempts = if dry_run { 1 } else { PUBLISH_RETRIES };
-    for attempt in 1..=max_attempts {
-        let mut cmd = std::process::Command::new("cargo");
-        cmd.args(["publish", "-p", name]).current_dir(root);
-        if dry_run {
-            cmd.arg("--dry-run");
-        }
-        let output = match cmd.output() {
-            Ok(o) => o,
-            Err(e) => {
-                println!("publish [!!]: failed to invoke cargo publish for {name}: {e}");
-                return PublishOutcome::Failed;
-            }
-        };
-        if output.status.success() {
-            println!("publish: {name} OK (attempt {attempt})");
-            return PublishOutcome::Ok;
-        }
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        if dry_run {
-            if let Some(missing) = bootstrap_missing(&stderr) {
-                println!(
-                    "publish: {name} deferred (first-publish bootstrap gap: \
-                     `{missing}` is not on crates.io yet Ã¢â‚¬â€ manifest and files \
-                     validated; the real wave packages it in dependency order)"
-                );
-                return PublishOutcome::Deferred(missing.to_string());
-            }
-        }
-        if !dry_run && (stderr.contains("already exists") || stderr.contains("already uploaded")) {
-            println!("publish: {name} already published at this version Ã¢â‚¬â€ continuing");
-            return PublishOutcome::Ok;
-        }
-        println!(
-            "publish [!!]: cargo publish failed for {name} (attempt {attempt}/{max_attempts})"
-        );
-        for line in stderr.lines().rev().take(12) {
-            println!("    {line}");
-        }
-        if attempt < max_attempts {
-            println!("publish: waiting {PUBLISH_RETRY_DELAY_SECS}s for registry propagation before retry...");
-            std::thread::sleep(std::time::Duration::from_secs(PUBLISH_RETRY_DELAY_SECS));
-        }
-    }
-    PublishOutcome::Failed
-}
 
 /// Publish the ONE crate the release ships, from the fused staging directory.
 ///
@@ -1059,7 +826,7 @@ fn publish(args: &[String]) -> ExitCode {
 
     // 1. The published set must be exactly the facade (ADR-0054 §2.2). Refuse
     //    before spending a fuse run on a tree that violates it.
-    let problems = publish_surface::violations(&root);
+    let problems = publish_surface::violations(root);
     if !problems.is_empty() {
         for problem in &problems {
             println!("publish [!!]: {problem}");

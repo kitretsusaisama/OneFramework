@@ -235,7 +235,7 @@ fn run_steps(
         display_rel(root, &opts.package)
     ));
     log.lines
-        .push(format!("- binary: {}", display_rel(root, &eghil)));
+        .push(format!("- binary: {}", display_rel(root, eghil)));
     log.lines.push(format!(
         "- fixture: {} (copied out of the tree; never mutated)",
         display_rel(root, &opts.fixture)
@@ -261,9 +261,8 @@ fn run_steps(
         ],
         project,
     )
-    .map_err(|e| {
-        log.fail("eghil upgrade --dry-run", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("eghil upgrade --dry-run", e);
     })?;
     let plan = read_json(&project.join(PLAN_FILE))?;
     expect_str(&plan, "change", "minor")?;
@@ -296,9 +295,8 @@ fn run_steps(
         ],
         project,
     )
-    .map_err(|e| {
-        log.fail("eghil upgrade --apply", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("eghil upgrade --apply", e);
     })?;
     let report = read_json(&project.join(REPORT_FILE))?;
     expect_str(&report, "outcome", "applied")?;
@@ -307,7 +305,7 @@ fn run_steps(
     expect_bool(&report, "build_verified", false)?;
     if report
         .get("failure")
-        .map_or(false, |value| !value.is_null())
+        .is_some_and(|value| !value.is_null())
     {
         log.fail(
             "eghil upgrade --apply",
@@ -380,9 +378,8 @@ fn run_steps(
         ],
         project,
     )
-    .map_err(|e| {
-        log.fail("eghil fix --apply", &e);
-        e
+    .inspect_err(|e| {
+        log.fail("eghil fix --apply", e);
     })?;
     let fix_report = read_json(&project.join(REPORT_FILE))?;
     expect_str(&fix_report, "outcome", "no-op")?;

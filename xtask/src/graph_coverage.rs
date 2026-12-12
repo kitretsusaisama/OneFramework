@@ -155,7 +155,7 @@ pub fn scan_workspace_crates(root: &Path) -> Result<Vec<CrateInfo>, String> {
     Ok(result)
 }
 
-fn collect_audit_markdowns(dir: &Path, root: &Path, out: &mut Vec<PathBuf>) {
+fn collect_audit_markdowns(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
@@ -166,7 +166,7 @@ fn collect_audit_markdowns(dir: &Path, root: &Path, out: &mut Vec<PathBuf>) {
             if matches!(name.as_str(), "target" | ".git" | "node_modules") {
                 continue;
             }
-            collect_audit_markdowns(&path, root, out);
+            collect_audit_markdowns(&path, out);
         } else if path.extension().and_then(|e| e.to_str()) == Some("md") {
             out.push(path);
         }
@@ -226,9 +226,9 @@ pub fn run(root: &Path) -> ExitCode {
 
     // Collect audit target files: conformance/**, docs/**, specs/**, Xplanner.md
     let mut audit_files = Vec::new();
-    collect_audit_markdowns(&root.join("conformance"), root, &mut audit_files);
-    collect_audit_markdowns(&root.join("docs"), root, &mut audit_files);
-    collect_audit_markdowns(&root.join("specs"), root, &mut audit_files);
+    collect_audit_markdowns(&root.join("conformance"), &mut audit_files);
+    collect_audit_markdowns(&root.join("docs"), &mut audit_files);
+    collect_audit_markdowns(&root.join("specs"), &mut audit_files);
     if root.join("Xplanner.md").exists() {
         audit_files.push(root.join("Xplanner.md"));
     }
