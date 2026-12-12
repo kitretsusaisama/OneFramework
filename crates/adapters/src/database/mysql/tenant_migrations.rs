@@ -56,8 +56,10 @@ struct Migration {
 }
 
 struct ValidatedShipment {
-    /// The profile the shipment declares; the migration runner verifies it
-    /// matches the tenant's expected schema profile before applying anything.
+    /// The declared schema profile, carried past validation so the checked-in
+    /// shipment test can assert it. Validation and digest input read the parsed
+    /// Shipment, so in a non-test build this field is written and never read.
+    #[cfg_attr(not(test), allow(dead_code))]
     profile: String,
     migrations: Vec<(Migration, String)>,
     digest: String,
